@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><canvas id=c></canvas>
+<script src=../../src/skeleton/rig-data.js></script><script src=../../src/skeleton/rig.js></script><script src=../../src/skeleton/acting.js></script>
+<script src=../../src/drawing/face.js></script><script src=../../src/drawing/engine.js></script><script src=../../src/drawing/hand.js></script><script src=../../src/drawing/flat.js></script><script src=../../src/drawing/people.js></script>
+<script src=../lib.js></script><script src=s1.js></script><script src=s2.js></script><script src=s3.js></script><script src=s4.js></script><script src=s5.js></script><script src=s6.js></script>
+<script>
+const NAMES=["1 Today's look","2 Big nose, shaky ink","3 Big head, dot eyes","4 Noodle arms, no lines","5 Cut paper","6 Loose ink sketch"],CELLS=[s1,s2,s3,s4,s5,s6],BG=["#f3ead9","#f3ead9","#f3ead9","#f3ead9","#f3ead9","#f3ead9"];
+const cell=async i=>{ID=i*1000;seed(i+1);return`<rect width="600" height="1010" fill="${BG[i]}"/>${await CELLS[i](await base())}<text x="300" y="982" text-anchor="middle" font-family="Poppins,Nunito,Lato,Helvetica,Arial,sans-serif" font-weight="400" font-size="25" fill="#4a4048">${NAMES[i]}</text>`;};
+async function shot(svg,W,H,w){const p=new Image();p.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w*H/W}" viewBox="0 0 ${W} ${H}">${svg}</svg>`);await p.decode();c.width=w;c.height=Math.round(w*H/W);c.getContext("2d").drawImage(p,0,0);return c.toDataURL("image/jpeg",.94).split(",")[1];}
+// sheet([which], columns, width)
+async function sheet(L=[0,1,2,3,4,5],col=3,w=1800){let s="";const g=12,R=Math.ceil(L.length/col),W=col*600+(col-1)*g,H=R*1010+(R-1)*g;for(let k=0;k<L.length;k++)s+=`<svg x="${(k%col)*(600+g)}" y="${(k/col|0)*(1010+g)}" width="600" height="1010" viewBox="0 0 600 1010">${await cell(L[k])}</svg>`;return shot(`<rect width="${W}" height="${H}" fill="#fffdf8"/>`+s,W,H,w);}
+const zoom=async(i,x,y,w,h=w,px=1000)=>shot(`<svg width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${await cell(i)}</svg>`,w,h,px);
+const zooms=async(L,W=900)=>{let s='';for(let k=0;k<L.length;k++){const[i,x,y,w,h]=L[k];s+=`<svg x="${(k%3)*W/3}" y="${(k/3|0)*W/3}" width="${W/3-6}" height="${W/3-6}" viewBox="${x} ${y} ${w} ${h||w}">${await cell(i)}</svg>`;}return shot(s,W,Math.ceil(L.length/3)*W/3,1700);};const frame=()=>sheet();
+</script>

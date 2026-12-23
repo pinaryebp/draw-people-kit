@@ -162,7 +162,10 @@ void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 a=vc.rgb;float glo
  const paint={scarf:/Scarf/,skin:/^Skin \| (Honey|Cheeks)/,hair:/^Hair/,brows:/Brows/,top:/^Wool/,trousers:/^Twill/,shoes:/Chestnut/,lips:/ lip$/};
  const mid={scarf:"Cloth | Scarf",skin:"Skin | Honey",hair:"Hair | Copper",brows:"Face | Brows",top:"Wool | Juniper",trousers:"Twill | Fawn",shoes:"Shoes | Chestnut",lips:"Face | Lower lip"};
  function clip(name,f){const c=D.clips[name].tracks,pose={},face={},i=Math.max(0,Math.min(210,f)),a=Math.floor(i),t=i-a;for(const k in c){const v=c[k][a]*(1-t)+c[k][Math.min(210,a+1)]*t;if(k.startsWith("FACE."))face[k.slice(5)]=v;else{const m=/^(.*)\.(rotation_euler|scale):(\d)$/.exec(k),b=pose[m[1]]=pose[m[1]]||{turn:[0,0,0],grow:[1,1,1],move:[0,0,0]};if(m[2]==="scale")b.grow[+m[3]]=v;else b.turn[+m[3]]=v/R;}}return{pose,face};}
- function draw(ctx,o){
+ // a graphics card now and then gives back an EMPTY picture (engine.js, sure): then the body is gone for one picture of a film, a flash. So look, and draw again.
+ // Somebody who really stands outside the picture costs a few more tries and nothing else
+ let tiny;const empty=cv=>{const s=48,x=(tiny??=new OffscreenCanvas(s,s).getContext("2d",{willReadFrequently:true}));x.clearRect(0,0,s,s);x.drawImage(cv,0,0,s,s);const d=x.getImageData(0,0,s,s).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true;};
+ function draw(ctx,o,tries=0){
   const{g,cv,main,depth,vb,ib,fb,Zs}=gl(),w=ctx.canvas.width,h=ctx.canvas.height,k=o.sharp||2,look=o.look||{},face=o.face||{},hide=new RegExp([HIDE[look.hair||"bun"],look.freckles===false?"^Freckle":"",look.hide||""].filter(Boolean).join("|"));
   const c=D.mats.map(m=>m.c.slice());for(const q in paint)if(look[q==="hair"?"hairColour":q]){const to=lin(look[q==="hair"?"hairColour":q]),from=D.mats.find(m=>m.n===mid[q]).c;D.mats.forEach((m,i)=>{if(paint[q].test(m.n))c[i]=m.c.map((v,j)=>Math.min(1,to[j]*v/from[j]));});}
   const skin=D.mats.find(m=>m.n===mid.skin).c,sk=look.skin?lin(look.skin).map((v,j)=>v/skin[j]):[1,1,1];
@@ -178,6 +181,7 @@ void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 a=vc.rgb;float glo
   const K=[-.45,.55,.72],kl=Math.hypot(...K),kw=[0,1,2].map(i=>(rx[i]*K[0]+ry[i]*K[1]+rz[i]*K[2])/kl),u0=Math.abs(kw[2])>.95?[0,1,0]:[0,0,1],cr=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],un=v=>{const l=Math.hypot(...v);return v.map(t=>t/l);},lr=un(cr(u0,kw)),lu=cr(kw,lr),c0=[out[0]*0,0,.85],dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],Lm=see(lr,lu,kw,1/1.15,1/1.15,.5,-dt(lr,c0)/1.15,-dt(lu,c0)/1.15,dt(kw,c0)*.5);
   g.disable(g.BLEND);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,Zs,Zs);g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(depth.p);g.uniformMatrix4fv(depth.u.L,false,Lm);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);
   if(cv.width!==w*k||cv.height!==h*k){cv.width=w*k;cv.height=h*k;}g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w*k,h*k);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.useProgram(main.p);g.uniformMatrix4fv(main.u.V,false,V);g.uniformMatrix4fv(main.u.L,false,Lm);g.uniformMatrix3fv(main.u.Q,false,Q);g.uniform2f(main.u.look,face.look_x||0,face.look_z||0);g.uniform3fv(main.u.iris,look.iris?lin(look.iris):[.06,.258,.195]);g.uniform1f(main.u.flat_,o.flat||0);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);
+  if(tries<6&&empty(cv))return draw(ctx,o,tries+1);
   ctx.imageSmoothingQuality="high";ctx.drawImage(cv,0,0,w,h);
  }
  // where a bone is: {at, along, m} in metres, in the person's own space (x = their left, y = behind them, z = up)

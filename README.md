@@ -2,9 +2,9 @@
 
 Cartoon people drawn fully in code. They walk, point, talk, blink and laugh. No AI pictures, no stock.
 
-[![Watch the introduction film (100 seconds)](images/intro-film.jpg)](film/intro-film.mp4)
+[![Watch the introduction film (105 seconds)](images/intro-film.jpg)](film/intro-film.mp4)
 
-**[Watch the introduction film](film/intro-film.mp4)** (100 seconds, with sound): how our people looked before, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it come from [Lupa](https://lupa-lu.app), our app, and are not in this repo.
+**[Watch the introduction film](film/intro-film.mp4)** (105 seconds, with sound): how our people looked before, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it come from [Lupa](https://lupa-lu.app), our app, and are not in this repo.
 
 We made this with Claude, and it taught us a lot: how a wrist turns, why a headscarf is hard from behind, what a hand does with a mug.
 So here is all of it, free for everyone: the code, the recipe, and every mistake we made on the way. Thank you, Claude. Thank you, Anthropic.
@@ -13,6 +13,7 @@ So here is all of it, free for everyone: the code, the recipe, and every mistake
 ![Four friends meet in the square](images/friends-meet.jpg)
 ![Somebody behind a table points at a plant](images/hands-on-a-table.jpg)
 ![Twenty funny characters with a thick ink line, among them an angry auntie, a tea man, a grandfather, a chef, a jogger and a tiny boss](images/ink-people.jpg)
+![The same woman with a mug, drawn in six styles: today's look, big nose and shaky ink, big head and dot eyes, noodle arms, cut paper and loose ink](images/six-styles.jpg)
 ![A rig sheet: the whole person, the bones, every loose piece with its turning point, mouths, hands, moods and colours](images/rig-sheet.jpg)
 ![How a head turns, with the formulas](images/rig-formulas.jpg)
 
@@ -29,6 +30,7 @@ So here is all of it, free for everyone: the code, the recipe, and every mistake
 | `app/` | the People maker and the film page: buttons and sliders, no code |
 | `docs/` | [the recipe](docs/recipe.md), [hands and arms](docs/hands-and-arms.md) and [talking](docs/talking.md), with every mistake we made; [the close-up study](docs/close-ups/README.md), 74 reference pictures measured |
 | `tools/` | pictures, films with sound, mouths from a voice, one-page copies, Blender import, the drawing alarm |
+| `ideas/` | first tries: [one woman in six styles](ideas/README.md). One pose each, nothing moves yet |
 | `checks/` | [the drawing alarm](checks/README.md): the good pictures and hand numbers that `tools/check.js` compares with |
 
 For Claude (or any other AI): start with [SKILL.md](SKILL.md).
@@ -45,6 +47,7 @@ node tools/render.js examples/hands-on-a-table.html --frames 96 --out table.mp4
 node tools/render.js examples/holding-things.html --frames 192 --out holding.mp4       # a mug, an open book, a bag, a pen and a pad
 node tools/render.js examples/ink-people.html --frames 192 --out ink-people.mp4        # auntie, nephew and uncle
 node tools/render.js examples/ink-everybody.html --frames 144 --out everybody.mp4     # all twenty ink people
+node tools/render.js ideas/styles/styles.html --eval "frame(0)" --out styles.jpg         # one woman in six styles
 node tools/render.js sheets/ink-people.html --eval "frame(0)" --out ink-sheet.jpg      # three sheets a person, the last one (60) the hands
 node tools/render.js sheets/rig-sheets.html --eval "frame(0)" --out rig-sheet.jpg      # 0 to 3 people, 4 to 8 formulas
 node tools/render.js sheets/rig-sheets.html --eval "drawing(0)" --out person.svg       # layers for Figma or Inkscape
@@ -72,4 +75,4 @@ Our code and drawings are free to use, change and share, also in paid work: [MIT
 - Movements: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne (cgspeed.com). Clips were trimmed and changed to fit our own characters.
 - The bones (`src/skeleton/rig-data.js`) come from "Rowan", made by ChatGPT in Blender for us.
 - Written with [Claude](https://claude.com) (Anthropic).
-- In the introduction film: a computer voice ([Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), voice af_heart), music made by AI ([ACE-Step](https://github.com/ace-step/ACE-Step-1.5)), lips timed with [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync).
+- In the introduction film: Lupa's own computer voice (designed with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), it copies no real person), music made by AI ([ACE-Step](https://github.com/ace-step/ACE-Step-1.5)), lips timed with [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync).
