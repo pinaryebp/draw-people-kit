@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>They meet, flat</title><style>body{margin:0;background:#e9dcc6}canvas{display:block;width:100%;max-width:1280px;margin:auto;cursor:pointer}</style><canvas id=c width=1280 height=720></canvas><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script>
 // 13 seconds, 312 pictures. Every person is a FLAT drawing. The 3D skeleton only gives the movement.
-const cv=document.getElementById("c"),x=cv.getContext("2d"),F=24,N=312,S=Rig.soft,mix=Rig.mix;let sharp=2;
+const cv=document.getElementById("c"),x=cv.getContext("2d"),F=window.FILM?.fps||24,N=13*F,S=Rig.soft,mix=Rig.mix;let sharp=2;
 // THE CAMERA, one for everything: people, paving, houses, trees, shadows and leaves. It stands 6 metres away, 1.15 m above the floor.
 // see(X, Z, Y): metres to the right, metres towards us, metres up -> pixels, and how many pixels one metre is there. The horizon is as high as the camera
 const FAR=6,TALL=1.15,ONE=296,FLOOR=648,MID=640,HORIZON=FLOOR-TALL*ONE,see=(X,Z,Y=0)=>{const k=ONE*FAR/(FAR-Z);return[MID+X*k,HORIZON+(TALL-Y)*k,k];};
@@ -78,7 +78,7 @@ async function show(i){const t=i/F,all=cast.map(a=>({a,s:a.go.at(t)})).sort((p,q
 }
 async function frame(i){await first;await show(i);return cv.toDataURL("image/jpeg",.95).split(",")[1];} // for tools/render.js
 // tap = play, tap again = stop
-let from=0;const still=async()=>{sharp=2;await show(268);x.fillStyle="rgba(80,55,35,.7)";x.beginPath();x.arc(640,360,54,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(622,330);x.lineTo(672,360);x.lineTo(622,390);x.fill();};
+let from=0;const still=async()=>{sharp=2;await show(Math.round(268/24*F));x.fillStyle="rgba(80,55,35,.7)";x.beginPath();x.arc(640,360,54,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(622,330);x.lineTo(672,360);x.lineTo(622,390);x.fill();};
 const play=async()=>{if(!from)return;await show(Math.floor((performance.now()-from)/1000*F)%N);requestAnimationFrame(play);};
 cv.onclick=()=>{if(from){from=0;still();}else{from=performance.now();sharp=1;play();}};const first=ok.then(still);
 </script>

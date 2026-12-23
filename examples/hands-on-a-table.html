@@ -10,7 +10,7 @@
 <script>
   // Hands on a table: rest, lift, point at a thing, come back. 4 seconds, 96 frames, loops. Eyes go first, then the head, then the hand.
   //   node tools/render.js examples/hands-on-a-table.html --frames 96 --out table.mp4
-  const W = 1000, H = 970, FPS = 24, M = Motion, C = 300, BACK = 700, FRONT = 916;
+  const W = 1000, H = 970, FPS = window.FILM?.fps || 24, M = Motion, C = 300, BACK = 700, FRONT = 916;
   const canvas = Object.assign(document.createElement("canvas"), { width: W * 1.4, height: H * 1.4 }), ctx = canvas.getContext("2d");
   const LINE = "#1f1830";
   const SKIN = { skin: "#e0a882", dark: "#b57a56", light: "#f3cbaa", red: "#d9806a", ink: "#9a5f42", line: LINE };
@@ -58,7 +58,7 @@
   }
 
   async function frame(i) {
-    const T = (i % 96) / FPS, p = pose(T), look = M.during(T, 0.38, 1.0, 2.75, 3.4), eyes = M.during(T, 0.3, 0.42, 2.66, 2.8);
+    const T = (i / FPS) % 4, p = pose(T), look = M.during(T, 0.38, 1.0, 2.75, 3.4), eyes = M.during(T, 0.3, 0.42, 2.66, 2.8);
     const body = Jumper.dress([p.left, p.right], p.hands, { origin: [C, 610], body: 0.86, arm: 0.88, pattern: "plain", colours: WOOL, bottom: FRONT });
     const shade = (w, h) => `<ellipse cx="${w[0] + 12 + h * 30}" cy="${Math.max(BACK + 60, w[1]) + 62 - h * 10}" rx="${62 + h * 18}" ry="${20 - h * 6}" fill="#5b3414" opacity="${0.3 - h * 0.12}" filter="url(#soft)"/>`;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${canvas.width}" height="${canvas.height}">

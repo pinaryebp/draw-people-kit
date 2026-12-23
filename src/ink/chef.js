@@ -43,9 +43,9 @@ Ink.add("chef", {
  rest: { browTurn: 1.2, armR: 40, elbowR: 56, wristR: 0, handR: "pinch", holdR: "cupcake", armL: 44, elbowL: 86, wristL: 0, handL: "palm", holdL: "", mouth: "own" },
  poses: {
   start: {},
-  perfect: { armR: 56, elbowR: 118, handR: "ok", holdR: "", mouth: "smile", blink: 1, brows: -8, head: -4, toL: "hip", handL: "rest" },
+  perfect: { armR: 56, elbowR: 118, handR: "ok", holdR: "", mouth: "smile", blink: 1, brows: -8, head: -4, toL: "hip", handL: "rest back" },
   "who put salt in it?!": { armR: 62, elbowR: 112, handR: "punch", holdR: "", browTurn: -.2, brows: 4, mouth: "own", mouthOpen: .3, tremble: 1, talk: 1 },
-  "one tiny bite": { chew: 1, mouth: "closed", blink: 1, browTurn: 1.3, toL: "hip", handL: "rest" },
+  "one tiny bite": { chew: 1, mouth: "closed", blink: 1, browTurn: 1.3, toL: "hip", handL: "rest back" },
   "it fell": { holdR: "", armR: 34, elbowR: 74, handR: "palm", armL: 34, elbowL: 74, mouth: "o", eyes: .2, brows: -14, browTurn: 1.5, lookX: -1, lookY: 1 },
  },
  film: { do: [[0, "start"], [.9, "one tiny bite", .3], [2.2, "who put salt in it?!", .12], [3.8, "it fell", .2], [5, "perfect", .4]], blink: [.4, 3.4, 4.6], loop: 6.4 },

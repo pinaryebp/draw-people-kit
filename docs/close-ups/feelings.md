@@ -195,7 +195,7 @@ What the close ups change in the older study:
 ## How to draw it
 1. Work with differences. Draw the calm face of the person first, then add the changes below. Never set a brow or a lid to a fixed height, because every person has another calm face.
 2. Every feeling has a strength from 0 to 1. Multiply all changes by it: height = calm height + strength x change. In our code this is `size` in `Face.feeling(name, size)`.
-3. Brow heights come from five points. Lift in eye widths = (6.5 x `brow` - 0.36 x `smile` + 7 x `inner_brow` x a + 7 x `brow_tail` x b) / 29.2. For the five points use a = 1, 0.4, 0.05, 0, 0 and b = 0, 0, 0.1, 0.5, 1. The values of a are the new ones of point 4 under "Ours today". The code still has 1, 0.62, 0.2, 0, 0.
+3. Brow heights come from five points. Lift in eye widths = (6.5 x `brow` - 0.36 x `smile` + 7 x `inner_brow` x a + 7 x `brow_tail` x b) / 29.2. For the five points use a = 1, 0.4, 0.05, 0, 0 and b = 0, 0, 0.1, 0.5, 1. That is what the pictures ask for. The code has 1, 0.62, 0.2, 0, 0 for a small `inner_brow` and goes down to 1, 0.5, 0.12, 0, 0 for a steep one.
 4. Aim for these lifts at full strength (inner end / quarter / middle / three quarters / tip). They lie halfway between the whole faces and the close ups:
 
 | feeling | lift of the brow |
@@ -256,41 +256,20 @@ What the close ups change in the older study:
 - Surprised in 46 to 49: the very round eye is only for real surprise. It is not a calm face.
 
 ## Ours today
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number.
 
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-Worst first:
-1. Doubt looks cross. The inner end of the low brow dives by 0.15 (should be 0). `FEELINGS.doubt`, line 180. After: low brow -0.02 / -0.08 / -0.11 / -0.08 / -0.04, raised brow +0.11 / +0.17 / +0.21 / +0.21 / +0.19, corners of the mouth -0.21 and +0.08.
-
-| value | from | to |
-|---|---|---|
-| `"smile.L"` | .2 | .65 |
-| `"smile.R"` | -1 | -.7 |
-| `"cheek.L"` | .1 | .2 |
-| `mouth_wide` | -1.3 | -.6 |
-| `"brow.L"` | 1.2 | 1.05 |
-| `"inner_brow.L"` | -.45 | -.5 |
-| `"brow_tail.L"` | not there | -.15 |
-| `"brow.R"` | -.5 | -.65 |
-| `"inner_brow.R"` | -.2 | .5 |
-| `"brow_tail.R"` | .5 | .4 |
-| `"blink.R"` | .2 | .15 |
-| `look_x` | -.7 | -.8 |
-
-   An older try set `"brow.L"` to 1.5 and `"smile.L"` to -.05. That goes the wrong way: the raised brow is then 0.23 to 0.34 up (pictures 0.07 to 0.24), the high corner of the mouth goes down by 0.06 (pictures up by 0.12), and the low brow still dives by 0.15. Use the table above in its place.
-2. Doubt half turned and from the side shows the low brow in front, so it looks cross again. It needs a mirror. Three small changes:
-   - `Face.feeling`, line 184: from `(name, size = 1) =>` to `(name, size = 1, mirror = false) =>`.
-   - The same line: from `if (side) delete out[m]; out[k] = F[k] * size;` to `if (side) delete out[m]; out[side && mirror ? m + (side === "L" ? ".R" : ".L") : k] = F[k] * size * (mirror && k === "look_x" ? -1 : 1);`.
-   - `Act.play`, line 120 of `acting.js`: from `Face.feeling(m,o?.size)` to `Face.feeling(m,o?.size,o?.mirror)`.
-
-   Use it when the head is turned to the right of the picture by more than 20 degrees at the start of the feeling: `[1, "doubt", { mirror: true }]` in a mood list, `Face.feeling("doubt", 1, true)` for a still picture. For a head turned to the left it is not needed. After: the raised brow is on the near side, and it reads as doubt half turned and from the side.
-3. Sad shows white under the iris, because the cheek goes below zero (-0.76) and pulls the lower lid down by 0.06 (should be 0). `read`, line 187: from `each(smile, a => a * .8)` to `each(smile, a => Math.max(0, a) * .8)`. `feeling`, line 184: from `cheek: (F.smile || 0) * .8 * size` to `cheek: Math.max(0, F.smile || 0) * .8 * size`. After: eye open 0.44 instead of 0.50, no white under the iris, and the cheeks keep their colour.
-4. Sad brows are too strong: +0.34 / +0.19 / +0.01 / -0.10 / -0.14 (should be +0.28 / +0.08 / -0.02 / -0.05 / -0.06). Weights of `inner` in the brow, line 271: from `[1, .62, .2, 0, 0]` to `[1, .4, .05, 0, 0]`. `FEELINGS.sad`, line 179: `smile` from -.95 to -.75, `brow` from -.35 to -.3, `inner_brow` from 1.7 to 1.4, `brow_tail` from -.3 to 0. After: +0.28 / +0.08 / -0.04 / -0.06 / -0.06, corners of the mouth -0.23 instead of -0.31. The happy brow changes by 0.01 only.
-5. Surprised stares. The white above the iris is 0.20 (should be about 0.10). `FEELINGS.surprised`, line 178: `blink` from -.34 to -.24, `brow` from 1.3 to 1.35, `inner_brow` from .35 to .1, `brow_tail` from -.45 to -.65. `stare`, line 256: from `Math.max(0, open - 1.15) / .25` to `lim((open - 1.05) / .2, 0, 1)`. After: white above 0.15, eye open 0.74 instead of 0.79, brow +0.33 / +0.31 / +0.29 / +0.23 / +0.15. The inner end went up by 0.38 and that looked a little afraid.
-6. The eye from the side is too high: 0.61, from the front 0.54. `SE`, line 251: from `[[-1, 0], [-.98, -7.4], [-.5, -9.6], [.25, -6.6], [1, .2], [.3, 4.8], [-.45, 7.6], [-.94, 6.6]]` to `[[-1, 0], [-.98, -6.6], [-.5, -8.5], [.25, -5.9], [1, .2], [.3, 4.3], [-.45, 6.8], [-.94, 5.9]]`. After, together with 3 and 5: 0.54 calm, 0.74 surprised instead of 0.88, 0.43 sad instead of 0.53.
-7. Soft smile is hard to tell from calm: mouth x 1.04 and corners +0.07 (should be x 1.15 and +0.15). `FEELINGS["soft smile"]`, line 176: `smile` from .5 to .75, `cheek` from .35 to .4, new `mouth_wide` .5. After: x 1.12 and +0.11.
-8. The laughing mouth is a little narrow: x 1.24 (should be x 1.33). `FEELINGS.laugh`, line 177: new `mouth_wide` .5. After: x 1.30.
-9. The lid crease moves away from the lid when the eye opens wide. Line 269: from `mix(.5, 1, open)` to `mix(.5, 1, Math.min(1, open))`.
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | Doubt does not look cross | built in another way | `FEELINGS.doubt`, with other numbers: `smile.L` .05, `cheek.L` .1, `brow.L` 1.25 |
+| 2 | Doubt on the side we see | built | `Face.feeling(name, size, mirror)`. `Act.play` picks the side by itself |
+| 3 | Sad: no white under the iris | built in another way | `draw` never lets a cheek go below 0 |
+| 4 | Sad: softer brows | built in another way | `FEELINGS.sad` with other numbers |
+| 5 | Surprise does not stare | built | `FEELINGS.surprised`, `stare` |
+| 6 | A lower eye from the side | **not built** | `SE` still has the old points: ours is 0.61 high, from the front 0.54. Tried and good, so it can still go in |
+| 7 | Soft smile differs from calm | built | `FEELINGS["soft smile"]` |
+| 8 | A wider laughing mouth | built | `FEELINGS.laugh` |
+| 9 | The lid crease stays with the lid | built | `Math.min(1, open)` in `draw` |
 
 Left as it is, on purpose:
 - The corners of the laughing mouth go up by 0.25, in the pictures by 0.37. `smile` ends at 1, and the laugh already reads as a laugh.

@@ -149,23 +149,21 @@ All places and sizes in this list are in units of hand.js.
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number. See `bag-pen-ours.jpg`: that day on the left, the new numbers on the right.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-Already repaired since the first look: there is now an act for writing, at a table and on a pad, and the other hand lies on the table. What is still wrong there is number 7.
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | Fingers make a hook, not a fist | built | `POSES.hook` |
+| 2 | The two handles open like a letter A | built | `thing()` in the shader of `hand.js` |
+| 3 | Handles hang from the fingers with weight, not like a wire | built | same place |
+| 4 | Longer and thicker handles | built | `THINGS.bag`, `GRIP.hook` |
+| 5 | The bag follows the handles | built | the bag part of `flat.js` |
+| 6 | The thumb hangs loose | built | `POSES.hook`, `t` |
+| 7 | Writing on a table: heel of the hand down, pen at 50 degrees | built | `flat.js`, only for the table. On a pad it bends the wrist too far, so the pad keeps its own rule |
+| 8 | Pen just behind the index knuckle | built | `GRIP.pen` |
+| 9 | Fingers bent round the pen | built | `POSES.pen` |
 
-Worst first:
-
-1. Bag, the fingers make a fist. The outline of the index finger bends 30/88/70, the pictures show 22/60/38. src/drawing/hand.js line 282, POSES.hook: c from [[34.5,94,53],[35,106,56],[39,102,61],[34,86,49]] to [[30,68,36],[45,76,47],[42,85,54],[26,79,48]], s from [3,0,-2,-4] to [2,0,-2,0].
-2. Bag, the two handles are nearly parallel from the side: 9 degrees, the pictures show 23. hand.js line 449, function thing(): `mix(.03,.12,u)` to `mix(.03,.30,u)`. Must go together with change 5.
-3. Bag, the handle first goes out level, past the edge of the hand, and then bows. That looks like a wire and not like a strap with weight. hand.js line 441, thing(): m from `vec2(k.x-.26,0)` to `vec2(.46,0)`, e from `vec2(k.x-.15,-.42*k.y)` to `vec2(mix(.46,k.x,.22)+.02,-.2*k.y)`.
-4. Bag, the handles are too short and too thin. hand.js line 88, THINGS.bag: size from [.8,1.15,.09] to [.66,1.5,.11], slope from .14 to .15. Line 151, GRIP.hook: at from [.046,.882,-.268] to [.041,.915,-.268].
-5. The bag must follow the handles. src/drawing/flat.js line 246, `row` in the bag part: `-y-.07*` to `-y-.35-.07*`, and `g*(.13+.24*ss(0,.5,v))` to `g*(.31+.19*ss(0,.5,v))`. If you want, make the bag a little narrower too: `1.55+.16*` to `1.38+.14*`. It is 3.5 hand widths today, the pictures show 3. Both were drawn and both look right.
-6. Bag, the thumb is pressed over the index finger. hand.js line 282, POSES.hook t: from { a: 27, b: 22, r: 50, m: 0, i: 10 } to { a: 33, b: 18, r: 20, m: 5, i: 10 }.
-7. Writing at a table, the fingers point 12 degrees down and the heel of the hand floats .3 of a palm above the table. So the pen stands too steep: 59 degrees, the pictures show 50. flat.js line 211, for the table only: from `q=aim(sum([T,.72],[out,-.62],[N,-.20]),sum([N,.62],[out,.78]),tip,spot)` to `q=P?aim(sum([T,.72],[out,-.62],[N,-.20]),sum([N,.62],[out,.78]),tip,spot):aim(sum([T,.74],[out,-.63],[N,.24]),sum([N,.74],[out,.61],[T,.28]),tip,spot)`. Do not use the new part for the pad in the other hand (`P`): that was tried, the wrist bends too far and the pen hides behind the hand.
-8. Pen, it lies in front of the index knuckle (.09 of a palm on the outline), it should be just behind it (.10). hand.js line 147, GRIP.pen: up from [.30,-.28,.91] to [.335,-.355,.873] (two times in that line), at from [.409,1.079,-.334] to [.395,.975,-.41]. Must go together with change 9.
-9. Pen, the index finger is too straight: outline 35/38/23, the pictures show 42/49/11. The middle, ring and little fingers are too high above the paper. hand.js line 281, POSES.pen: c from [[33,40,20],[40,50,30],[45,65,39],[48,67,40]] to [[36,48,11],[55,44,24],[63,54,35],[69,57,35]], s from [-2,1,-3,-7] to [-4,0,-5,-10], t from { a: 21, b: 26, r: 47, m: 7, i: 16 } to { a: 20, b: 33, r: 44, m: 9, i: 8 }.
-
-After the changes, check with `touch()` in sheets/hand-poses.html. Expected distance from finger to thing, in thousandths of a palm, minus = pressed in: bag -18, -8, -5, -9 for the four fingers, and pen -10, -13, -17 for index, middle and thumb. The thumb at the bag is free on purpose.
+Check with `touch()` in `sheets/hand-poses.html`. Expected distance from finger to thing, in thousandths of a palm, minus = pressed in: bag -18, -8, -5, -9 for the four fingers, pen -10, -13, -17 for index, middle and thumb. The thumb at the bag is free on purpose.
 
 What ours already does better, so it stays:
 

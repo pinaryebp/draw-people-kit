@@ -1,14 +1,14 @@
-<!doctype html><meta charset=utf-8><title>Heads, all sides</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:1980px;margin:auto}</style><canvas id=c width=1980 height=1240></canvas><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script><script>
-// Every head with its neck and collar, on the sides people stand in (one every 30 degrees; the other five are the mirror), and looking down.
+<!doctype html><meta charset=utf-8><title>Heads, all sides</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:2420px;margin:auto}</style><canvas id=c width=2420 height=2740></canvas><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script><script>
+// Every head with its neck and collar, on the sides people stand in (one every 30 degrees; the other five are the mirror), looking down and looking up. The last two rows wear a beard.
 // The page to look at when you change hair, a face or a collar.
-const cv=document.getElementById("c"),x=cv.getContext("2d"),W=220,H=300,TOP=40,TALL=TOP+H*Object.keys(People.cast).length;cv.height=TALL;
-const SIDES=[[0],[30],[60],[90],[120],[150],[180],[0,"down"],[60,"down"]];
+const cv=document.getElementById("c"),x=cv.getContext("2d"),WHO=[...Object.values(People.cast),...[["quiff","short"],["broad","full"]].map(([n,beard])=>People.make({...People.cast[n],portrait:{...People.cast[n].portrait,beard}}))],W=220,H=300,TOP=40,TALL=TOP+H*WHO.length;cv.height=TALL;
+const SIDES=[[0],[30],[60],[90],[120],[150],[180],[0,"down"],[60,"down"],[0,"up"],[90,"up"]];
 async function show(){await Rig.ready;let q="",k=0;
-  Object.values(People.cast).forEach((who,j)=>SIDES.forEach(([turn,down],i)=>{
-    const size=who.tall,K=H/.5*size,s=Act.play({size,style:"calm",rest:0,walk:{face:0},look:down?[[0,0,-34]]:[[0,0]]},4).at(3),X=i*W,Y=TOP+j*H,id="h"+k++;
-    q+=`<clipPath id="${id}c"><rect x="${X}" y="${Y}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id}c)">`+Flat.person(who,{x:X+W/2-(down&&turn?34:0),y:Y+H*.5+1.5*K,size:K,turn:s.turn+turn,pose:s.pose,face:s.face,id,sharp:2})+"</g>";}));
-  SIDES.forEach(([turn,down],i)=>{q+=`<text x="${(i+.5)*W}" y="28" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" fill="#5b6f6a">${turn}°${down?" looking down":""}</text>`;});
-  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="${TALL}">${q}</svg>`);await new Promise(r=>setTimeout(r,300));
-  x.fillStyle="#e9efe9";x.fillRect(0,0,1980,TALL);x.drawImage(p,0,0);}
+  WHO.forEach((who,j)=>SIDES.forEach(([turn,way],i)=>{
+    const size=who.tall,K=H/.5*size,s=Act.play({size,style:"calm",rest:0,walk:{face:0},look:[[0,0,{down:-34,up:26}[way]||0]]},4).at(3),X=i*W,Y=TOP+j*H,id="h"+k++;
+    q+=`<clipPath id="${id}c"><rect x="${X}" y="${Y}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id}c)">`+Flat.person(who,{x:X+W/2-(way==="down"&&turn?34:0),y:Y+H*.5+1.5*K,size:K,turn:s.turn+turn,pose:s.pose,face:s.face,id,sharp:2})+"</g>";}));
+  SIDES.forEach(([turn,way],i)=>{q+=`<text x="${(i+.5)*W}" y="28" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" fill="#5b6f6a">${turn}°${way?" looking "+way:""}</text>`;});
+  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="2420" height="${TALL}">${q}</svg>`);await new Promise(r=>setTimeout(r,300));
+  x.fillStyle="#e9efe9";x.fillRect(0,0,2420,TALL);x.drawImage(p,0,0);}
 async function frame(){await show();return cv.toDataURL("image/jpeg",.95).split(",")[1];}show();
 </script>

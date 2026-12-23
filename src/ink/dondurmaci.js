@@ -39,7 +39,7 @@ Ink.add("dondurmaci", {
  },
  shut: { eL: 34, eR: 29 },
  controls: Ink.usual({ more: { brows: [["cap", { y: .3 }]], mouthOpen: [["tache", { y: -8 }]], mouthWide: [["tache", { wide: .5 }]], talk: [["tache", { y: -4 }]] } }),
- rest: { browTurn: 1, armR: 64, elbowR: 64, wristR: 0, handR: "fist", holdR: "long ice cream", toL: "hip", wristL: 0, handL: "rest", holdL: "", mouth: "own" },
+ rest: { browTurn: 1, armR: 64, elbowR: 64, wristR: 0, handR: "fist", holdR: "long ice cream", toL: "hip", wristL: 0, handL: "rest back", holdL: "", mouth: "own" },
  poses: {
   start: {},
   "here you are": { armR: 74, elbowR: 14, mouth: "smile", brows: -8, browTurn: 1.2, lookX: -1, lean: -4 },

@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Your own movements</title><style>body{margin:0;background:#efe6d6}canvas{display:block;width:100%;max-width:1600px;margin:auto}</style><canvas id=c width=1600 height=900></canvas>
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/skeleton/moves-data.js></script><script src=../src/skeleton/moves.js></script><script src=../src/skeleton/keys.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script>
+// Movements that are not in a list. Left: somebody walks in, stands and then plays a recorded move (Keys.walkThen).
+// Right: somebody lifts a box, with six key poses made by hand (Keys.over). Change a number in KEYS and look again.
+//   node tools/render.js examples/own-movements.html --stills 0,30,48,72,96,150 --out look.jpg --columns 2 --width 800
+//   node tools/render.js examples/own-movements.html --frames 192 --out own.mp4
+const W=1600,H=900,F=window.FILM?.fps||24,SECONDS=8,FLOOR=800,METRE=360,FAR=7,TALL=1.3,cv=document.getElementById("c"),x=cv.getContext("2d"),UP=FLOOR-TALL*METRE;
+const {bun,quiff}=People.cast,HALF=.17; // half of the box, metres
+const both=(front,up)=>({L:[HALF,front,up],R:[-HALF,front,up]}); // a hand on each side of the box
+// 1. the key poses. Only what matters: hips, back, hands. The arms, the knees and all in between come by themselves
+const KEYS=[
+ [ .8,{}],                                                                       // she stands and looks at it
+ [1.7,{hips:[0,-.13,-.38],back:[48,0,0],hands:both(.38,.36)}],                   // down: knees and back share the work, the hips go back so she does not fall
+ [2.0,{hips:[0,-.13,-.40],back:[50,0,0],hands:both(.38,.32)}],                   // a moment to get hold of it
+ [2.9,{hips:[0,-.02,-.05],back:[4,0,0],hands:both(.31,.86)},"out"],              // up, with the box close to the body
+ [3.4,{hips:[0,.03,0],back:[-8,0,0],head:[4,0,0],hands:both(.29,.98)}],          // it is heavy: she leans back a little
+ [5.2,{}],
+ [6.2,{hips:[0,-.13,-.40],back:[50,0,0],head:[0,0,0],hands:both(.38,.32)}],      // and down again
+ [6.4,{}],
+ [7.3,{free:true}]];                                                             // from here on she only stands
+const GOT=2,LEFT=6.3,FACE=48; // the seconds when the hands take the box and let go of it, and which way she stands
+const go=Rig.ready.then(()=>({
+ sam:Keys.walkThen(quiff,{from:[-1.95,-.6],to:[-1.05,0],start:0,face:0},[[0,"wave hello"]],SECONDS+1,{mood:[[0,{smile:.4}],[2,{smile:.8,cheek:.5}]]}),
+ ada:Keys.over(Act.play({size:bun.tall,style:"calm",rest:0,walk:{from:[.75,0],face:FACE},look:[[0,FACE,-32],[2.9,FACE,-12],[3.7,8,2],[5,FACE,-25],[7,8,0]],mood:[[0,{smile:.2}],[1.8,{smile:.05,lip_press:.4,frown:.25}],[3.6,{smile:.75,cheek:.5,lip_press:0,frown:0}]],tune:{seed:4}},SECONDS+1),KEYS)}));
+// 2. a spot of a person in the room, and a spot of the room in the picture
+const world=(s,p)=>{const a=s.turn*Math.PI/180,c=Math.cos(a),q=Math.sin(a),g=s.size;return[(c*p[0]-q*p[1])*g+s.x,(-q*p[0]-c*p[1])*g+s.z,p[2]*g];},see=([a,b,h])=>{const k=METRE*FAR/(FAR-b);return[W/2+a*k,UP+(TALL-h)*k,k];};
+// the wrists are at the top of the box, on both sides. Its middle lies between them, lower and a little further to the front
+const held=s=>{const[l,r]=Rig.where(s.pose,"Hand.L","Hand.R").map(b=>b.at);return world(s,[(l[0]+r[0])/2,(l[1]+r[1])/2-.07,(l[2]+r[2])/2-.14]);};
+function box(at){const a=FACE*Math.PI/180,c=Math.cos(a),q=Math.sin(a),w=HALF-.02,d=.12,h=.15,p=(l,f,u)=>see([at[0]+c*l+q*f,at[1]-q*l+c*f,at[2]+u]);
+ const side=(colour,...spots)=>{const v=spots.map(s=>p(...s)),area=v.reduce((t,a,i)=>{const b=v[(i+1)%4];return t+a[0]*b[1]-b[0]*a[1];},0);return area<0?`<path d="M${v.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L")}Z" fill="${colour}" stroke="#4a2d2a" stroke-width="2.6" stroke-linejoin="round"/>`:"";}; // only the sides we see
+ return side("#eac38d",[-w,d,h],[w,d,h],[w,-d,h],[-w,-d,h])+side("#dcae70",[w,d,h],[-w,d,h],[-w,d,-h],[w,d,-h])+side("#cf9a5e",[-w,d,h],[-w,-d,h],[-w,-d,-h],[-w,d,-h])+side("#cf9a5e",[w,-d,h],[w,d,h],[w,d,-h],[w,-d,-h])+side("#dcae70",[-w,-d,h],[w,-d,h],[w,-d,-h],[-w,-d,-h]);}
+const place=s=>{const[u,v,k]=see([s.x,s.z,0]);return{...s,x:u,y:v,size:k*s.size,eye:{x:W/2,y:UP,far:(FAR-s.z)/s.size}};};
+function draw({sam,ada},t,sharp){const s=sam.at(t),a=ada.at(t),shadow=(q,w)=>{const[u,v,k]=see([(q.feet.L.x+q.feet.R.x)/2,(q.feet.L.y+q.feet.R.y)/2,0]);return`<ellipse cx="${u}" cy="${v}" rx="${w*k}" ry="${w*k*.2}" fill="#5f4c38" opacity=".16"/>`;};
+ const spot=held(t<GOT?ada.at(GOT):t>LEFT?ada.at(LEFT):a),b=box(spot),[bx,by,bk]=see([spot[0],spot[1],0]),near=t>GOT-.25&&t<LEFT+.25;
+ // her right arm is on our side of the box, so it is drawn once more on top of it
+ let top="";if(near){const p=Flat.parts(bun,{...place(a),id:"arm",sharp});top=`<defs>${p.defs||""}</defs>${p.pieces["forearm-right"].svg}${p.pieces["hand-right"].svg}`;}
+ return`<path d="M0 0H${W}V${H}H0z" fill="#e3ebe2"/><path d="M0 ${FLOOR-70}H${W}V${H}H0z" fill="#ccdbcd"/>`+shadow(s,.3)+shadow(a,.34)+`<ellipse cx="${bx}" cy="${by}" rx="${.26*bk}" ry="${.05*bk}" fill="#5f4c38" opacity="${.2-.12*Math.min(1,spot[2])}"/>`+
+  Flat.person(quiff,{...place(s),id:"sam",sharp})+Flat.person(bun,{...place(a),id:"ada",sharp})+b+top;}
+async function paint(svg,big){const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*big}" height="${H*big}" viewBox="0 0 ${W} ${H}">${svg}</svg>`);x.drawImage(p,0,0,W,H);}
+async function frame(i){const g=await go;cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await paint(draw(g,i/F%SECONDS,2.2),2);return cv.toDataURL("image/jpeg",.95).split(",")[1];} // for tools/render.js
+const live=async()=>{await paint(draw(await go,performance.now()/1000%SECONDS,1.2),1);requestAnimationFrame(live);};
+go.then(async g=>{await paint(draw(g,3.8,1.6),1);if(!navigator.webdriver&&location.hash!=="#still")live();});
+</script>

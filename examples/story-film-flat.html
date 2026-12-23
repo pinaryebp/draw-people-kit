@@ -1,0 +1,8 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>A film from a story file, flat people</title><style>body{margin:0;padding:1rem;background:#fbf6ea}</style><body>
+<!-- This page only shows the film. The story is in story-flat.js: change that file.
+     node tools/render.js examples/story-film-flat.html --frames 192 --out film.mp4       other shapes: --shape wide, --shape square -->
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script src=../src/film/shots.js></script>
+<script src=story-flat.js></script>
+<script>Shots.page(STORY);</script>

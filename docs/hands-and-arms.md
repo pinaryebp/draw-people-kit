@@ -23,7 +23,7 @@ For the other direction, turn the sign of x in both `f` and `d`.
 
 ## 2. A young hand and an old hand
 
-The first hands looked old, and then the bones were too strong. The signs of age:
+A young hand quickly looks old, or like bones. The signs of age:
 
 | Young (default, `age: 0.08`) | Old (`age: 1`) |
 | --- | --- |
@@ -126,14 +126,14 @@ Everything here is worked out from the pose, so it is right in every movement. T
 | stroking a cat | flat with the fingers together, then the finger tips close softly to the thumb, the hand lifts and opens again | `mix(POSES.stroke, POSES.gather, t)`, see `examples/stroke-a-cat.html` |
 | holding a card | thumb below, two fingers on top, ring and little finger loose; it sticks out past the finger tips | `POSES.pinch`, `thing: "card"` |
 | typing | fingers behind the phone, the thumbs over the screen | `POSES.type`, `POSES.tap`, `thing: "phone"`; the second hand gets `ghost: true` |
-| holding anything else | see part 6 | `POSES[Hand.THINGS[name].grip]` |
+| holding anything else | see part 7 | `POSES[Hand.THINGS[name].grip]` |
 
 - Wrists travel on curves, slow start and soft landing, never in a straight line. Fingers arrive a little later than the wrist.
 - A planted finger that slides looks like a skate. Solve it again on every frame with `reach`.
 - Every frame is a function of time only. Then any frame can be drawn alone, and the film can be made in parallel.
 - For a loop, let every wave fit a whole number of times into the film.
 
-## 6. Holding things
+## 7. Holding things
 
 The thing is drawn together with the hand, so fingers and thumb go in front of it and behind it by themselves. See `images/holding.jpg`.
 
@@ -148,7 +148,7 @@ The thing is drawn together with the hand, so fingers and thumb go in front of i
 | `bag` | `hook` | the arm hangs. Four fingers make a hook: the knuckles bend a little, the middle joints most. The handles hang straight down from it, like a letter A. The thumb hangs loose beside them |
 | `apple` | `ball` | in the finger tips and the thumb, not in the palm |
 
-- On a person: `hold: "mug"` in the plan, see part 7. Only a hand: `Hand.image(Hand.POSES.wrap, wrist, { thing: "mug", ... })`.
+- On a person: `hold: "mug"` in the plan, see part 8. Only a hand: `Hand.image(Hand.POSES.wrap, wrist, { thing: "mug", ... })`.
 - **Everything stands upright.** A cup, a phone, a book and an apple lie turned in the hand: 40 degrees, a mug by its handle 28, a book 50, an open book 73. So the fingers point about 40 degrees up and
   the wrist stays relaxed. `Hand.hold(pose, thing).tall` is the side that looks at the sky; `flat.js` turns the hand until it does.
 - A cup leans 12 degrees towards us, or we never see what is in it. A phone and a book stand up only when the forearm comes up; in a hanging arm they hang along with the hand.
@@ -162,7 +162,7 @@ The thing is drawn together with the hand, so fingers and thumb go in front of i
   compared two spots that were not equally far away. Now they lie on whole pixels.
 - A gap between a finger and a thing that is thinner than the outline gets a thin line, not a black spot.
 
-## 7. People who hold something
+## 8. People who hold something
 
 Say what somebody holds, and the arm, the wrist and the grip come by themselves. Example: `examples/holding-things.html`.
 
@@ -188,7 +188,7 @@ How it works, and what went wrong first:
 - **The thing leads.** First we ask where the thing must be: a mug at the lips, a book before the eyes, the tip of a pen on the paper. Then where the hand is that holds it so. Then the elbow,
   which hangs down as low as it can. Turning the arm first and hoping that the mug meets the mouth does not work: every person is a little different.
 - **A mug tips only when it is near the mouth.** It tips together with the head, and the wrist stays under 55 degrees. The limit for a wrist that holds something is 60.
-  By the handle the wrist bends up to about 70 for a moment on the way up, and the elbow comes up to the height of the shoulder.
+  By the handle the wrist comes close to its limit on the way up (60, `tools/check.js` warns above it), and the elbow comes up to the height of the shoulder.
   To look into it, the mug stays lower than one with the hand round it, or the wrist bends too far.
 - **The hand turns the short way**, around one line. With a separate turn for the fingers and for the back of the hand, a phone made a somersault while the arm came up.
 - **The fingers never change on the way.** One grip for the whole film. Only the thumbs of somebody who types move.

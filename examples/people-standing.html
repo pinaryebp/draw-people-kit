@@ -7,6 +7,6 @@ const go=Rig.ready.then(()=>cast.forEach((a,i)=>a.go=Act.play({size:1,style:"cal
 async function show(t){await go;const now=cast.map(a=>a.go.at(t)),q=cast.map((a,i)=>Flat.person(a.who,{x:a.x+now[i].x*425*a.who.tall,y:788,size:425*a.who.tall,turn:now[i].turn,eye:{y:788-1.2*425,far:7},pose:now[i].pose,face:now[i].face,id:"f"+i})).join("");
  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1688" viewBox="0 0 1500 844"><path d="M0 0H1500V844H0Z" fill="#fff" opacity=".002"/>${q}</svg>`);
  x.fillStyle="#e9efe9";x.fillRect(0,0,1500,844);x.fillStyle="#d5e0d6";x.fillRect(0,742,1500,102);x.fillStyle="rgba(90,110,100,.25)";for(const a of cast){x.beginPath();x.ellipse(a.x+8,792,84,15,0,0,7);x.fill();}x.drawImage(p,0,0,1500,844);}
-async function frame(i){cv.width=3000;cv.height=1688;x.setTransform(2,0,0,2,0,0);await show(i/24);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+async function frame(i){cv.width=3000;cv.height=1688;x.setTransform(2,0,0,2,0,0);await show(i/(window.FILM?.fps||24));return cv.toDataURL("image/jpeg",.95).split(",")[1];}
 const live=async()=>{await show(performance.now()/1000%4);};live();
 </script>

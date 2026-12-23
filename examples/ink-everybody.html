@@ -3,13 +3,13 @@
 <script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/ink/ink.js></script><script src=../src/ink/teyze.js></script><script src=../src/ink/nephew.js></script><script src=../src/ink/amca.js></script><script src=../src/ink/simitci.js></script><script src=../src/ink/abuelo.js></script><script src=../src/ink/genckiz.js></script><script src=../src/ink/granny.js></script><script src=../src/ink/kid.js></script><script src=../src/ink/dede.js></script><script src=../src/ink/cayci.js></script><script src=../src/ink/dondurmaci.js></script><script src=../src/ink/delikanli.js></script><script src=../src/ink/tintero.js></script><script src=../src/ink/redhead.js></script><script src=../src/ink/chef.js></script><script src=../src/ink/boss.js></script><script src=../src/ink/bigman.js></script><script src=../src/ink/jogger.js></script><script src=../src/ink/bluehair.js></script><script src=../src/ink/dona.js></script>
 <script>
 // Everybody in one picture, each with their own short film. Copy a name from here into your scene (docs/ink-people.md).
-const W=2480,H=2600,{el,line,part}=Ink,small={kid:.72,boss:.84,granny:.86,dona:.9,teyze:.92,amca:.92,bigman:.98,chef:.94},big={dondurmaci:1.06,delikanli:1.04,nephew:1.08,cayci:1.06,jogger:1.02,redhead:1.02};
+const rows=[["teyze","nephew","amca","simitci","dede"],["cayci","genckiz","delikanli","granny","dondurmaci"],["abuelo","dona","tintero","kid","bluehair"],["redhead","chef","bigman","jogger","boss"]],W=2480,H=rows.length*635+60,{el,line,part}=Ink,small={kid:.72,boss:.84,granny:.86,dona:.9,teyze:.92,amca:.92,bigman:.98,chef:.94},big={dondurmaci:1.06,delikanli:1.04,nephew:1.08,cayci:1.06,jogger:1.02,redhead:1.02};
 const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H},document.body||document.documentElement);
 el("rect",{width:W,height:H,fill:"#fbf0d9"},svg);
-const rows=[["teyze","nephew","amca","simitci","dede"],["cayci","genckiz","delikanli","granny","dondurmaci"],["abuelo","dona","tintero","kid","bluehair"],["redhead","chef","bigman","jogger","boss"]],people=[];
+const people=[];
 rows.forEach((row,r)=>{line(svg,[[60,650+r*635],[800,654+r*635],[1600,648+r*635],[2420,652+r*635]],5);row.forEach((name,i)=>people.push(Ink.person(name,svg,{x:320+i*475,y:656+r*635,tall:530*(small[name]||big[name]||1)})))});
 const at=t=>people.forEach((who,i)=>who.at(t+i*.37));
 // node tools/render.js examples/ink-everybody.html --frames 144 --out everybody.mp4        one pose for all: --eval 'frame("bag")' --out bag.jpg
-async function frame(i){typeof i==="string"?people.forEach(who=>who.pose(i)):at(i/24);const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(await Engine.picture(new XMLSerializer().serializeToString(svg)),0,0,W,H);return c.toDataURL("image/jpeg",.92).split(",")[1]}
+async function frame(i){typeof i==="string"?people.forEach(who=>who.pose(i)):at(i/(window.FILM?.fps||24));const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(await Engine.picture(new XMLSerializer().serializeToString(svg)),0,0,W,H);return c.toDataURL("image/jpeg",.92).split(",")[1]}
 if(!navigator.webdriver&&!location.hash)(function run(){at(performance.now()/1000);requestAnimationFrame(run)})();
 </script>

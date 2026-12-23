@@ -6,7 +6,7 @@
 //   node tools/render.js examples/real-moves.html --stills 0,20,40,60 --out look.jpg --columns 2 --width 800
 //   node tools/render.js examples/real-moves.html --frames 264 --out moves.mp4
 //   node tools/render.js examples/real-moves.html --eval "one('twist', 30, 40)" --out twist.jpg      # one move big: name, turn, picture number
-const cv=document.getElementById("c"),x=cv.getContext("2d"),W=1920,H=1200,F=24,N=264,SECONDS=N/F,FONT="Nunito,Quicksand,'Segoe UI',system-ui,sans-serif";let sharp=1.5;
+const cv=document.getElementById("c"),x=cv.getContext("2d"),W=1920,H=1200,F=window.FILM?.fps||24,SECONDS=11,FONT="Nunito,Quicksand,'Segoe UI',system-ui,sans-serif";let sharp=1.5;
 // 1. who? the cast, and some new people: change what you like, the rest is filled in
 const {bun,quiff,long,scarf}=People.cast,make=(hair,skin,colours,more)=>People.make({skin,shoes:"#f3f1ee",...more,portrait:{hair,...more.portrait,colours:{...colours,...more.portrait?.colours}}});
 const curly=make("curly","#8f5a3a",{hair:"#2a1d18",iris:"#3a2314",lips:"#9c5548"},{top:"#e08b6d",trousers:"#3f5568",legs:"jeans",knit:"hoodie",tall:.98}),
@@ -25,7 +25,7 @@ const cast=[["wave hello",bun,0],["walk",quiff,52],["shrug",rose,-12],["laugh",l
 const WALL=["#e3ebe2","#f3e3cd","#dfe7ec","#f2dcd2","#ece6d3"],FLOOR=["#ccdbcd","#e6cfae","#c6d5de","#e5c4b5","#dbd2b4"],COLUMNS=6,tone=i=>(i%COLUMNS+2*Math.floor(i/COLUMNS))%5;
 // how often a move fits in the film, each person a little later than the one before. The last one stops before the film ends, so it can start again.
 // The bag is picked up once; after that she waves with the other hand: recorded moves and the gestures of Act.play can follow each other
-const TAKEN=2.08,picks=m=>m.name==="pick up",kicks=m=>m.name==="kick a ball";
+const touch=name=>Moves.list.find(m=>m.name===name).touch,TAKEN=touch("pick up"),picks=m=>m.name==="pick up",kicks=m=>m.name==="kick a ball";
 const times=m=>{const n=picks(m)?1:Math.max(1,Math.floor(SECONDS/(m.seconds+(m.seconds<2.6?1.6:.9)))),room=(SECONDS-.4)/n;return Array.from({length:n},(_,k)=>[.3+k*room+(picks(m)?.3:(room-m.seconds-.5)*(m.i*.37%1)),m.name]);};
 const act=(m,face)=>Moves.play({...(m.loop?{move:m.name,stay:true}:{moves:times(m)}),...(picks(m)?{act:[[5.6,"wave",{arm:"L",times:4}]],mood:[[0,{smile:.35}],[5.4,{smile:.85,cheek:.55,brow:.3}],[9,{smile:.5}]]}:{}),face,at:m.spot,size:m.who.tall,tune:{seed:m.i+3}},SECONDS+1);
 const go=Rig.ready.then(()=>cast.forEach(m=>m.go=act(m,m.face)));
@@ -47,7 +47,7 @@ function carry(m,t,see){const hand=t=>{const s=m.go.at(t),a=s.turn*Math.PI/180,c
  const t0=times(m)[0][0]+TAKEN,got=hand(t0),h=t<t0?got:hand(t),old=t<t0?h:hand(Math.max(t0,t-.16)),[u,v,k]=see(h[0],h[1]),L=got[2]*k,w=.115*k,y=.085*k,d=n=>n.toFixed(1),I="#4a2d2a";
  return`<g transform="translate(${d(u)} ${d(v-h[2]*k)}) rotate(${d((h[0]-old[0])*70)})" stroke="${I}" stroke-width="${d(.0085*k)}" stroke-linejoin="round" stroke-linecap="round"><path d="M${d(-w*.45)} ${d(y)}C${d(-w*.4)} ${d(y*.2)} ${d(-w*.2)} 0 0 0S${d(w*.4)} ${d(y*.2)} ${d(w*.45)} ${d(y)}" fill="none" stroke="#b5503f" stroke-width="${d(.013*k)}"/><path d="M${d(-w)} ${d(y)}Q0 ${d(y*1.06)} ${d(w)} ${d(y)}L${d(w*.9)} ${d(L)}Q0 ${d(L*1.02)} ${d(-w*.9)} ${d(L)}Z" fill="#e07f63"/><path d="M${d(-w*.97)} ${d(y+(L-y)*.3)}Q0 ${d(y+(L-y)*.34)} ${d(w*.97)} ${d(y+(L-y)*.3)}" fill="none" stroke="#fbe3c4" stroke-width="${d(.016*k)}"/></g>`;}
 // the ball: it lies in front of the right foot until the foot is there (KICK seconds after the start of the move), flies off, and somebody we do not see rolls it back in time for the next kick
-const KICK=28/24,OFF=.9,HOME=1.4;
+const KICK=touch("kick a ball"),OFF=.9,HOME=1.4;
 function ball(m,t,see){const a=m.face*Math.PI/180,g=m.who.tall,r=.11,d=t-(times(m).map(q=>q[0]+KICK).filter(q=>q<=t).pop()??-99),back=(d-OFF)/HOME,go=d<OFF?4.2*d:back<1?4.2*OFF*(1-back)**2:0,h=d<OFF?Math.max(0,1.9*d-4.9*d*d):0,p=(-.15+go*.2)*g,q=(.8+go)*g;
  const X=m.spot[0]+Math.cos(a)*p+Math.sin(a)*q,Z=m.spot[1]-Math.sin(a)*p+Math.cos(a)*q,[u,v,k]=see(X,Z),R=r*k,n=v=>v.toFixed(1),at=(w,l)=>`${n(R*l*Math.sin(w))} ${n(-R*l*Math.cos(w))}`,five=[0,1,2,3,4].map(i=>i*Math.PI*.4),I="#4a2d2a";if(k<=0)return"";
  return`<ellipse cx="${n(u)}" cy="${n(v)}" rx="${n(R)}" ry="${n(R*.26)}" fill="#5f4c38" opacity="${(.26*(1-Math.min(.7,h*2))).toFixed(2)}"/><g transform="translate(${n(u)} ${n(v-h*k-R)}) rotate(${n(go/r*57.3*Math.sin(a))})" stroke="${I}" stroke-width="${n(.0085*k)}" stroke-linejoin="round" stroke-linecap="round"><circle r="${n(R)}" fill="#fdf5e6"/><g fill="#5d7f8c" stroke-width="${n(.005*k)}"><path d="M${five.map(w=>at(w,.36)).join("L")}Z"/>${five.map(w=>`<path d="M${at(w-.34,.985)}L${at(w-.2,.78)}L${at(w+.2,.78)}L${at(w+.34,.985)}A${n(R)} ${n(R)} 0 0 0 ${at(w-.34,.985)}Z"/><path d="M${at(w,.36)}L${at(w,.78)}" fill="none"/>`).join("")}</g><circle r="${n(R)}" fill="none"/></g>`;}

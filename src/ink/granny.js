@@ -40,7 +40,7 @@ Ink.add("granny", {
  things: { handbag: { colour: "bag" } },
  shut: { eL: 42, eR: 36 },
  controls: Ink.usual({ far: [18, 12] }),
- rest: { browTurn: 0, armR: 40, elbowR: -26, wristR: 0, handR: "hook", holdR: "handbag", toL: "hip", wristL: 0, handL: "rest", holdL: "" },
+ rest: { browTurn: 0, armR: 40, elbowR: -26, wristR: 0, handR: "hook", holdR: "handbag", toL: "hip", wristL: 0, handL: "rest back", holdL: "" },
  poses: {
   start: {},
   "young man!": { armL: 66, elbowL: 100, handL: "punch", tremble: 1, mouth: "own", brows: 4, browTurn: -.2, talk: .4 },

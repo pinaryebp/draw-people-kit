@@ -5,7 +5,7 @@
 // Four people, each with a thing in the hand. Tap somebody and that person takes the next thing.
 //   node tools/render.js examples/holding-things.html --stills 0,48,60,150 --out look.jpg --columns 2 --width 800
 //   node tools/render.js examples/holding-things.html --frames 192 --out holding.mp4
-const W=1600,H=900,F=24,SECONDS=8,FLOOR=812,METRE=398,PANEL=400,cv=document.getElementById("c"),x=cv.getContext("2d");
+const W=1600,H=900,F=window.FILM?.fps||24,SECONDS=8,FLOOR=812,METRE=398,PANEL=400,cv=document.getElementById("c"),x=cv.getContext("2d");
 // 1. the things. hold says what is in the hands: a name is the right hand, { L: "bag" } is the left hand. The grip, the wrist and the direction come by themselves.
 //    act says what the person does with it: drink, eat, read, look, write, show. No act: a mug is carried, an open book is read, a pen writes, a bag hangs down
 const DO=[

@@ -1,104 +1,142 @@
 ---
 name: draw-people
-description: Draw and animate cartoon people fully in code - whole people who walk, wave, talk, blink, smile and look around, faces from the front to the side, hands, arms, clothes, hijab - without AI pictures or stock. Use when a drawing or film needs a person, when somebody must wave, point, walk, talk or react, when a rig sheet or an editable SVG of a person is wanted, or when hand-drawn SVG people look like mittens, puppet tubes, old, fat or stiff. Gives ready code (flat drawings on a hidden skeleton), measured movement, a film tool, a people maker with buttons and the recipe. Not for photos of real people or deepfakes.
+description: Draw and animate cartoon people fully in code - whole people who walk, wave, talk, blink, smile and look around, faces from the front to the side, hands, arms, clothes, hijab, and funny characters with a thick ink line - without AI pictures or stock. Use when a drawing or film needs a person, when somebody must wave, point, walk, talk or react, when a rig sheet or an editable SVG of a person is wanted, or when hand-drawn SVG people look like mittens, puppet tubes, old, fat or stiff. Gives ready code (flat drawings on a hidden skeleton, and ink characters in loose parts), measured movement, a film tool, an app with buttons (Toonbox) and the recipe. Not for photos of real people or deepfakes.
 ---
 
 # Draw people
 
-Flat, hand-drawn shapes on a hidden skeleton. A 3D person with bones does the moving and is never shown; the drawing follows the bones.
-So a picture looks like a drawn film and moves like a person.
+Two groups of people. Choose one for a scene, never both.
+
+- **The Friends**: calm and flat. A hidden 3D skeleton moves, a flat drawing follows it. They walk, sit, turn, talk with a voice, hold things. `People.cast`: bun, quiff, long, scarf, silver (an older woman), broad, strong.
+- **The Neighbours**: funny, a thick ink line. Teyze and 19 more, a file each in `src/ink/`. They stand and react. For a joke, family, food, everyday life. Read `docs/ink-people.md` first; this page is mostly about The Friends.
 
 ## Do this
 
-1. **Copy the closest example** and keep the order of its `<script>` lines. Outside this repo use full paths.
-   - `examples/start-here.html`: one person walks in and waves. The smallest page, start here.
-   - `examples/friends-meet.html`: four people, a street, one camera, looks and gestures that answer each other.
-   - `examples/people-standing.html`: people in a row.
-   - `examples/on-the-phone.html`: somebody types on a phone, looks up, smiles and types on.
-   - `examples/holding-things.html`: four people hold a mug, an open book, a bag, a pen and a pad. Tap somebody for the next thing. Start here when somebody must hold something.
-   - `examples/stroke-a-cat.html`: one hand close by strokes a sleeping cat.
-   - `examples/hands-on-a-table.html`: somebody close by behind a table who points at a thing.
-   - `examples/real-moves.html`: 22 recorded movements (walk, run, wave, shrug, bow, jump, dance, sit down, kick a ball, clap ...) in one grid, each person with their own.
-   - `examples/somebody-talks.html`: somebody says a line and the lips move with the voice.
-   - `examples/ink-people.html`: the other style: funny characters with a thick ink line. Twenty of them are ready (an angry auntie, a tea man, a tiny boss, a kid with ice cream ...), all in `examples/ink-everybody.html`. For a joke, family, food, everyday life. Read `docs/ink-people.md` first.
-2. **Choose or make the person.** `People.cast` has bun, quiff, long, scarf, silver (an older woman), broad and strong. Make somebody new with `People.make(settings)`: hair (`portrait.hair`: "bun", "short", "long", "curly" or "hijab"), glasses (`portrait.glasses`: "round" or "square", frame `portrait.colours.glasses`), top (`knit`: "cable", "aran", "none" or "hoodie", colour `top`), other colours, clothes,
-   `tall`, `broad`, `headSize`, the shape of the body (`shoulders`, `waist`, `hips`, `legLength`, 1 = as drawn, how far they may go is in `people.js`), `portrait.age` and `portrait.grey` (0..1),
-   `detail` (0 = flat and simple, 1 = every line), and `portrait.size` for the 17 measures of a face (`Face.MEASURES`: forehead, cheeks, chin, jaw, jawShape, nose, noseOut, eyes, apart, mouth ...; stay between .8 and 1.2).
-   `portrait.views.side.nose = .9` changes one view only (front, little, half, side, down). When somebody gives you numbers from "Copy for the code": `everyone` goes into `HOUSE` in `face.js`, a person goes into `people.js`.
-3. **Read `docs/recipe.md`** before you change a face, a pose or a movement, `docs/hands-and-arms.md` before you touch a hand, and `docs/talking.md` before somebody speaks. Every rule cost a failed version.
-   **Before you change how a part looks** (neck, hood, headscarf, mouth, eyes, elbow, knee, shoe, a hand with a thing), read its page in `docs/close-ups/`: measured widths, lengths and bends, and what not to copy.
-   **Before you write or change a movement, read `docs/joints.md`**: how far every joint goes and what it never does. **After it, run `node tools/check-joints.js`** (under a minute, no browser). It ends with an error when a joint does what no person can.
-   **When a card or a story says what somebody feels or does**, read `docs/movement-for-a-story.md`: which movement fits (tired, says no, waits, gives a thing ...), how to mix, add or make one, and what the kit can not do yet.
+1. **Copy the closest example** and keep the order of its `<script>` lines ([src/README.md](src/README.md) says why). Outside this repo use full paths.
+
+   | `examples/` | |
+   | --- | --- |
+   | `start-here.html` | one person walks in and waves. The smallest page, start here |
+   | `friends-meet.html` | four people, a street, one camera, looks and gestures that answer each other |
+   | `people-standing.html` | people in a row |
+   | `holding-things.html` | a mug, an open book, a bag, a pen and a pad. Start here when somebody holds something |
+   | `on-the-phone.html` | types on a phone, looks up, smiles, types on |
+   | `real-moves.html` | 22 recorded movements in one grid |
+   | `own-movements.html` | a walk that goes over into a recorded move, and somebody who lifts a box with key poses made by hand |
+   | `somebody-talks.html` | the lips follow a voice |
+   | `hands-on-a-table.html`, `stroke-a-cat.html` | hands from close by |
+   | `story-film.html`, `story-film-flat.html` | a film from a story file that is only data (`story.js`, `story-flat.js`): shots, cuts, words. Read `docs/film.md` |
+   | `ink-people.html`, `ink-everybody.html` | The Neighbours: three in a room, all twenty |
+   | `ink-life.html` | the same ink films with and without the small life of `play()` |
+
+2. **Choose or make the person.** `People.make({ ... })` fills in what you leave out; every setting, its words and how far it may go is in `People.CHOICES` (`src/drawing/people.js`), and a wrong word stops with the right ones named: hair (also hijab), beard, glasses, top, trousers, colours, `tall`, the shape of the body, age and grey hair, how much detail.
+   A face has 17 measures, `portrait.size` (`Face.MEASURES`), 1 = as drawn, stay between .8 and 1.2; `portrait.views.side.nose = .9` changes one view only.
+   A line can be pulled into another shape: `portrait.points = { all: { "eye.2": [1, -3] } }`, see [piece by piece](docs/piece-by-piece.md#3-eyes-and-brows).
+   Text from Toonbox: "Settings for Claude" is one person, for `cast` in `people.js` (of an ink person it is the `colours` for `Ink.person`). "Copy the numbers for everyone" (`everyone`) goes into `HOUSE` in `face.js`.
+3. **Read the page for your job before you change anything.** Every rule in them cost a failed version.
+
+   | You change or make | Read |
+   | --- | --- |
+   | anything, for the first time | `docs/piece-by-piece.md` |
+   | a face, a pose, clothes, a movement | `docs/recipe.md` |
+   | a hand, or a thing in a hand | `docs/hands-and-arms.md` |
+   | how one part looks: neck, hood, headscarf, mouth, eyes, elbow, knee, shoe | its page in `docs/close-ups/`: measured sizes, and what not to copy |
+   | a movement | `docs/joints.md`: how far every joint goes and what it never does |
+   | a feeling, an age, a hand sign | `docs/body-and-feelings.md`: what makes two feelings look different, and signs that hurt in some countries |
+   | what a story says: tired, says no, waits, gives a thing | `docs/movement-for-a-story.md` |
+   | a film with close-ups and words, a see-through film, sounds | `docs/film.md` |
+   | somebody who speaks | `docs/talking.md` |
+   | something that looks wrong | `docs/mistakes.md`, sorted by what it looks like |
+
 4. **Look at it.** You only see stills, so make them often, and zoom in on every hand and face:
    `node tools/render.js page.html --stills 0,10,20,30 --out look.jpg --crop w:h:x:y --width 480`
+   Before you judge a hand, say which arm it is, back or palm, and on which side the thumb must be. Left hand, back seen, fingers up: thumb on OUR right.
 5. **Film:** `node tools/render.js page.html --frames 144 --out film.mp4`. A person must judge the movement: say that you only saw stills.
-6. **Before you commit a change in `src/`:** `node tools/check.js`. It compares 84 pictures and the hands with the saved good ones and says what changed
-   and where ([checks/README.md](checks/README.md)). Changed on purpose and it looks right: `--save`. Never loosen a hand rule to make it quiet.
+6. **Before you commit a change in `src/`:** `node tools/check-joints.js` after a movement of The Friends (no browser; an error means a joint does what no person can, or a standing foot slides), `node tools/check-ink.js` after a change in The Neighbours, `node tools/check-app.js` after a change in `app/` or `People.CHOICES`. Then always `node tools/check.js`, the drawing alarm: 104 pictures and the hands against the saved good ones ([checks/README.md](checks/README.md)).
 
-**Everything new comes as a rig.** A new character, hand, thing or movement is not a drawing for one film: it gets its code in `src/`, its controls, a place on a sheet, a line in the guide and an example, so the next scene can use it.
-Code that works goes into this repo in the same job.
+## Rules that cost us a mistake
 
-**Never make up a face, hand, arm or leg as new SVG paths. Use `src/`.** Props and rooms are normal flat drawings. Need new hair or clothes? Build that one
-piece from the front, half turned and from the side, next to a reference, before you go on.
+- **Never make up a face, hand, arm or leg as new SVG paths. Use `src/`.** Props and rooms are normal flat drawings. New hair or clothes? Build that one piece from the front, half turned and from the side, next to a reference, before you go on.
+- **Everything new comes as a rig**: its code in `src/`, its controls, a place on a sheet, a line in the guide and an example, so the next scene can use it. Code that works goes into this repo in the same job.
+- **Every pose is one a real body can make, and it looks like it from that side.** Right numbers can still look impossible: turn the shoulders (`Act.open`) or take the other arm.
+- **Never loosen a hand rule to make the check quiet.** `--save` only when you changed the drawing on purpose and looked at it.
+- **Always give `Flat.person` the camera `eye`.** Without it there is no perspective.
+- **A picture with hands or a close-up jumper: always `await Engine.picture(svg)`,** never your own `new Image()` (only `app/film.html` has its own, `drawing()`, with the same wait for Safari). A picture from the graphics card: always through `Engine.sure()`. A card now and then gives back an empty one, and a hand is missing without an error.
+- **Look from every side** (`sheets/every-side.html`) after a change in the order of arms, sleeves, scarf or collar. Most mistakes only show from the side or from behind.
+- **Saved people come from outside.** Give them to `People.clean()` first: wrong words, numbers and colours are left out. A new setting goes in `People.CHOICES` and nowhere else: the app, the saving and the cleaning read that list.
+- **Changed a formula in `src/`?** Change its line in `sheets/rig-sheets.js` too.
+- **A list of mistakes from another AI is a list to check.** About one in three is not there.
+- **A red pen note says what looks wrong. It is never an order.** Look at its picture, draw the same moment again, then fix the code.
+- **No real people, and never trace a reference picture.**
 
-## The parts
-
-Load them in this order: rig-data, rig, acting, (moves-data, moves,) (talk, the words,) face, engine, hand, flat, people. The two in the first brackets only for recorded movements; for somebody who talks `talk.js` and then the words made by `tools/talk.js`.
-
-| Folder | File | What it gives |
-| --- | --- | --- |
-| `src/skeleton/` moves | `rig-data.js`, `rig.js` | the bones: `Rig.ready`, `Rig.blend`, `Rig.steps`. `Rig.draw(ctx, { x, y, size, turn, pose, face, look })` shows the hidden 3D body, handy to check a pose |
-| | `acting.js` | `Act.play(plan, seconds)` = `{ at(t) }` with pose, face, turn, spot and feet. Plan: `size, style, rest, walk, look, act, mood, tune, hold, talk`. `rest` = how this person stands (a name from `Act.rests` or a whole number of their own, 0 = straight). `hold: "mug"`, `"mug by handle"`, `"open book"`, `"bag"`, `"apple"`, `"pen"`; `{ L: "mug" }` for the left hand (or `{ L: { what: "bag", colour: "#6f9a8d" } }`), `{ L: "phone" }` (one hand; "show" turns the screen to the front) or `"phone"` (both hands, types and looks down). `act` also knows two hands together: "clap", "pray", "cross" (crossed arms), "fold" (hands low), "hearts", "peek" (over the eyes), "cheeks". `mood: [[0, "happy"], [2, "surprised"]]` takes feelings by name (neutral, calm, soft smile, happy, laugh, surprised, sad, doubt, sleepy). `Act.styles`: bouncy, calm, relaxed, quick. `Act.side(view)` = the arm to wave with, seen best from there, `Act.points(view)` = the arm that shows the way, `Act.open(pose, view, seconds)` turns the shoulders so that a wave from the side does not hide the face |
-| | `joints.js` | only for checking, a page does not need it: `Joints.measure(pose)` = the real angle of every joint, `Joints.wrong(pose)` = what no person can do and what is not comfortable |
-| | `moves-data.js`, `moves.js` | `Moves.play({ move: "wave hello", size: who.tall, face: 0, start: .6 }, seconds)` = `{ at(t) }`, the same as `Act.play`. `Moves.list` = every name with title, seconds and loop (`open`: arms go up, use `Act.open`). `Moves.stool(name, { x, y, size, tall, turn, eye })` = the seat for "sit down"; give it to the drawing as `Flat.person(who, { ..., seat })`, so it stands behind the person, or in front of the legs when we look from behind. See Recorded movements below |
-| | `talk.js` | lips that move with a voice: `talk: [[seconds, Talk.said.name]]` in the plan, or `Talk.line(said).at(t)` = the mouth for `Face.draw`. `Talk.SHAPES`: nine mouths, with closed lips (M, B, P), teeth on the lip (F, V) and the tongue up (L) |
-| `src/drawing/` draws | `flat.js` | `Flat.person(who, { x, y, size, turn, pose, face, id, eye })` = SVG of a whole person. `eye` is the camera: always give it (recipe, Perspective). `layers: true` names the layers. `Flat.parts(who)` = every loose piece with the spot it turns around |
-| | `face.js` | `Face.draw({ turn -180..180, nod, tilt, gaze, eyes, smile, brows, part, jaw, frown, wide, round, press, bite, tongue }, look, { x, y, unit, id, only, layers })` = `{ back, front }`. `Face.FEELINGS` = the feelings, `face: Face.feeling("sad")` puts one on a person who stands still. Brows, lids, cheeks and smile take `[left, right]` too. `Face.MOUTHS` for talking (A, E, O, OO, F, L, M), `Face.tones(skin)` for shadow colours |
-| | `hand.js` | `Hand.image(pose, wrist, view)`, `Hand.joint` (where a finger tip lands), `Hand.mix`, `Hand.POSES` (see `images/hand-poses.jpg`), `Hand.THINGS` (card, phone, cup, mug, mugByHandle, book, openBook, pen, bag, apple: `thing` in the view, see `images/holding.jpg`) |
-| | `people.js` | `People.cast`, `People.make(settings)` |
-| | `engine.js` | the paint and ink for the hands |
-| `src/close-up/` behind a table | `jumper.js` | `Jumper.dress(arms, hands, options)` = body, sleeves and hands in the right order |
-| | `motion.js` | hands that lift, land, point, tap, make a fist or walk on their fingers; soft curves and timing |
-| `src/ink/` ink people | `ink.js` | the pen (a line that gets thicker and thinner), arms, 18 hands, 21 things to hold, ready face pieces, curls and shoes, 6 mouths, 17 poses for everybody, and `Ink.person(name, svg, { x, y, tall, flip, colours })` with `.pose()` and `.play()`. Needs nothing else from this repo |
-| | `teyze.js`, `nephew.js`, `amca.js` ... `dona.js` | the twenty characters, a file each. How to use them and how to make one more: `docs/ink-people.md` |
+## The parts of The Friends
 
 The settings of each function are explained at the top of its file.
 
+| File | What it gives |
+| --- | --- |
+| `src/skeleton/rig.js`, `rig-data.js` | the bones: `Rig.ready`, `Rig.blend`, `Rig.steps`. `Rig.draw(ctx, { x, y, size, turn, pose, face, look })` shows the hidden body, handy to check a pose |
+| `acting.js` | `Act.play(plan, seconds)` = `{ at(t) }` with pose, face, turn, spot and feet. See The plan below. `Act.side(view)` = the arm to wave with, seen best from there; `Act.points(view)` = the arm that shows the way; `Act.open(pose, view, seconds)` turns the shoulders so that a wave from the side does not hide the face |
+| `moves.js`, `moves-data.js` | the recorded movements, see below |
+| `keys.js` | movements put together or made yourself: `Keys.walkThen` (walk in, then recorded moves), `Keys.over(go, keys)` (your key poses on top of a plan), `Keys.mixPose`, `Keys.reach`, `Keys.soft` |
+| `joints.js` | only for checking: `Joints.measure(pose)` = the real angle of every joint, `Joints.wrong(pose)` = what no person can do, and what is not comfortable |
+| `talk.js` | lips that move with a voice: `talk: [[seconds, Talk.said.name]]` in the plan, or `Talk.line(said).at(t)` = the mouth for `Face.draw`. `Talk.SHAPES` = nine mouths |
+| `src/drawing/flat.js` | `Flat.person(who, { x, y, size, turn, pose, face, id, eye })` = SVG of a whole person. `layers: true` names the layers. `Flat.parts(who)` = every loose piece with the spot it turns around |
+| `face.js` | `Face.draw({ turn -180..180, nod, tilt, gaze, eyes, smile, brows, part, jaw, frown, wide, round, press, bite, tongue }, look, { x, y, unit, id, only, layers })` = `{ back, front }`. `Face.feeling("sad", .5)` = a feeling for somebody who stands still, `Face.FEELINGS` = all. Brows, lids, cheeks and smile take `[left, right]` too. `Face.MOUTHS` for talking (A, E, O, OO, F, L, M), `Face.tones(skin)` for shadow colours |
+| `hand.js` | `Hand.image(pose, wrist, view)`, `Hand.joint` (where a finger tip lands), `Hand.mix`, `Hand.POSES` (`images/hand-poses.jpg`), `Hand.THINGS`: card, phone, cup, mug, mugByHandle, book, openBook, pen, bag, apple (`images/holding.jpg`) |
+| `people.js`, `engine.js` | `People.cast`, `People.make(settings)`, `People.CHOICES` = every setting, `People.clean(anything)`, `People.wrong(settings)` = what is not right, in words; the paint and ink for the hands |
+| `src/close-up/jumper.js`, `motion.js` | behind a table: `Jumper.dress(arms, hands, options)` = body, sleeves and hands in the right order; hands that lift, land, point, tap, make a fist or walk on their fingers |
+
+**The plan** for `Act.play`: `size, style, rest, walk, look, act, mood, tune, hold, talk`.
+
+- `style`: bouncy, calm, relaxed, quick. `rest` = how this person stands: a name from `Act.rests` or a whole number of their own, 0 = straight.
+- `mood: [[0, "happy"], [2, "surprised"]]`: neutral, calm, soft smile, happy, laugh, surprised, sad, doubt, sleepy.
+- `hold: "mug"`, `"mug by handle"`, `"open book"`, `"bag"`, `"apple"`, `"pen"`, or `"phone"` (both hands, types and looks down). One hand only: `{ L: "mug" }`, `{ L: { what: "bag", colour: "#6f9a8d" } }`, `{ L: "phone" }` ("show" turns the screen to the front).
+- `act: [[1, "wave", { arm: "R" }]]`. With a thing: "drink", "eat", "read", "look", "write", "show". Two hands together: "clap", "pray", "cross" (crossed arms), "fold" (hands low), "hearts", "peek" (over the eyes), "cheeks".
+
 ## Recorded movements
 
-Real people did these once, and the numbers are turned over to our skeleton: `walk`, `run` (both go on and on), `wave hello`, `shrug`, `bow`, `stretch and yawn`,
-`jump`, `high five`, `laugh`, `pick up`, `salsa`, `twist`, `curtsey`, `sit down`, `kick a ball`, `jumping jacks`, `peek-a-boo`, `clap`, `show the way`, `talk`,
-`happy dance`, `hooray`. That is 22. `show the way` is an open hand to the side (no pointing finger), and `talk` moves the hands and the mouth a little, without words.
+Real people did these once: `walk`, `run` (both go on and on), `wave hello`, `shrug`, `bow`, `stretch and yawn`, `jump`, `high five`, `laugh`, `pick up`, `salsa`, `twist`, `curtsey`, `sit down`, `kick a ball`, `jumping jacks`, `peek-a-boo`, `clap`,
+`show the way` (an open hand, no pointing finger), `talk` (hands and mouth move a little, without words), `happy dance`, `hooray`. `Moves.list` has each with title, seconds and loop, `open` where the arms go up (use `Act.open` for those when you look from the side), and `touch` = the second when the hand has the bag or the foot meets the ball.
 
 ```js
 const go = Moves.play({ moves: [[.6, "wave hello"], [3.4, "shrug"]], size: who.tall, face: -15 }, 8), s = go.at(seconds);
 Flat.person(who, { ...s, x: X + s.x * METRE, y: FLOOR, size: METRE * who.tall, eye, id: "me" });   // spread s, so that its "tuck" comes along
 ```
 
-- One move: `move` and `start`. More: `moves: [[when, name, { arm: "L" }], ...]`. Also `speed`, `at: [x, z]`, `arm: "L"` (the other way round), `stay: true` (walk or run on the spot, `go.pace` = metres a second for the floor),
-  and `look`, `mood`, `style`, `act` as in `Act.play`. Leave look and mood out: a move brings its own.
-- A move starts and ends as somebody who just stands, so moves and the gestures of `Act.play` can follow each other.
-- **Twelve sides, one every 30 degrees** (0, 30, 60 ... 180): use these when somebody stands still. The sides in between are only for turning. The head is a full side view from 60 on, at 120 a bit of the eye and mouth is left, from 150 on it is the back.
-- Use `Act.play` when somebody must go to a spot, talk or hold a thing (`act`: "drink", "eat", "read", "look", "write", "show"). `Moves` takes `hold` too. Use `Moves` for the big movements it does not have.
-- One more movement: a recording from the CMU database, a line in `tools/moves-list.js`, then `node tools/make-moves.js folder --only name --add` (all other moves stay as they are). The steps: `docs/movement-for-a-story.md`, step 3.
+- One move: `move` and `start`. More: `moves: [[when, name, { arm: "L" }], ...]`. Also `speed`, `at: [x, z]`, `arm: "L"` (the other way round), `stay: true` (walk or run on the spot, `go.pace` = metres a second for the floor), `hold`, and `look`, `mood`, `style`, `act` as in `Act.play`. Leave look and mood out: a move brings its own.
+- `Act.play` when somebody goes to a spot, talks or uses a thing. `Moves` for the big movements. Both begin and end as somebody who just stands, so they can follow each other.
+- `Moves.stool(name, { x, y, size, tall, turn, eye })` = the seat for "sit down". Give it to the drawing: `Flat.person(who, { ..., seat })`, so it stands on the right side of the legs.
+- **Twelve sides, one every 30 degrees**: use these when somebody stands still. The sides in between are only for turning. The head is a full side view from 60 on, from 150 on it is the back.
+- One more movement: [docs/movement-for-a-story.md](docs/movement-for-a-story.md), step 3. Your own key poses: step 4.
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. What you may do with it: [THIRD-PARTY.md](THIRD-PARTY.md).
 
-## Sheets, the app and the tools
+## Sheets: look here after a change
 
-- `sheets/rig-sheets.html`: `frame(0..3)` = a rig sheet per person, `frame(4..8)` = the formulas, `drawing(who)` = a layered SVG for Figma or Inkscape.
-  Change a formula in `src/`, then change its line in `sheets/rig-sheets.js` too. Also `heads.html`, `hand-poses.html`, `hands-at-rest.html`, `feelings.html` (every feeling, front, half and side), `mouths.html` (every talking mouth, the same way).
-- `sheets/joints.html`: our people in the arm and leg poses. `frame(0..3)` = shoulders, a person each, from four sides, `frame(4)` = one arm goes up in 24 steps, `frame(5)` = elbows,
-  `frame(6)` = sitting, `frame(7)` = jumping, `frame(8)` = one knee bends in 24 steps. Look at it after every change of a shoulder, an elbow, a sleeve, the hips, a knee, trousers or a shoe.
-- `sheets/ink-people.html`: for every ink person three sheets (poses, every control at its two ends, the turning points), `frame(0)`, `frame(1)` ..., and the last one with all ink hands and things.
-- `sheets/every-side.html`: `side(i)` = one movement from twelve sides, `list()` = their names, `big([[3, 90], [40, -90]])` = these from close by. Look here after every change in the order of arms, sleeves, scarf or collar:
-  most mistakes only show from the side or from behind. Zoom in on the hands. A list of mistakes from another AI is a list to check, about one in three is not there.
-- A picture with hands or a close-up jumper: always `await Engine.picture(svg)`, never your own `new Image()` (only `app/film.html` has its own, `drawing()`, with the same wait for Safari). A picture from the graphics card: always through `Engine.sure()`. A card now and then gives back an empty one, then a hand or a whole jumper is missing without an error.
-- `app/`: the **People maker** (`people-maker.html`) and the **film page** (`film.html`: people, what they do, a backdrop, a video), buttons and sliders for somebody who does not write code. How it runs: [app/README.md](app/README.md).
-  Saved people come from outside: check colours and numbers (`clean()` in `app/people-maker.html` and in `app/film.html`) before you put them in a drawing. A new setting goes in both.
-- `tools/render.js`: stills, sheets and films (Node 22+, ffmpeg, Chrome; `--software` without a graphics card). `--audio voice.wav` gives a film its sound. It stops with an error when ffmpeg or Chrome fails.
-- `tools/check-joints.js`: every joint of every movement, 24 pictures a second. `node tools/check-joints.js wave` = only names with that word, `--prove` = first the poses whose answer we know, `--all` = every single place, `--in ../other-copy` = the movements of another copy.
-- `tools/make-moves.js`: recordings (JSON clips) into `src/skeleton/moves-data.js`. `--look name` prints what is in one, `--only name --add` puts in one move and leaves the others alone.
-- `tools/talk.js`: a voice file in, the mouths of that line out (`name-words.js`). Needs Rhubarb Lip Sync, which is not in the repo: [docs/talking.md](docs/talking.md).
-- `tools/check.js`: the drawing alarm. Ends with 0 when no drawing changed, 1 when something changed, 2 when it could not check.
-- `tools/one-file.js`: an example and all its code in one page. `tools/import-blend.py`: a Blender character with bones into `src/skeleton/rig-data.js`.
+Draw one with `node tools/render.js sheets/heads.html --eval "frame(0)" --out look.jpg`.
+
+| Sheet | What is on it |
+| --- | --- |
+| `every-side.html` | `side(i)` = one movement from twelve sides, `list()` = their names, `big([[3, 90], [40, -90]])` = these from close by |
+| `joints.html` | `frame(0..3)` shoulders from four sides, `(4)` one arm goes up in 24 steps, `(5)` elbows, `(6)` sitting, `(7)` jumping, `(8)` one knee in 24 steps. After every change of a shoulder, elbow, sleeve, hip, knee, trousers or shoe |
+| `heads.html`, `feelings.html`, `mouths.html` | heads that turn, every feeling and every talking mouth from the front, half turned and from the side |
+| `hand-poses.html`, `hands-at-rest.html` | the hands, big. The first one with `sheet()` for the poses and `things()` for what they hold |
+| `rig-sheets.html` | `frame(0..3)` a rig sheet per person, `frame(4..8)` the formulas, `drawing(who)` = a layered SVG for Figma or Inkscape |
+| `ink-people.html` | three sheets for every one of The Neighbours (poses, every control at its two ends, the turning points), then all hands and things, then noses and eyes to choose from. By number or by name: `frame("dona poses")`, `"dona controls"`, `"dona joints"`, `"hands"`, `"shapes"` |
+
+## Tools and the app
+
+| Tool | What it does |
+| --- | --- |
+| `render.js` | stills, sheets and films. Node 22+, ffmpeg, Chrome; `--software` without a graphics card, `--audio voice.wav` for sound (more than one: `--audio ding.wav@0.9`), `--alpha` for a see-through webm, `--fps 30`: the page reads `window.FILM.fps`. Stops with an error when ffmpeg or Chrome fails |
+| `check-joints.js` | every joint of every movement, 24 pictures a second. A word after it = only names with that word, `--prove` = first the poses whose answer we know, `--all` = every single place, `--in ../other-copy` = another copy |
+| `check.js` | the drawing alarm: 0 = no drawing changed, 1 = something changed, 2 = it could not check, which is not a pass. `--save` = the new look is right |
+| `check-ink.js` | The Neighbours: arms and hands no body can do, missing parts, a film that jumps, the lists. No browser. A name after it = one person |
+| `look.js`, `new-ink.js` | a quick picture of an ink person without a browser, only for looking while you draw; a new ink person as a copy of a ready one |
+| `check-app.js` | opens both pages of Toonbox on three screens and tries them. `--pictures out/` keeps a picture of each |
+| `make-moves.js` | recordings into `moves-data.js`. `--look name` prints what is in one, `--only name --add` puts in one move and leaves the others alone |
+| `talk.js` | a voice file in, the mouths of that line out. Needs Rhubarb Lip Sync, which is not in the repo |
+| `one-file.js`, `import-blend.py` | a page and all its code in one file; a Blender character with bones into `rig-data.js` |
+
+**Toonbox** (`app/`) is the app for somebody who does not write code: `toonbox.html` changes a person by touching them, `film.html` makes a film with up to four of them. How it runs and how to change it: [app/README.md](app/README.md).

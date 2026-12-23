@@ -4,10 +4,12 @@ Warns when a drawing changed by accident. Made on 22 December 2026, so that hand
 The tool is `tools/check.js`. Run it after every change in `src/`, before you commit.
 
 ```
-node tools/check.js            check everything (about a minute)
+node tools/check.js            check everything (one and a half to four minutes)
 node tools/check.js --save     the new look is right: keep it as the good one
 node tools/check.js --only wave    only what has this word in its name      --list shows all names
 ```
+
+The app has its own check: `node tools/check-app.js` opens both pages of Toonbox on a phone, a small phone and a computer and tries them (see `app/README.md`). This page is about the drawings.
 
 You need Node 22 or newer and Chrome or Chromium. For `--save`, ffmpeg packs the good pictures about a third smaller; without it they are saved as Chrome writes them.
 
@@ -23,7 +25,7 @@ You need Node 22 or newer and Chrome or Chromium. For `--save`, ffmpeg packs the
 
 ## What it checks
 
-**1. 84 pictures**, each compared with its good one in `checks/good/`. Every picture is a sheet with named parts, so the report says which part changed.
+**1. 104 pictures**, each compared with its good one in `checks/good/`. Every picture is a sheet with named parts, so the report says which part changed.
 
 | Pictures | What is in them | Why |
 | --- | --- | --- |
@@ -33,7 +35,7 @@ You need Node 22 or newer and Chrome or Chromium. For `--save`, ffmpeg packs the
 | `mouths-front`, `-half`, `-side` (3) | every talking mouth of `Face.MOUTHS`, the head close by | |
 | `moves-...` (11) | all recorded movements of `Moves.list`, two in a picture, at a moment in the middle of the movement | a moment in the middle also moves when the timing changes. The people take turns and stand at other angles, also to the left |
 | `acting-1` to `-8` (8) | 24 gestures of `acting.js`, three in a picture: waving, a hand on the heart or hip, the things a hand holds, walking, and two hands together | |
-| `ink-teyze-1`, `ink-amca-2` ... (40) | every pose of every ink person (`src/ink/`) | a new ink person comes along by itself, once its file is in `SCRIPTS` of `tools/check.js` |
+| `ink-teyze-1`, `ink-amca-2` ... (60) | every pose of every ink person (`src/ink/`) | a new ink person comes along by itself, once its file is in `SCRIPTS` of `tools/check.js` |
 | `ink-hands-1` to `-3` (3) | every ink hand, and every hand with its thing | |
 | `hands-1` to `-8` (8) | every hand of `Hand.POSES`, 190 pixels each, in the views of `sheets/hand-poses.html` | in a whole person a hand is 20 pixels: a finger must be big to be seen |
 
@@ -98,7 +100,7 @@ then the mean of four pixels, up to 1633. The knitting and the hair are full of 
 found that stays quiet for these and still sees an eye that moved. **So: when a new Chrome makes every picture of people change at once and nothing
 in `src/` was touched, it is Chrome.** Look at two of them, then `--save`. That did not happen between Chrome 153 and 159.
 
-The good pictures are WebP without loss: 7.8 MB for all 84. After packing, the browser reads each one back and compares every pixel with what it drew.
+The good pictures are WebP without loss: 8.7 MB for all 104. After packing, the browser reads each one back and compares every pixel with what it drew.
 
 ## Weak spots
 
@@ -106,7 +108,7 @@ The good pictures are WebP without loss: 7.8 MB for all 84. After packing, the b
 - Feelings and talking mouths are drawn one at a time. What lies between two of them is not checked.
 - `src/close-up/` (behind a table), the sheets and the app are not checked. People made with `People.make` (other bodies, other clothes) are not in the pictures.
 - The hand rules use what `Flat.person` says about a hand. For typing, the hand is placed by the phone, and the wrist number is the one from before that.
-- The time: 87 to 110 seconds were measured, with three browsers. Before, with 24 pictures, it was 55 to 79 seconds with four browsers, on a computer with 32 cores that was very busy with other work. The hands are the slow part:
+- The time: 87 to 110 seconds were measured, with three browsers, and 229 on a computer that was busy. Before, with 24 pictures, it was 55 to 79 seconds with four browsers, on a computer with 32 cores that was very busy with other work. The hands are the slow part:
   without a graphics card each one takes about a second. `--parts 8` uses more browsers.
 
 ## The lost graphics card

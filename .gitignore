@@ -3,6 +3,6 @@
 *.wav
 look*.jpg
 node_modules/
-/people-maker.html
+/toonbox.html
 /film.html
 checks/changed/

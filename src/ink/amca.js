@@ -88,7 +88,7 @@ Ink.add("amca", {
   head: { range: [-10, 10], moves: [["head", { turn: 1 }]] },
   headDown: { range: [-6, 18], moves: [["head", { y: 1 }]] },
   brows: { range: [-20, 10], moves: [["brows", { y: 1 }], ["cap", { y: .25 }]] },
-  browTurn: { range: [-.3, 1.6], moves: [["browR", { turn: -17 }], ["browL", { turn: 17 }]] }, // 0 = angry, 1 = calm, 1.6 = worried
+  browTurn: { range: [-.3, 2], moves: [["browR", { turn: -17 }], ["browL", { turn: 17 }]] }, // 0 = angry, 1 = calm, 1.6 = worried
   eyes: { range: [-.4, .25], moves: [["eL", { wide: .7, high: 1 }], ["eR", { wide: .7, high: 1 }]] },
   blink: { range: [0, 1], moves: [["eL", { high: -.92 }], ["eR", { high: -.92 }]] },
   lookX: { range: [-1, 1], moves: [["eLp", { x: 16 }], ["eRp", { x: 14 }]] },
@@ -102,7 +102,7 @@ Ink.add("amca", {
   talk: { range: [0, 1], hz: 4, moves: [["mouth", { high: .22 }], ["tache", { y: -4, high: .06 }]] },
  },
  marks(parts, v, t) { const shut = v.blink > .75; parts.lids.setAttribute("opacity", shut ? 1 : 0); for (const n of ["eL", "eR"]) parts[n].setAttribute("opacity", shut ? 0 : 1); const q = (t % 1.6) / 1.6; parts.sleep.setAttribute("opacity", v.blink > .9 && v.headDown > 8 ? 1 : 0); parts.sleep.setAttribute("transform", `translate(${(q * 14).toFixed(1)} ${(-q * 22).toFixed(1)})`); }, // z z z when he sleeps
- rest: { browTurn: 1, mouthOpen: -.3, armR: 18, elbowR: 30, wristR: 0, handR: "hook", holdR: "beads", toL: "hip", wristL: 0, handL: "rest", holdL: "" },
+ rest: { browTurn: 1, mouthOpen: -.3, armR: 18, elbowR: 30, wristR: 0, handR: "hook", holdR: "beads", toL: "hip", wristL: 0, handL: "rest back", holdL: "" },
  poses: {
   start: {},
   doze: { mouthOpen: .05, blink: 1, headDown: 14, head: 6, lean: 3, brows: -4, browTurn: 1.3, armR: 16, elbowR: 8 },

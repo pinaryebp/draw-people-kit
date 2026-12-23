@@ -38,7 +38,7 @@ Ink.add("delikanli", {
  things: { beads: { colour: "beads" } },
  shut: { eL: 31, eR: 26 },
  controls: Ink.usual({ far: [12, 7] }),
- rest: { browTurn: .7, armR: 30, elbowR: 40, wristR: 0, handR: "hook", holdR: "beads", toL: "hip", wristL: 0, handL: "rest", holdL: "", mouth: "own" },
+ rest: { browTurn: .7, armR: 30, elbowR: 40, wristR: 0, handR: "hook", holdR: "beads", toL: "hip", wristL: 0, handL: "rest back", holdL: "", mouth: "own" },
  poses: {
   start: {},
   "me?": { armR: 34, elbowR: 74, handR: "palm", holdR: "", armL: 34, elbowL: 74, handL: "palm", mouth: "o", brows: -10, browTurn: 1.4, eyes: .2 },

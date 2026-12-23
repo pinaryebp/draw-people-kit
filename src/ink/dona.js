@@ -39,7 +39,7 @@ Ink.add("dona", {
  },
  shut: { eL: 31, eR: 26 },
  controls: Ink.usual({ more: { brows: [["cap", { y: .3 }]] } }),
- rest: { browTurn: 1.2, armR: 44, elbowR: 100, wristR: 0, handR: "fist", holdR: "spoon", toL: "hip", wristL: 0, handL: "rest", holdL: "", mouth: "own" },
+ rest: { browTurn: 1.2, armR: 44, elbowR: 100, wristR: 0, handR: "fist", holdR: "spoon", toL: "hip", wristL: 0, handL: "rest back", holdL: "", mouth: "own" },
  poses: {
   start: {},
   "have you eaten?": { armL: 44, elbowL: 84, handL: "palm", talk: .6, brows: -8, lean: 4 },

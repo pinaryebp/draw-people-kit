@@ -26,6 +26,6 @@ function hand(t){const u=t%STROKE/STROKE,X=curve(u,1),Y=curve(u,2),q=curve(u,3),
  return Hand.image(Hand.mix(P.stroke,P.gather,shut),wrist,{f,d:[.36,.80,.52],side:"L",slim:.7,age:0,unit:178,arm,armLength:.5,half:1.75,line:5,px:1100,colours})
  +fill(`M${X-46} ${Y-62}Q${X-26} ${Y+6} ${X-46} ${Y+72}C${X-220} ${Y+112} ${e[0]} ${e[1]+130} ${e[0]} ${e[1]+130}L${e[0]} ${e[1]-130}C${e[0]} ${e[1]-130} ${X-230} ${Y-92} ${X-46} ${Y-62}Z`,"#2f5b50")+line(`M${X-92} ${Y-68}Q${X-72} ${Y+8} ${X-92} ${Y+82}`,3.5,"#1d3d35");}
 async function show(t){const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M0 0H900V900H0Z" fill="#f3e6dc"/><path d="M0 690H900V900H0Z" fill="#c4574a"/>${cat(t)}${hand(t)}</svg>`);x.drawImage(p,0,0,W,H);}
-async function frame(i){await show(i/24%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+async function frame(i){await show(i/(window.FILM?.fps||24)%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
 const live=async()=>{await show(performance.now()/1000%SECONDS);requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
 </script>

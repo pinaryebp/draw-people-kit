@@ -41,7 +41,7 @@ Ink.add("jogger", {
   start: {},
   "how far is it?": { eyes: .2, brows: -12, mouth: "o", armL: 60, elbowL: 80, handL: "palm" },
   "I can do this": { armR: 70, elbowR: 100, armL: 70, elbowL: 100, holdR: "", handR: "punch", mouth: "laugh", browTurn: .5, lean: -3 },
-  "just resting": { toL: "hip", handL: "rest", lean: 8, headDown: 8, blink: 1, armR: 16, elbowR: 0, mouth: "own" },
+  "just resting": { toL: "hip", handL: "rest back", lean: 8, headDown: 8, blink: 1, armR: 16, elbowR: 0, mouth: "own" },
   "hello, neighbour": { armL: 64, elbowL: 108, handL: "palm", mouth: "smile", eyes: -.1 },
  },
  film: { do: [[0, "start"], [.9, "hello, neighbour", .2], [2.2, "how far is it?", .15], [3.6, "just resting", .4], [5, "I can do this", .2]], blink: [.4, 1.8, 5.8], loop: 6.4 },

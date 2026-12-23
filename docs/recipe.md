@@ -1,6 +1,6 @@
 # The recipe
 
-Learned on 22 and 23 December 2026. Every rule below fixed something that looked wrong.
+Every rule below fixed something that looked wrong in a picture. The short list of mistakes is in [mistakes.md](mistakes.md).
 Hands and arms have their own page: [hands-and-arms.md](hands-and-arms.md).
 
 ## 1. Moving like a real person (`src/skeleton/acting.js`, with the 3D person in `src/skeleton/rig.js`)
@@ -29,11 +29,11 @@ the spot for any moment. Copy `examples/start-here.html` or `examples/friends-me
 - Gestures: the shoulder goes up with the arm, the elbow leads, the hand comes last. Hand on the heart and hand on the hip were solved against the
   surface of the body, so the hand touches and does not sink in.
 - **A waving hand**, measured in a film: palm to us, the thumb on the side of the head, the fingers together and a little bent, only the little finger
-  apart. One wave takes 0.6 seconds. The elbow stays low and almost still, the hand tips from upright to about 40 degrees towards the head
+  apart. One wave takes 0.6 seconds. The elbow stays low and almost still. The forearm swings, and so the hand tips from upright to about 40 degrees towards the head. The wrist itself does little of it: a wrist only goes about 20 to the thumb side
   (`pose.Open`, 0 to 1, set by "wave" and "smallwave"). With the thumb flat on the palm it looks like the wrong hand.
 - **Something in the hand** (`hold` in the plan): the thing is part of the hand drawing, so the thumb and the fingers go in front of it and behind it
   by themselves. A card between thumb and two fingers (act "show" lifts it up), a cup, a mug (the hand round it, or by its handle), a book, an open book, a pen, an apple, or a bag that hangs from four fingers.
-  "carry" holds it in front of the body. It stands upright by itself. All grips and what people do with a thing: `docs/hands-and-arms.md`, parts 6 and 7.
+  "carry" holds it in front of the body. It stands upright by itself. All grips and what people do with a thing: `docs/hands-and-arms.md`, parts 7 and 8.
 - **The thing leads, the arm follows.** First the spot where the thing must be (the mouth, before the eyes, on the paper), then the hand that fits it, then the elbow.
   An arm that is turned first and gets a mug afterwards never meets the mouth. The head comes a little towards the mug too.
 - **Typing on a phone** (`hold: "phone"`), from a film and from reference sheets: the phone is a little above the belly, about 30 cm in front of it, its back tilted towards us.
@@ -94,7 +94,7 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 
 ## 2. Flat people on a hidden skeleton (`src/drawing/flat.js`, `src/drawing/face.js`)
 
-We like flat better than shaded 3D. The 3D person stays, but only as bones: it decides where every joint is, and the drawing follows.
+Flat looked better than shaded 3D. The 3D person stays, but only as bones: it decides where every joint is, and the drawing follows.
 
 - **One piece at a time.** Head, then jumper, then trousers, then shoes, each compared next to the reference before the next one starts.
   Whole people at once meant seven half-right parts.
@@ -113,7 +113,8 @@ We like flat better than shaded 3D. The 3D person stays, but only as bones: it d
   smaller there (and the line of the bridge starts at the eyes, not above them); the front and the side keep their own nose.
 - To copy the proportions of a reference sheet: lay a grid in drawing units over it (eyes on 0, chin at 96) and read the points. Guessing never matched.
 - **The 3/4 head (30 to 60 degrees) is drawn less turned than it is.** Artists keep both eyes open there. So `shown()` in `face.js` draws a real
-  30 as 32 and a real 60 as 40; only after that it hurries to the side view. Drawn as a true 45, the far eye was squeezed against the edge.
+  40 as 37 and a real 45 as 45. After that it hurries to the side view: a real 50 is drawn as 66 and a real 60 as 85. Drawn as a true 50, the far eye was squeezed against the edge.
+  Between 45 and 55 the drawing changes quickly, so let a head pass there and stop it before or after.
   Right means: far eye round and about 2/3 as wide as the near one, a strip of cheek beside it, tip of the nose inside the face, round jaw.
 - **The head keeps its size while it turns.** Measure the width from the back of the hair to the tip of the nose at 0, 30, 60 and 90: they stay
   within a few percent on a drawn turnaround. Ours grew 14% at the back in the side view. Eyes, nose and mouth slide on an arc (x = R sin turn),
@@ -124,10 +125,11 @@ We like flat better than shaded 3D. The 3D person stays, but only as bones: it d
 - From behind, a collar or a scarf hangs a little lower in the middle than at its ends. If it goes up in the middle, the neck disappears. The shoulders are one soft line from the collar to the sleeve.
 - **Deep skin:** a shadow must be darker than the skin. One fixed red-brown shadow made the neck of dark people glow orange. `Face.tones(skin)`
   takes the shadow, line and cheek colours down with the skin, and adds a little light on the forehead and cheek. Light and tan skins keep their colours.
-- **Every proportion is one number.** The sliders and the dots in the people maker write `portrait.size` (this person), `portrait.views` (this person, one view) or `HOUSE` in `face.js` (everybody).
+- **Every proportion is one number.** The sliders and the white dots in Toonbox write `portrait.size` (this person), `portrait.views` (this person, one view) or `HOUSE` in `face.js` (everybody).
   A dot is a place of the drawing (`spots` of `Face.draw`). The app grows a measure a little, sees which way the dot moves, and that is the way it can be dragged.
+  The red dots ("Pull the lines") are something else: they sit on a line and change its shape, `portrait.points`. How: [piece by piece](piece-by-piece.md#3-eyes-and-brows).
 - **Looking down is a shape of its own.** Seen from above: more hair, the hairline comes down, all under the eyes gets shorter, the lids go down, hair hangs straight. Only sliding the features down gives a long, angry face.
-- **Hands are the slow part.** Each one is a real 3D hand. `Hand.image` keeps the last 40, `hands: false` leaves them out when only the head is in view, and `sharp` sets their pixels. Never draw them at full size for a phone screen.
+- **Hands are the slow part.** Each one is a real 3D hand. `Hand.image` keeps the last 40, `hands: false` leaves them out when only the head is in view, and `sharp` sets their pixels: in a close-up set it to how far you zoom in, at most about 4 ([film.md](film.md#sharp-hands-in-a-close-up-flat-people)). Never draw them at full size for a phone screen.
 - **Own faces come from small numbers.** `portrait.size` works between about .8 and 1.2. Beyond that eyes and jaws stop looking human.
 - **Simple is not empty.** `detail` takes away in this order: the knit, the small folds, the soft shade. At 0 the seams of the sleeves become main lines and the far arm and leg lose their darker tone, or they look like stains.
   Measured without hands, the average of 96 drawings: 109 KB at 0, 247 KB at .5, 345 KB at 1. The hands take most of the drawing time, and `detail` does not touch them.
@@ -171,7 +173,7 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 **The knee**
 
 - A bent leg is two straight pieces of cloth with a corner, not a tube that bends. In front a short round corner, behind a sharp crease where the two pieces meet.
-- The corner is rounder when the leg bends less: its radius is 2.4 times half the knee at 15 degrees, 1.1 times from 65 degrees on. A straight leg has no corner.
+- The corner is rounder when the leg bends less: its radius is about 1.6 times half the knee at 15 degrees and 1.1 times from 65 degrees on (`kneed()` in `flat.js`). A straight leg has no corner.
 - With the heel up at the seat the corner goes back to the plain round knee: a sharp corner would make the thigh too long.
 - One or two short folds go from the crease towards the corner, only when the knee bends more than about 50 degrees.
 - A thigh that points at us (sitting, seen from the front) has almost no length. The lower leg then starts with a round knee, and thigh and knee are one piece of cloth: no line across, only a soft shade.
@@ -218,7 +220,7 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 | like tights | trousers as wide as the leg | loose tubes, the same width at knee and hem, soft rolls on the shoe |
 
 - Heads are easily too big: a real one is 1/7 of the person, a friendly drawing about 1/6. Shoulders about 2.3 heads wide, a hand as long as the face.
-- A blink shuts in 0.12 s and opens in 0.22 s. Heads turn about 55 degrees a second; the eyes go 0.15 s earlier. About 1 degree of tilt for every 6 of turn.
+- A blink shuts in about 0.08 s, stays shut for a moment and is all over after 0.24 s. Heads turn about 55 degrees a second; the eyes go 0.15 s earlier. About 1 degree of tilt for every 6 of turn.
 - Talking: mouths run into each other, the lips make the shape before the jaw drops, and between words they close. M, B, P, F and V are seen for at least one whole frame, however short ([talking.md](talking.md)).
 - **A hijab** covers hair, ears and neck completely, from every side. Check it from the side and with the chin up. One slanted edge: low over
   the forehead, past the temples, to the corner of the jaw, then under the chin. The ends turn with the body, not with the head.
@@ -234,7 +236,7 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 ## 4. Checking
 
 - Look at the **whole movement**, every second frame, not only the poses at the ends. Most faults hide in between.
-- Run `node tools/check-joints.js`. It finds the joints a person does not have, also between the pictures you looked at. It also finds a hand in the body and arms or legs that go through each other. It does not see tables, chairs, balance or sliding feet: that you must look at.
+- Run `node tools/check-joints.js`. It finds the joints a person does not have, also between the pictures you looked at. It also finds a hand in the body and arms or legs that go through each other. A standing foot that slides more than 2 cm is an error too. It does not see tables, chairs or balance: that you must look at.
 - Zoom in on every hand, elbow and shoulder. At full size a wrong thumb is easy to miss.
 - When a change does not show, first check that the change was really saved. A patch that failed half way fooled us four times.
 - **Run the drawing alarm** after every change: `node tools/check.js` ([checks/README.md](../checks/README.md)). Hands and faces must never change at random.
@@ -245,7 +247,7 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 - The recorded "sit down" keeps the knees close together, so from the front the lap is narrow. For open knees use a pose of your own (`SIT` in `sheets/joints.html`).
 - The toes of a shoe that bends are short, because the toe joint of the skeleton lies far to the front.
 - Heads turn all the way round, drawn for twelve sides (every 30 degrees); between two sides they move smoothly, but the twelve look best. Clothes: a knitted jumper or a hoodie (the hood always lies down), three kinds of trousers, trainers. Long sleeves only.
-- Hair: short, bun, long (a bob above the shoulders), curly (to the shoulders), bald or hijab. Long and curly hair turns with the head in one piece, also when somebody looks down. No tight small curls, beards or hair over the shoulders yet.
+- Hair: short, bun, long (a bob above the shoulders), curly (to the shoulders) or hijab. Long and curly hair turns with the head in one piece, also when somebody looks down. Beards: short or full. Not there yet: a bald head, tight small curls, hair over the shoulders.
 - Stairs and two people who touch have no tested movement. Behind a table works (`src/close-up/`).
 - Recorded movements: the salsa is the weakest (small steps, arms as if a partner were there, and it comes 70 cm forward). From behind (240 degrees) the face of somebody who bends is a plain strip, with only a lash or nothing at all. Long hair does not hang down when somebody bends. "sit down" also stands up again; to stay seated, stop the time about 1.4 seconds after its start.
 - Shoulders are right in the twelve sides. In the two or three degrees where an arm changes from behind the body to in front of it (around 62 and 288) a turn shows a soft double edge or one short loose line.

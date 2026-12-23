@@ -17,7 +17,7 @@ Pictures: 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24. Measured: 64 drawings 
 
 ## The numbers
 
-All twelve pictures come from one maker. When four of them agree, it is still one opinion. The marked pictures bends-1 to bends-8 show where each line was measured. A second person measured 125 of these numbers again with own points. 59 lay inside the from - to of the first person, nearly all others less than 0.05 outside it. The from - to is wider now where that was needed.
+All twelve pictures come from one maker. When four of them agree, it is still one opinion. The marked pictures bends-1 to bends-8 show where each line was measured. A second helper measured 125 of these numbers again with own points. 59 lay inside the from - to of the first person, nearly all others less than 0.05 outside it. The from - to is wider now where that was needed.
 
 How to read three of the lines:
 
@@ -126,27 +126,27 @@ Against the older study of whole people:
 
 ## How to draw it
 
-The bend b is in degrees, 0 = straight. "Table" means: take the two nearest rows and go in a straight line between them. All names are in `src/drawing/flat.js`. Line numbers can move. Unit 1 is the width of the upper arm in the elbow rules and the width of the thigh in the knee rules. In our code 1 upper arm = 0.0926 m with the ink.
+The bend b is in degrees, 0 = straight. "Table" means: take the two nearest rows and go in a straight line between them. All names are in `src/drawing/flat.js`. Unit 1 is the width of the upper arm in the elbow rules and the width of the thigh in the knee rules. In our code 1 upper arm = 0.0926 m with the ink.
 
-1. Elbow, outside: the elbow point stays 0.38 to 0.39 from the bone at every bend from 40 degrees on. At a straight arm it is 0.46, half the sleeve. Go from one to the other between b = 15 and b = 42. In our code: `limb(...)` in `arm`, line 253.
-2. Elbow, roundness of the outside (radius of the tight part). Table: b 15: 0.89, b 42: 0.53, b 88: 0.31, b 128: 0.36, b 150: 0.37. In our code: the bend number of `limb`, line 253.
-3. Elbow, inside: do not round it. Take the two inside edges, find where they cross, and stop both there. That point is the corner. Every fold starts there. In our code: the point `X`, line 339.
+1. Elbow, outside: the elbow point stays 0.38 to 0.39 from the bone at every bend from 40 degrees on. At a straight arm it is 0.46, half the sleeve. Go from one to the other between b = 15 and b = 42. In our code: `limb(...)` in `arm`.
+2. Elbow, roundness of the outside (radius of the tight part). Table: b 15: 0.89, b 42: 0.53, b 88: 0.31, b 128: 0.36, b 150: 0.37. In our code: the bend number of `limb`.
+3. Elbow, inside: do not round it. Take the two inside edges, find where they cross, and stop both there. That point is the corner. Every fold starts there. In our code: the point `X`.
 4. Elbow, height of the corner above the bone, along the upper arm. Table: b 15: about 0.2, b 42: 0.28, b 88: 0.49, b 128: 0.77, b 150: 1.18. It is a check, not an input: when the widths and the bone are right, the corner lands there by itself. Never let it climb higher than 1.2. After that the sleeve is pressed flat. An elbow of a real person stops at about 150 degrees; never bend it further, also not to bring a hand to the face.
-5. Elbow, long fold. Direction (0 = down along the upper arm, 90 = straight across to the outside). Table: b 15: 104, b 43: 89, b 88: 62, b 128: 45, b 150: 33. Length. Table: b 15: 0.42, b 43: 0.49, b 88: 0.56, b 128: 0.75, b 150: 1.05. In our code: `len` and the direction in the block of `sharp`, line 339.
+5. Elbow, long fold. Direction (0 = down along the upper arm, 90 = straight across to the outside). Table: b 15: 104, b 43: 89, b 88: 62, b 128: 45, b 150: 33. Length. Table: b 15: 0.42, b 43: 0.49, b 88: 0.56, b 128: 0.75, b 150: 1.05. In our code: `len` and the direction in the block of `sharp`.
 6. Elbow, short fold up into the upper arm. It starts 0.12 above the corner and 0.10 towards the outside. Direction (0 = up along the upper arm, 90 = straight across). Table: b 15: 30, b 42: 38, b 88: 50, b 128: 66, b 150: 84. Length. Table: b 43: 0.50, b 88: 0.42, b 128 and more: 0.36. Two lines are enough for us. The pictures use three or more; we keep our few lines.
-7. Sleeve widths from shoulder to cuff: 1.07 at the shoulder, 1.0 in the middle of the upper arm, 0.97 above the elbow, 0.84 a little under the elbow, 0.80 at the thinnest place, 0.84 just before the cuff, cuff 0.65. Same at every bend. In our code: the table `ARM`, line 95, and the cuff `w0` and `w1`, line 348.
+7. Sleeve widths from shoulder to cuff: 1.07 at the shoulder, 1.0 in the middle of the upper arm, 0.97 above the elbow, 0.84 a little under the elbow, 0.80 at the thinnest place, 0.84 just before the cuff, cuff 0.65. Same at every bend. In our code: the table `ARM`, and the cuff `w0` and `w1`.
 8. The hand and the wrist do not turn when only the elbow bends. The hand goes on in the line of the forearm.
-9. Knee, front: the kneecap stays 0.34 to 0.39 in front of the bone at every bend. Use 0.36. In our code: `limb(...)` in `leg`, line 155.
-10. Knee, roundness of the kneecap. Table: b 27: 0.58, b 56: 0.47, b 90: 0.41, b 129: 0.43. In our code: the bend number of `limb`, line 155.
-11. Knee, behind: a real corner, 0.43 behind the bone. Its height above the bone, along the thigh. Table: b 0 to 27: 0.12, b 56: 0.27, b 90: 0.38, b 129: 0.68. Make it the same way as the elbow: where the two back edges cross. In our code: `creased(...)` on the back side of the leg, line 157.
-12. Knee, two folds from that corner, opening like a fan towards the kneecap. First fold, direction (0 = down along the thigh, 90 = straight to the front). Table: b 1: 71, b 27: 78, b 57: 64, b 90: 54, b 128: 28. Length: 0.29, 0.34, 0.43, 0.50, 0.67. Second fold, direction: 60, 55, 47, 33, 14. Length: 0.20, 0.36, 0.43, 0.43, 0.56. In our code: line 173.
+9. Knee, front: the kneecap stays 0.34 to 0.39 in front of the bone at every bend. Use 0.36. In our code: `kneed(...)`.
+10. Knee, roundness of the kneecap. Table: b 27: 0.58, b 56: 0.47, b 90: 0.41, b 129: 0.43. In our code: `kneed(...)`.
+11. Knee, behind: a real corner, 0.43 behind the bone. Its height above the bone, along the thigh. Table: b 0 to 27: 0.12, b 56: 0.27, b 90: 0.38, b 129: 0.68. Make it the same way as the elbow: where the two back edges cross. In our code: `kneed(...)`.
+12. Knee, two folds from that corner, opening like a fan towards the kneecap. First fold, direction (0 = down along the thigh, 90 = straight to the front). Table: b 1: 71, b 27: 78, b 57: 64, b 90: 54, b 128: 28. Length: 0.29, 0.34, 0.43, 0.50, 0.67. Second fold, direction: 60, 55, 47, 33, 14. Length: 0.20, 0.36, 0.43, 0.43, 0.56. In our code: `deepK`.
 13. Leg widths: 1.21 at the hip end, 1.0 in the middle of the thigh, 0.94 at 0.9 above the bone, 0.86 at 0.5 above the bone, 0.80 under the knee, 0.73 at the trouser end. Almost the same at every bend. Ours is close enough today (trouser end 0.76 to 0.77).
 14. The shin has one length. It never gets shorter because the knee bends.
 15. The foot hangs square to the shin: 90 to 94 degrees at every bend. In a bent leg we see 0.13 to 0.23 of ankle between the trouser end and the shoe.
-16. Arm towards us, order from front to back: fist, cuff ring, sleeve end, upper arm and shoulder, body. It starts as soon as the hand is nearer to us than the elbow and the arm shows less than 0.9 of its length. It does not switch at half. In our code: `deep<(o.tuck?.9:.5)`, lines 349 and 352.
+16. Arm towards us, order from front to back: fist, cuff ring, sleeve end, upper arm and shoulder, body. It starts as soon as the hand is nearer to us than the elbow and the arm shows less than 0.9 of its length. It does not switch at half. In our code: `turnAt`.
 17. Arm towards us, places: let the skeleton decide, not a list. The middle of the fist lies on the line of the forearm, so at a level arm it sits exactly in the middle of the round sleeve. The strip of sleeve is then about as wide next to the fist (0.40) as under it (0.43).
 18. Arm towards us, sizes: make things bigger only through the distance to the camera, never with a hand made factor on the hand alone. For a picture where somebody points or reaches at us, put the camera nearer. The round sleeve of a level arm is 1.40 high and reaches 0.62 from its middle to its outer edge.
-19. Shoulder line, how much it falls from the neck to the corner. Table by the height of the arm: 27 degrees down: 18, level: 11, 28 degrees up: 2. In our code: `slope`, line 272.
+19. Shoulder line, how much it falls from the neck to the corner. Table by the height of the arm: 27 degrees down: 18, level: 11, 28 degrees up: 2. In our code: `slope`.
 20. Armpit, under the neck edge. Table by the height of the arm: 27 degrees down: 2.25, level: 2.16, 28 degrees up: 1.66. In our code: `hz` and `join.pit` in `arm`.
 
 ## Do not copy
@@ -162,64 +162,26 @@ The bend b is in degrees, 0 = straight. "Table" means: take the two nearest rows
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-Already repaired since that picture, so nothing to do: the small step in the shoulder line with the arm down or level, the notch in the side line under the fist of a level arm, and the notch where an arm that goes up meets the side. Half repaired: the roundness of the elbow, see point 4.
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | Arm towards us: the fist lies over the cuff | built in another way | `turnAt` in `flat.js`: .5 for a bare hand, .9 with `tuck`, other values for held things and typing |
+| 2 | The kneecap stays in front, round | built in another way | `kneed()`: two straight pieces, a round corner in front, a crossing point behind |
+| 3 | Two clean folds behind the knee | built in another way | `deepK`, two strokes from the crease |
+| 4 | A crisper elbow at 40 to 90 degrees | **not built** | `limb` in `arm` is as it was. A small step: radius 0.54 at 88 degrees, the pictures 0.31 |
+| 5 | Elbow folds that start in the corner at every bend | **not built** | the search still stops at .25 and .75 of the sleeve |
+| 6 | A thinner forearm and cuff | **not built** | taste: the full sleeve before a knitted cuff is our own look |
+| 7 | The fist in the middle of a level sleeve | **not built** | it hangs 0.15 to 0.25 under it. Tried and good: `f1` plus `back[i] * .36 * curl`, but not for a hand that holds something |
+| 8 | Near things grow when somebody points at us | built in another way | a choice for each picture: `eye.far` 4 in place of 7 |
+| 9 | A flatter shoulder line with the arm a little down | **not built** | `slope`. Not tried. It falls 30 degrees, the pictures 18 |
+| 10 | A lower armpit under a raised arm | **not built** | no answer yet. Moving `hz` down made a notch in the side line |
 
-What is wrong, worst first:
+Also open:
 
-1. Arm towards us: the cuff lies over the fist. Only 0.70 of the fist is left to see with the arm low, the pictures show 1.21. `src/drawing/flat.js`, `arm`, lines 349 and 352: `deep<(o.tuck?.9:.5)` to `deep<.9`, both times. Tried: the fist is whole and in front, low, level and up.
-2. Knee: the kneecap sinks away. It is 0.33 in front of the bone at 27 degrees, 0.23 at 57, 0.14 at 90 and only 0.05 at 128. The pictures keep 0.34 to 0.39. The front is also too soft: radius 3.20, 1.57, 0.97, 0.66 against 0.58, 0.47, 0.41, 0.43. `leg`, line 155: `limb(H,K,A,thick(1),.3,thick(-1),10,grow)` to `limb(H,K,A,thick(1),.02,thick(-1),14,grow,8)`. The 14 is important. The code that lets the hips run on into the thigh counts the first eight points of the leg. With 10 the points lie further apart, and the upper thigh gets up to 15 percent wider, also on somebody who just stands. With 14 the thigh stays exactly as it is today. Together with this change `limb` itself needs one small piece more, line 77: `crisp=.38*ss(25,65,deg)` to `crisp=.38*ss(.02,.11,bend)*ss(25,65,deg)`. That line makes the tip of every elbow, and it starts working on the knee as soon as the 8 is there. Without this piece the bent knee gets a hard square corner that sticks out too far. With it the knee is round, and today's elbow does not change at all. Line 157: build `d` from two copies LL and LR (code below), because sitting uses `L.left` and `L.right` by number. The inner side is the right edge when `cross` is more than 0. Tried: kneecap 0.41, 0.40, 0.39, 0.38, radius 0.70, 0.52, 0.45, 0.45. Also looked at from three quarters, from the front and from behind, and in running, walking, sitting, squatting, the curtsey and the jump: nothing breaks. The study of pictures 65 to 72 asks for .16 or .12 at this place; these close-ups want it lower.
-3. Knee folds, together with change 2, not without it: with the new knee the three old strokes make an ugly heap in the corner. `leg`, lines 169 and 173: the five standing folds fade out while the knee bends, and the three strokes of `if(bent>.12)` become the two strokes of rule 12 (code below). Tried: two clean lines that open like a fan from the corner, at every bend.
-4. Elbow: still a little too soft outside. It already got a tip. Before that the radius was 0.98 at 43 degrees, 0.70 at 88, 0.58 at 128 and 0.52 at 150. Now it is about 0.99 at 44, 0.54 at 88, 0.41 at 127 and 0.43 at 149, against 0.53, 0.31, 0.36, 0.37. The elbow point goes 0.43 to 0.44 from the bone and drops to 0.34 at 149 degrees, the pictures stay at 0.38 to 0.39. `arm`, line 253: the bend number `.11` to `mix(.11,.01,tight)`, and the outer edge gets a little thinner at the elbow only (code below). The small piece in line 77 from point 2 is needed here too, so the two ways to make a tip do not add up. The bend must be known here already, so work it out before line 253. Tried: radius 0.79 at 44 degrees, 0.43 at 88, 0.41 at 127, 0.39 at 149, elbow point 0.40 to 0.38 from the bone at every bend. This is a small step now, not a big one.
-5. Elbow folds: they float loose in the sleeve. Line 339: the search for the corner `v[2]>.25&&v[2]<.75` to `v[2]>.02&&v[2]<.98`; the length and the direction to the tables of rules 5 and 6 (code below). Tried: both folds start in the corner up to a bend of 154 degrees. That is further than an elbow goes. From about 158 degrees on, the folds jump to the elbow point and two small knobs stick out, so stop every pose at 150.
-6. Forearm: too thick, with a balloon before the cuff. 1.01 under the elbow and 0.92 before the cuff, against 0.84 and 0.84. Line 95, `ARM`: `[.50,.0400],[.60,.0390],[.83,.0440],[.94,.0390],[1,.030]` to `[.50,.0400],[.64,.0350],[.78,.0338],[.92,.0350],[1,.028]`. Line 348, cuff: `w0=.0272*r` to `.0251*r`, `w1=.0250*r` to `.0235*r`. Tried: 0.86 under the elbow, 0.76 to 0.81 before the cuff, cuff 0.64 (was 0.69, the pictures 0.65).
-7. Level arm: the fist hangs 0.15 to 0.25 under the middle of the cuff, as if the wrist was weak. `arm`, line 230, `f1`: `mix(v,arm[i]-level0[i]*.10,hang)` to `mix(v,arm[i]-level0[i]*.10,hang)+back[i]*.36*curl*(o.hold?.[s]||o.pose?.Hold?.[s]?0:1)`. The last part is new: a hand that holds a bag or a cup must keep its own wrist. Tried: the fist sits exactly in the middle of the round sleeve.
-8. Pictures where somebody points or reaches at us: the camera is far, so nothing grows. The camera distance `eye.far` 7 to 4, for these pictures only. No change to the hand. Tried: fist 0.99 to 1.03 wide at a level arm, 1.06 with the arm low, round sleeve 1.26 to 1.30 high.
-9. Shoulder line with the arm a little down: it falls 30 degrees, the pictures 18. With the arm level 16 to 20 against 11. `slope`, line 272: `mix(mix(24,5,ss(20,90,lift)),-42,ss(90,160,lift))`; the target is the table of rule 19. Not tried.
-10. Armpit with a raised arm: too high. 1.38 under the neck with a level arm and 1.07 with the arm up, against 2.16 and 1.66. Not solved. Moving `hz` down to 1.210 did nothing with the arm up and made a rough notch in the side line at a level arm, so do not do that.
-
-The code of changes 2, 3, 4 and 5, as it was tried on 0f37a49:
-
-```
-// changes 2 and 4, limb, line 77: only the start of crisp changes
-crisp=.38*ss(.02,.11,bend)*ss(25,65,deg)*(1-ss(115,150,deg));
-
-// change 2, leg, line 157, instead of the first line of d
-const inL=cross>0?1:0,LL=bent>.05&&!o.tuck&&!inL?creased(L.left,18):L.left,LR=bent>.05&&!o.tuck&&inL?creased(L.right,18):L.right,
- d=smooth([...LL,el,low(.06),low(.3),low(.5),low(.7),low(.94),er,...LR.slice().reverse()]);
-
-// change 3, leg, before line 169. table = a straight line between two rows
-const table=(Q,x)=>{let i=1;while(i<Q.length-1&&x>Q[i][0])i++;return mix(Q[i-1][1],Q[i][1],lim((x-Q[i-1][0])/(Q[i][0]-Q[i-1][0]),0,1));},
- bd=Math.abs(Math.atan2(cross,-((H[0]-K[0])*(A[0]-K[0])+(H[1]-K[1])*(A[1]-K[1]))))/R;
-// line 169: the five folds around .478 to .560 go into one group:  `<g${see(1-ss(12,30,bd)*Math.abs(n))}>` + the five folds + "</g>"
-// line 173, instead of the three strokes
-if(bent>.12){const I=inL?LR:LL,X=I.slice(10,21).reduce((q,v)=>Math.hypot(v[0]-K[0],v[1]-K[1])<Math.hypot(q[0]-K[0],q[1]-K[1])?v:q),
-  l=Math.hypot(H[0]-K[0],H[1]-K[1])||1,u=[(H[0]-K[0])/l,(H[1]-K[1])/l],v=cross>0?[u[1],-u[0]]:[-u[1],u[0]],T=2*base(.25)*r,q=lim((bent-.12)*3,0,1),
-  go=(g,z)=>{const e=[-u[0]*Math.cos(g*R)+v[0]*Math.sin(g*R),-u[1]*Math.cos(g*R)+v[1]*Math.sin(g*R)];return[X,[X[0]+e[0]*z*.5+u[0]*z*.06,X[1]+e[1]*z*.5+u[1]*z*.06],[X[0]+e[0]*z,X[1]+e[1]*z]];};
- extra+=fill(brush(go(table([[27,78],[57,64],[90,54],[128,28]],bd),T*table([[27,.34],[57,.43],[90,.50],[128,.67]],bd)),.009*k,.12),cr,see(.55*q))
-  +fill(brush(go(table([[27,55],[57,47],[90,33],[128,14]],bd),T*table([[27,.36],[57,.43],[90,.43],[128,.56]],bd)),.008*k,.12),cr,see(.45*q));}
-
-// change 4, arm, line 253
-cross0=(S[0]-E[0])*(H[1]-E[1])-(S[1]-E[1])*(H[0]-E[0]),bend0=Math.abs(Math.atan2(cross0,-((S[0]-E[0])*(H[0]-E[0])+(S[1]-E[1])*(H[1]-E[1]))))/R,
-tight=ss(8,42,bend0)*ss(.25,.5,Math.min(flat1,flat2)),thin0=(f,outer)=>t=>f(t)*(outer?1-.17*tight*(1-ss(0,.13,Math.abs(t-.5))):1),
-N0=8,L=limb(S,E,end,thin0(edge(onLeft),cross0>0),mix(.11,.01,tight),thin0(edge(1-onLeft),cross0<=0),N0,grow,8),mid=N0+4;
-
-// change 5, arm, line 339: after X and e. U1 = one sleeve width; up1 = up along the upper arm; out1 = to the outside of the elbow. table = the same line as in change 3; write it here again, because leg and arm do not see each other
-U1=.090*r,l1=Math.hypot(S[0]-E[0],S[1]-E[1])||1,up1=[(S[0]-E[0])/l1,(S[1]-E[1])/l1],out1=(()=>{const q=[-up1[1],up1[0]];return q[0]*e[0]+q[1]*e[1]>=0?q:[-q[0],-q[1]];})(),
-way=(g,up)=>[0,1].map(i=>up*up1[i]*Math.cos(g*R)+out1[i]*Math.sin(g*R)),
-long=[way(table([[15,104],[43,89],[88,62],[128,45],[150,33]],bend),-1),U1*table([[15,.42],[43,.49],[88,.56],[128,.75],[150,1.05]],bend)],
-short=[way(table([[15,30],[42,38],[88,50],[128,66],[150,84]],bend),1),U1*table([[43,.50],[88,.42],[128,.36]],bend)],
-X2=[0,1].map(i=>X[i]+up1[i]*.12*U1+out1[i]*.10*U1)
-// the two strokes become:  brush(go(X,long[0],[0,0],long[1]),.0062*k,.3)  and  brush(go(X2,short[0],[0,0],short[1]),.0055*k,.3)
-```
-
-Not solved, and not tried:
-
-- Above about 130 degrees the arm must press flat, so that the elbow corner stops at 1.2. Today it goes on to 1.94, with the changes to 1.85.
-- The new knee looks a little hard from three quarters with a raised thigh. Look at it once more in the finished picture.
-- A straight arm 30 degrees up covers the chin in the side view. The better fix is the pose: upper arm 22 degrees, elbow 22 degrees. Letting the shoulder rise later (line 209) freed the chin but made the shoulder line too steep (30 and 22 degrees), so do not do that.
-- Changes 1 to 7 were not looked at on a hijab, a child, an older person or somebody broad.
+- Above about 130 degrees the arm must press flat, so that the elbow corner stops at 1.2. Ours goes on to 1.94.
+- A straight arm 30 degrees up covers the chin from the side. Change the pose: upper arm 22 degrees, elbow 22 degrees. Do not let the shoulder rise later, that made its line too steep.
+- For elbow folds stop every pose at 150 degrees. From about 158 on they jump to the elbow point.
 
 What ours does better already. This stays:
 

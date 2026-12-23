@@ -69,7 +69,7 @@ Unit: degrees. Foot against the shin: 0 = square, plus = toes down, minus = toes
 
 ## How to draw it
 
-Names are from our own code. F = bone `Foot`, T = bone `Toe`. Sizes in brackets like (0.006, -0.134) are metres in the shoe: sideways, front to back (minus is forward). z is the height. The words in code letters are parts of `const shoe=(` in `src/drawing/flat.js`. Rules 1 to 14 are built, so read them there as the example.
+Names are from our own code. F = bone `Foot`, T = bone `Toe`. Sizes in brackets like (0.006, -0.134) are metres in the shoe: sideways, front to back (minus is forward). z is the height. The words in code letters are parts of `const shoe=(` in `src/drawing/flat.js`. Rules 1 to 14 are built there, so read the code as the example.
 
 1. Make the shoe of a back part and a front part. The back part hangs only on F, the front part goes from F to T. They share one disc at the ball: `disc(F,.0055,-.088,z,.043,.034)`. The bend is then made by the bones, at every angle, with no switch.
 2. Draw the sole the same way: `backS(z)` and `frontS(z)`, each its own `soft()` shape, laid over each other. Never one `soft()` shape round the whole sole: it cuts the corner as soon as the heel lifts.
@@ -111,13 +111,21 @@ Names are from our own code. F = bone `Foot`, T = bone `Toe`. Sizes in brackets 
 - 17 to 20: on the bent legs the foot is almost square (4 to 16 degrees). Possible, but stiff. The front part also stays bent up in the air. Right: straight toes as soon as they leave the floor.
 - 73 and 74, front and behind: the sole is 0.44 to 0.51 of the length wide. A real shoe is nearer to 0.37. Ours is 0.34. Keep ours.
 - 73 and 74 do not agree with each other: the same leg has a shoe of about 420 pixels in one and 480 pixels in the other. Use parts of the length, never the size against the leg.
-- Laces, toe cap line, sole pattern, small creases and the ankle bone line are style. She did not ask for them.
+- Laces, toe cap line, sole pattern, small creases and the ankle bone line are style. Ours has what it needs.
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-Same measures, ours. Unit: length of the shoe = 1.
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | The new shoe of this study | built | `shoe` in `flat.js` |
+| 2 | A slightly longer toe | built | `TOE_LONGER = .020`, 8 percent. 0 gives the old length back, everything else keeps working |
+| 3 | No hook in the line over the toes from the side | built | the toe line in `shoe` |
+| 4 | Fold in the top at .25 above the floor | **not built** | ours is at .38. Lower needs a thinner front part, and that is another style |
+| 5 | Heel at .62 above the floor when it is far up | **not built** | ours is at .78. The shoe grows a little when it bends. Small in a moving film, no answer yet |
+
+Unit: length of the shoe = 1.
 
 | what | pictures | before | now |
 |---|---|---|---|
@@ -135,23 +143,7 @@ Same measures, ours. Unit: length of the shoe = 1.
 | Ankle and opening, front | 0.24 and 0.27 | 0.28 and 0.25 | 0.24 and 0.25 |
 | Lifted sole: heel, middle, ball | 0.24, 0.23, 0.29 | 0.28, 0.32, 0.34 | 0.23, 0.26, 0.31 |
 
-Repaired there, looked at again, nothing left to do:
-
-- The grey sheet over the toes, seen half from behind. No jump any more from 90 to 170 degrees.
-- The bare ankle next to the shoe. It now comes out of the opening in every position, also from the front and from behind.
-- The white wedge between the sole and the shoe.
-- The simple walk that bent the ankle 54 degrees toes up. Now it stays between -19 and 3.
-- The film walk without a push. Now the sole goes 46 to 60 up at push off, the foot points down a little (2 to 11), and the landing is -13 to -16.
-- The moves that bent the ankle too far (curtsey, twist, salsa, jump). The heel now comes up by the rest. Most toes up: curtsey 27, twist 28, salsa 23, jump 17, kick 23, run 22.
-- The narrow middle of the lifted sole.
-
-Still open, worst first:
-
-1. The new shoe replaces the old one with all the mistakes above.
-2. The longer toe. `TOE_LONGER=.020` in `src/drawing/flat.js` makes the shoe 8 percent longer. For the old length: `TOE_LONGER=0`. Everything else keeps working.
-3. The line over the toes makes a small hook in the side view, because its far half is drawn as well. It was there before too. `flat.js` line 170: `more+=ln([[-.040,-.112,.018],` ... `.map(([x,y,z])=>spot(T,X+x,y-LT*.7,z)),.6,` to `more+=ln((Z=>Z.map(q=>{const w=ss(.008,.036,Z[2][2]-q[2]);return[mix(q[0],Z[2][0],w),mix(q[1],Z[2][1],w)];}))([[-.040,-.112,.018],` ... `.map(([x,y,z])=>spot(T,X+x,y-LT*.7,z))),.6,`. The five points in between stay the same. Tried in a copy at 104, 80, 55, 30, 14 and -30 degrees, flat and with the heel up: the hook is gone, the front view is the same.
-4. The fold in the top lies at 0.38 above the floor, the pictures have 0.25. Better than before (0.50) and it looks like a fold now. Lower would need a thinner front part, and that is more their style than ours. We left it.
-5. With the heel far up the heel is 0.78 above the floor, the pictures have 0.62. Two reasons: the shoe still grows a little when it bends, because the toe joint sits 0.040 m above the floor, and our back part is a little longer. It is small in a moving film. Not solved, no change to give.
+Also gone since the rebuild: the grey sheet over the toes, the bare ankle beside the shoe, the white wedge above the sole, the narrow middle of a lifted sole, and walks that bent the ankle too far.
 
 What ours already does better, and stays: the soft simple shape, the even sole, the landing on the heel with 16 degrees and a square ankle, the foot flat on the floor while the body passes over it, the feet turned out a little, the narrow front view (0.34), and the sole that turns with the foot when seen from behind.
 

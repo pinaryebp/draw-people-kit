@@ -44,7 +44,7 @@ Ink.add("genckiz", {
  },
  shut: { eL: 34, eR: 28 },
  controls: Ink.usual({ far: [11, 8], more: { head: [["hair", { turn: 1 }]], headDown: [["hair", { y: 1 }]], shake: [["hair", { turn: 2 }]] } }),
- rest: { browTurn: 1, armR: 40, elbowR: 110, wristR: 0, handR: "phone", holdR: "phone", toL: "hip", wristL: 0, handL: "rest", holdL: "", mouth: "smile", lookX: -1, lookY: .3 },
+ rest: { browTurn: 1, armR: 40, elbowR: 110, wristR: 0, handR: "phone", holdR: "phone", toL: "hip", wristL: 0, handL: "rest back", holdL: "", mouth: "smile", lookX: -1, lookY: .3 },
  poses: {
   start: {},
   "oh no you didn't": { armR: 60, elbowR: 60, wristR: -16, handR: "palm", holdR: "", mouth: "own", brows: -6, browTurn: .5, head: 5, lookX: .3, lookY: 0 },

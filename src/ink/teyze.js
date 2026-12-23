@@ -100,7 +100,7 @@ Ink.add("teyze", {
   head: { range: [-10, 10], moves: [["head", { turn: 1 }], ["knot", { turn: -.7 }]] },
   headDown: { range: [-6, 16], moves: [["head", { y: 1 }]] },
   brows: { range: [-14, 8], moves: [["brows", { y: 1 }]] },
-  browTurn: { range: [-.3, 1.2], moves: [["browR", { turn: -26, y: -4 }], ["browL", { turn: 28, y: -4 }]] }, // 0 = angry, as drawn; 1 = kind or worried
+  browTurn: { range: [-.3, 2], moves: [["browR", { turn: -26, y: -4 }], ["browL", { turn: 28, y: -4 }]] }, // 0 = angry, as drawn; 1 = kind or worried
   eyes: { range: [-.4, .2], moves: [["eL", { wide: .7, high: 1 }], ["eR", { wide: .7, high: 1 }]] },
   blink: { range: [0, 1], moves: [["eL", { high: -.92 }], ["eR", { high: -.92 }]] },
   lookX: { range: [-1, 1], moves: [["eLp", { x: 9 }], ["eRp", { x: 7 }]] },
@@ -121,7 +121,7 @@ Ink.add("teyze", {
   gasp: { lean: -1, head: -5, armR: 74, wristR: -12, armL: 34, elbowL: 104, wristL: -4, mouthOpen: -.5, brows: -9, nose: .05 },
   shake: { lean: 8, armR: 76, shake: 1, talk: 1, mouthOpen: .06, brows: 3 },
   stare: { mouthOpen: -.45, lookX: -.4, lookY: .3 },
-  tea: { armR: 38, elbowR: 74, handR: "pinch", holdR: "tea", wristR: -12, toL: "hip", handL: "rest", mouth: "smile", browTurn: 1, brows: -2, lean: 1 },
+  tea: { armR: 38, elbowR: 74, handR: "pinch", holdR: "tea", wristR: -12, toL: "hip", handL: "rest back", mouth: "smile", browTurn: 1, brows: -2, lean: 1 },
  },
  film: { do: [[0, "stare"], [.12, "shout", .14], [.4, "start", .18], [.62, "shout", .14], [.9, "start", .18], [1.3, "gasp", .45], [2, "shake", .16], [3.05, "stare", .25]], blink: [1.32, 3.45], loop: 4 },
 });

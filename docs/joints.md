@@ -144,9 +144,11 @@ No study for these numbers: they are our choice, from what one sees in recording
 
 ## The check
 
-`node tools/check-joints.js` looks at all walks, gestures and recorded movements, 24 pictures a second. `--prove` first shows poses whose answer we know, and then tries to fool itself: 225 hard ones, right and wrong, close to the limits, on the left, on the right and on both sides, two hands that meet, and mistakes in time. When you change a limit, run it: nothing may fool the check. `Joints.wrong(pose)` in `src/skeleton/joints.js` does the same for one pose.
+`node tools/check-joints.js` looks at all walks, gestures and recorded movements, 24 pictures a second. `--prove` first shows poses whose answer we know, and then tries to fool itself: 225 hard ones, right and wrong, close to the limits, on the left, on the right and on both sides, two hands that meet, and mistakes in time. When you change a limit, or something in `rig.js` that moves a joint by itself, run it: nothing may fool the check, and no line may say WRONG.
+A WRONG line means one of two things: the check broke, or a saved answer is old because the skeleton got better. That happened when the ankle learned to lift the heel by itself: a shin over a flat foot was "wrong" before and is fine now. Look at the pose first, then correct the check or the answer. Never loosen a limit for it. `Joints.wrong(pose)` in `src/skeleton/joints.js` does the same for one pose.
 
 - **impossible**: more than 5 degrees past "the most" (3 for an elbow or knee the wrong way). The check ends with an error.
+- **a foot that slides**: a standing foot that goes more than 2 cm over the floor. Also an error. Walking on the spot does not count.
 - **not comfortable**: past "every day". Fine for a moment. Look at the picture.
 - **only in the 3D body**: the flat drawing does not show it.
 
@@ -170,7 +172,7 @@ What it knows about two things in the same place, in centimetres:
 
 A pose with a number missing (NaN) is an error too. The drawing shows such a joint quietly in its rest pose.
 
-It does not see: things (a table, a chair, a cup), a thigh that goes through the belly, clothes and hair, feet that slide, balance, toes that roll sideways, the mouth and the eyes, and whether a movement is beautiful. Look at the pictures too. A wrong knee shows up as a hip that turns too far.
+It does not see: things (a table, a chair, a cup), a thigh that goes through the belly, clothes and hair, balance, toes that roll sideways, the mouth and the eyes, and whether a movement is beautiful. Look at the pictures too. A wrong knee shows up as a hip that turns too far.
 
 ## Checked against a second answer
 
@@ -193,7 +195,7 @@ Somebody else wrote the same list without seeing this one. Most of it is the sam
 | Looking up, chin down | 65, 55 | 80 and 65, typical 65 and 50 | stays `NECK` |
 | Speed, in degrees a second | error past 700 to 1000 | 300 to 500 every day | no conflict: ours says when no person does it |
 
-It also names three things this check does not measure: balance, a foot that slides, and the order eyes, head, chest. They stay rules for the eye.
+It also names two things this check does not measure: balance, and the order eyes, head, chest. They stay rules for the eye. Its third one, a foot that slides, is in the check now.
 
 ## Sources
 

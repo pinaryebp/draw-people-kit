@@ -4,7 +4,8 @@
 //
 //   const sam = Moves.play({ move: "wave hello", start: .8, size: who.tall, look: [[0, 0]], mood: [[0, { smile: .4 }]] }, 5);
 //   const s = sam.at(seconds);      // { pose, face, turn, x, z, size, feet, tuck }: the same as Act.at(t), so Flat.person and Rig.draw take it as it is
-//   Moves.list                      // [{ name, title, seconds, loop, seat, open }, ...]
+//   Moves.list                      // [{ name, title, seconds, loop, seat, open, touch }, ...]
+//                                   // touch = seconds after the start of the move when the hand has the bag ("pick up") or the foot meets the ball ("kick a ball"), at speed 1
 //
 // move    a name from Moves.list. A move starts and ends as somebody who just stands (Act.play), on the same spot, so moves can follow each other
 // moves   more than one: [[when, "wave hello", { arm: "L" }], [when, "shrug"], ...]
@@ -29,7 +30,7 @@ const Moves=(()=>{
  // ---- unpack the numbers of a move once
  const ready={},LEVEL=/^(z|fL1|fR1)$/,TIGHT=/^(h$|f)/,FLIP=/^(x|yaw|roll|tilt|c1|c2|f[LR]0|f[LR]5)$/;
  function open(name){
-  if(ready[name])return ready[name];const m=DATA.moves[name];if(!m)throw Error("No move called "+name+". There is: "+Object.keys(DATA.moves).join(", "));
+  if(ready[name])return ready[name];const m=DATA.moves[name];if(!m)Rig.oneOf(name,Object.keys(DATA.moves),"move",typeof name==="string"&&name in Act.ARM?`"${name}" is an act: Act.play({ act: [[1, "${name}"]] }, seconds).`:"");
   const code={},B=DATA.abc.length;[...DATA.abc].forEach((c,i)=>code[c]=i);const rows={};
   for(const k in m.rows){const r=m.rows[k];if(typeof r==="number"){rows[k]=r;continue;}const[q,s]=r,v=[];let o=0;for(let i=0;i<s.length;i++){let z=code[s[i]];if(z>=DATA.one)z=DATA.one+(z-DATA.one)*B+code[s[++i]];o+=z%2?-(z+1)/2:z/2;v.push(o*q);}rows[k]=v;}
   const n=m.frames,N=n-1,ring=!!m.loop,get=(k,r,i)=>ring?r[((i%N)+N)%N]+(LEVEL.test(k)?Math.floor(i/N)*m.go:0):r[lim(i,0,N)];
@@ -42,9 +43,12 @@ const Moves=(()=>{
     for(const s of["L","R"]){const[k,x,z,y]=foot(s,f,v),p=v["f"+s+3],b=mix(v["f"+s+4],Math.max(0,p),k);v["f"+s+6]=k;if(k){v["f"+s+0]=mix(v["f"+s+0],x,k);v["f"+s+1]=mix(v["f"+s+1],z,k);v["f"+s+2]=mix(v["f"+s+2],high(p,b),k);v["f"+s+4]=b;v["f"+s+5]=mix(v["f"+s+5],y,k);}}
     if(!flip)return v;const o={};for(const k in v)o[k]=v[other(k)]*(FLIP.test(k)?-1:1);return o;}};}
  // open: both arms go up, so from the side an arm would hide the face. A page gives the pose to Act.open(pose, view, seconds since the start, open): the shoulders turn a little
- const UP=["hooray","jumping jacks","stretch and yawn"],list=Object.keys(DATA.moves).map(name=>{const m=DATA.moves[name],seconds=Math.round((m.frames-1)/FPS*100)/100;return{name,title:m.title,seconds,loop:!!m.loop,...(m.seat?{seat:true}:{}),...(UP.includes(name)?{open:(seconds-1)/.58}:{})};});
+ const UP=["hooray","jumping jacks","stretch and yawn"],TOUCH={"pick up":2.08,"kick a ball":28/24},list=Object.keys(DATA.moves).map(name=>{const m=DATA.moves[name],seconds=Math.round((m.frames-1)/FPS*100)/100;return{name,title:m.title,seconds,loop:!!m.loop,...(m.seat?{seat:true}:{}),...(UP.includes(name)?{open:(seconds-1)/.58}:{}),...(TOUCH[name]?{touch:TOUCH[name]}:{})};});
  const CURL=[["Index",14,20,10],["Middle",19,25,13],["Ring",23,28,15],["Little",27,30,16]],BODY=["Hips","Spine","Chest","Neck","Head"],ARMS=["Clavicle","UpperArm","Forearm","Hand"];
+ // the words of a plan for people, see People.CHOICES
+ const CHOICES={move:{tab:"Movement",say:"Real movement",type:"pick",of:list.map(m=>[m.name,m.title])}},OWN=["move","moves","start","speed","arm","mirror","at","from","face","stay"];
  function play(plan,seconds){
+  Act.check(plan,OWN);for(const o of[plan,...(plan.moves||[]).map(q=>q[2]||{})])if(o.arm!==undefined)Rig.oneOf(o.arm,["L","R"],"arm","L = their left, R = their right.");
   const big=plan.size||1,spot=(plan.at||plan.from||[0,0]).map(v=>v/big),face=plan.face||0,runs=(plan.moves||[[plan.start??(DATA.moves[plan.move]?.loop?0:.6),plan.move,plan]]).map(([t,name,o={}])=>{const m=open(name),speed=o.speed||plan.speed||1;return{t,m,speed,flip:!!(o.mirror||(o.arm||"R")==="L"),end:m.loop?1e9:t+m.seconds/speed};}),L=runs.find(r=>r.m.loop);
   const later=(K,r)=>K.map(([t,...q])=>[r.t+t/r.speed,...q.map((v,i)=>i===0&&typeof v==="number"&&r.flip?-v:v)]),own=(k,first)=>{const o=runs.flatMap(r=>r.m[k]?later(r.m[k],k==="look"?r:{...r,flip:false}):[]);return o.length?(first?[first,...o.filter(q=>q[0]>0)]:o):null;};
   const place=(x,z)=>{const c=Math.cos(face*R),s=Math.sin(face*R);return[spot[0]+c*x+s*z,spot[1]-s*x+c*z];};
@@ -85,6 +89,6 @@ const Moves=(()=>{
   const view=(x,z,h)=>{const s=(co*x+si*z)*big,d=(-si*x+co*z)*big,y=h*big,g=eye?eye.far/(eye.far-d):1,mx=eye?.x??o.x;return eye?[mx+(o.x-mx+s*k)*g,eye.y+(o.y-y*k-eye.y)*g]:[o.x+s*k,o.y-y*k+d*sa*k];},P=Q=>"M"+Q.map(v=>n(v[0])+" "+n(v[1])).join("L")+"Z",ring=(r,h)=>Array.from({length:28},(_,i)=>view(q[0]+r*Math.cos(i*.2244),q[1]+r*Math.sin(i*.2244),h)),paint=(d,c)=>`<path d="${d}" fill="${c}" stroke="${I}" stroke-width="${n(W*1.5)}" stroke-linejoin="round"/>`;
   const top=ring(.195,q[2]),low=ring(.190,q[2]-.035),L=[45,135,225,315].map(d=>{const c=Math.cos(d*R),s=Math.sin(d*R),a=view(q[0]+.125*c,q[1]+.125*s,q[2]-.03),z=view(q[0]+.185*c,q[1]+.185*s,0),w=.0165*k*big,v=.0115*k*big;return{y:z[1],d:P([[a[0]-w,a[1]],[a[0]+w,a[1]],[z[0]+v,z[1]],[z[0]-v,z[1]]])};}).sort((a,b)=>a.y-b.y),x=top.map(v=>v[0]),l=top[x.indexOf(Math.min(...x))],r=top[x.indexOf(Math.max(...x))],l2=low[x.indexOf(l[0])],r2=low[x.indexOf(r[0])],down=low.filter(v=>v[1]>=(l2[1]+r2[1])/2).sort((a,b)=>b[0]-a[0]);
   return`<g>${L.map((v,i)=>paint(v.d,leg)).join("")}${paint(P([l,r,...down]),leg)}${paint(P(top),wood)}</g>`;}
- return{play,stool,list,names:list.map(m=>m.name)};
+ return{play,stool,list,CHOICES,names:list.map(m=>m.name)};
 })();
 if(typeof module!=="undefined")module.exports={Moves};

@@ -40,7 +40,7 @@ Ink.add("bigman", {
  rest: { browTurn: 1.2, armR: 42, elbowR: 60, wristR: 0, handR: "pinch", holdR: "burger", armL: 30, elbowL: 2, wristL: 0, handL: "rest", holdL: "", mouth: "own" },
  poses: {
   start: {},
-  "so good": { chew: 1, blink: 1, mouth: "closed", brows: -4, toL: "hip", handL: "rest", head: -4 },
+  "so good": { chew: 1, blink: 1, mouth: "closed", brows: -4, toL: "hip", handL: "rest back", head: -4 },
   "one more, please": { armL: 58, elbowL: 118, handL: "point", mouth: "smile", brows: -8, lookX: 1 },
   "is that a queue?": { eyes: .2, brows: -12, browTurn: 1.5, mouth: "o", lookX: 1, armL: 60, elbowL: 80, handL: "palm" },
   "I am full": { holdR: "", toR: "heart", handR: "open", armL: 34, elbowL: 6, mouth: "sad", browTurn: 1.6, eyes: -.3, lean: -4 },

@@ -134,7 +134,7 @@ The older study against this one (unit: closed mouth width = 45 from the front, 
 | L tongue | base .6 of the width, touches the teeth | the same, and the tip is .27 of the mouth width | both, the tip is new |
 | half turned, far part of the mouth | 40% | 34% closed, 26 to 28% when talking | this one |
 
-The full list, with every picture number, is in `numbers.json`. The heights and widths come from marked points. The width of a row of teeth comes from counting pixels between the two ends.
+The full list, with every picture number, is in [numbers/talking.json](numbers/talking.json). The heights and widths come from marked points. The width of a row of teeth comes from counting pixels between the two ends.
 
 ## How to draw it
 
@@ -201,30 +201,16 @@ Names: `part`, `jaw`, `wide`, `round`, `press`, `bite` and `tongue` are the valu
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-1. F and V look like a thin grin. The lower lip is nearly gone, 2.6 of 9.4, and the teeth hang like a half moon over the whole mouth. From the side the lower lip goes 6.5 back (pictures 1.4) and the teeth stick out alone. All in `draw` in `src/drawing/face.js`:
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | F and V: a full lower lip, teeth resting on it | built | `bite` in `draw`, `face.js` |
+| 2 | No scarf line in the open mouth from the side | built in another way | the edge slips over the cheek (`onCheek`, `slip`) |
+| 3 | The ready E is not a grin | built | `MOUTHS.E` |
+| 4 | The chin swings back like a hinge at A | built | `chin2` in `draw` |
 
-| line | from | to |
-|---|---|---|
-| 204, `lipTop` | `.8 * bite` | `1.6 * bite` |
-| 204, `lipLow` | `5.2 * bite` | `4.4 * bite` |
-| 205, `sayLow` | `3.1 + 1.4 * bite` | `3.1 - .9 * bite` |
-| 237, point 10 | `- 2 * bite` | `- .7 * bite` |
-| 237, point 11 | `- 6.5 * bite` | `- 1.4 * bite` |
-| 292, `LB` | `(1 - .72 * bite)` | `(1 - .25 * bite)` |
-| 296, `teethWide` | `mix(.8, .97, Math.max(ee, .6 * bite, 1 - ss(5, 12, hole)))` | `mix(.8, .97, Math.max(ee, 1 - ss(5, 12, hole))) - .27 * bite` |
-
-Tried: lower lip 7.1 (three quarters of closed), teeth row .69 of the mouth (pictures .67), top edge 3.1 above the corners (pictures 2.6), lower lip from the side 1.4 back and 4.0 down (pictures 1.4 and 2.4). It reads as an F on both heads, with and without a smile, at all four turns.
-
-2. On the headscarf a dark green line shows in the open mouth from the side, for A, from 50 degrees on. It is the far edge of the scarf behind the gap. Line 469, `Q`: from `P(snug(HOODF(T)), wrap, edge)` to `P(snug(HOODF(T)).map(([x, y, z]) => [x - .2 * hole * open2 * (1 - tiny) * ss(20, 44, y) * (1 - ss(73, 83, y)), y, z]), wrap, edge)`. Tried: gone from 53 degrees on, a small bit is left at 50. The edge of the scarf under the chin stays where it is.
-
-3. The ready E for a still picture (`MOUTHS.E`, line 172) is a grin: 1.20 of the closed mouth wide, pictures .96. From `{ jaw: .15, part: .8, wide: 1, smile: .3 }` to `{ jaw: .15, part: .8, wide: .35, smile: .12 }`. Tried: 1.06 wide, corners go up 2.2 and not 4.7. The E in speech (`SHAPES.C`) is right already.
-4. From the side the chin drops at A but its bottom hardly goes back: 3.2, pictures 6.1. Line 237: point 14 from `-.4 * chin2` to `-.7 * chin2`, point 15 from `-.2 * chin2` to `-.45 * chin2`. Tried: 5.6 back, and the edge of the headscarf still follows. Small, but the jaw swings like a hinge now.
-
-Repaired since the first list, so nothing to do: the outline opens from the side (A lower lip 6.5 back and 16.6 down). The upper lip moves too (6.4 up at A). L has its tongue. The teeth in A are smaller (.8 of the mouth, 4.4 high). O is an egg with its corners half way down. OO has a small hole and lips that push forward. O and OO get narrower when she turns (.86). Open lips are thinner. The teeth show from the side. The edge of the headscarf goes down with the chin.
-
-Left as it is, on purpose: the closed mouth half turned is .95 of the front and the pictures have .88. The closed mouth is liked as it is.
+Left as it is, on purpose: the closed mouth half turned is .95 of the front, the pictures have .88.
 
 What ours does better, and that stays:
 

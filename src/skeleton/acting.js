@@ -30,6 +30,7 @@
 // style  a name from Act.styles, or your own numbers (see DEFAULT). tune changes one number. tune: { ease: 0 } = stand and walk as before 22 December 2026: straight, with stiffer arms
 // Nothing is random: the same second always gives the same picture, so films can be made in parts.
 const Act=(()=>{
+ const AWAY=2.2,DROP=2.5; // the body answers a wave: the back leans this many degrees away from the raised arm, and the other shoulder goes down this much
  const R=Math.PI/180,HZ=96,S=Rig.soft,mix=Rig.mix,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),near=a=>((a+180)%360+360)%360-180;
  const WALKTOE=12; // the drawing turns every shoe 14 degrees out, as people stand. Feet that walk point nearly straight on, so a step takes this much back
  const DEFAULT={step:.53,time:.54,bounce:1,arms:1,hips:1,lean:2.5,width:.066,toe:8,stand:.098,push:1,seed:1,rest:.8,head:1,ease:1};
@@ -40,8 +41,8 @@ const Act=(()=>{
   quick:{step:.47,time:.43,bounce:.95,arms:1.05,hips:1.25,lean:4,width:.05,toe:5,stand:.08,push:1.04,head:1.1}};
  // how somebody stands at ease. k = how much of the weight is on one leg, out = the free foot turns out more, on = and stands forward (metres), heel = its heel comes up,
  // yaw = the free hip comes forward, turn = the chest turns to the free side, tilt = the head to the leg that carries, near and far = the arm on that side and the other one: [forward, out, elbow]
- const RESTS={easy:{k:.9,out:12,on:.06,heel:0,yaw:3,turn:2,tilt:1,near:[-1,3,3],far:[3,-1,7]},open:{k:1,out:20,on:.07,heel:0,yaw:5,turn:-2,tilt:.2,near:[-3,4,2],far:[1,1,5]},quiet:{k:.8,out:8,on:-.03,heel:.3,yaw:-2,turn:3,tilt:2,near:[1,2,6],far:[2,0,4]},
-  loose:{k:1,out:16,on:.08,heel:0,yaw:4.5,turn:1,tilt:0,near:[-4,4,1],far:[5,0,11]},soft:{k:.85,out:10,on:.055,heel:.2,yaw:4,turn:0,tilt:2.5,near:[0,3,8],far:[4,-1,4]},ready:{k:.75,out:15,on:.035,heel:0,yaw:2,turn:-4,tilt:.5,near:[2,2,4],far:[-2,1,3]}};
+ const RESTS={easy:{k:.9,out:7,on:.06,heel:0,yaw:3,turn:2,tilt:1,near:[-1,3,3],far:[3,-1,7]},open:{k:1,out:12,on:.07,heel:0,yaw:5,turn:-2,tilt:.2,near:[-3,4,2],far:[1,1,5]},quiet:{k:.8,out:5,on:-.03,heel:.3,yaw:-2,turn:3,tilt:2,near:[1,2,6],far:[2,0,4]},
+  loose:{k:1,out:10,on:.08,heel:0,yaw:4.5,turn:1,tilt:0,near:[-4,4,1],far:[5,0,11]},soft:{k:.85,out:6,on:.055,heel:.2,yaw:4,turn:0,tilt:2.5,near:[0,3,8],far:[4,-1,4]},ready:{k:.75,out:9,on:.035,heel:0,yaw:2,turn:-4,tilt:.5,near:[2,2,4],far:[-2,1,3]}};
  function resting(plan,st){if(!st.ease||plan.rest===0)return null;const n=Math.abs(Math.round(+plan.rest||st.seed)),names=Object.keys(RESTS),q=RESTS[plan.rest]||RESTS[names[n%names.length]],feet=plan.tune?.toe===undefined?st.ease:0; // who gives the turn of the feet gets exactly that
   return{...q,k:Math.min(1,q.k*st.rest/.8)*st.ease,out:q.out*feet,on:q.on*feet,side:(n*(n+1)/2)%2?"L":"R"};}
  // a smooth line through points that never swings past them
@@ -124,7 +125,30 @@ const Act=(()=>{
   return M;};
  const nearer=turn=>near(turn+10)>=0?"R":"L"; // the arm on our side
  const CLAP=.46,CURL=[["Index",14,20,10],["Middle",19,25,13],["Ring",23,28,15],["Little",27,30,16]];
+ // ---- the words of a plan, with the plain word for each one. People.CHOICES takes this list over, and check() stops at a word that is not in it
+ const CHOICES={
+  act:{tab:"Movement",say:"What they do",type:"pick",of:[["wave","Wave"],["smallwave","Small wave"],["hi","Quick hello"],["nod","Nod"],["tilt","Tilt the head"],["chin","Chin up"],["tiptoe","On tiptoe"],["laugh","Laugh"],["heart","Hand on heart"],["hip","Hand on the hip"],["front","Hand in front"],["show","Show something"],["carry","Carry"],["drink","Drink"],["eat","Eat"],["read","Read"],["look","Look at it"],["write","Write"],["clap","Clap"],["pray","Palms together"],["cross","Crossed arms"],["fold","Hands folded"],["hearts","Hands on heart"],["peek","Hide the eyes"],["cheeks","Hands on cheeks"]]},
+  arm:{tab:"Movement",say:"Which arm",type:"pick",of:[["L","Their left"],["R","Their right"]]},
+  hold:{tab:"Movement",say:"In the hand",type:"pick",of:[["cup","Cup"],["mug","Mug"],["mugByHandle","Mug by its handle"],["apple","Apple"],["phone","Phone"],["card","Card"],["book","Book"],["openBook","Open book"],["pad","Pad"],["pen","Pen"],["bag","Bag"]]},
+  rest:{tab:"Movement",say:"How they stand",type:"pick",of:[[0,"Straight"],["easy","Easy"],["open","Open"],["quiet","Quiet"],["loose","Loose"],["soft","Soft"],["ready","Ready"]]},
+  style:{tab:"Movement",say:"Way of walking",type:"pick",of:[["calm","Calm"],["relaxed","Relaxed"],["bouncy","Bouncy"],["quick","Quick"]]},
+  "act.size":{tab:"Movement",say:"How big",type:"slide",from:.5,to:1.3,low:"small",high:"big",asDrawn:1},
+  "act.times":{tab:"Movement",say:"How often",type:"slide",from:1,to:6,low:"once",high:"often",asDrawn:3},
+  "act.for":{tab:"Movement",say:"How long",type:"slide",from:.8,to:10,low:"short",high:"long"}};
+ const KEYS={plan:["size","style","rest","walk","look","act","mood","tune","hold","talk"],walk:["from","to","start","pace","face"],act:["arm","size","times","for","mirror","on"]},words=k=>CHOICES[k].of.map(q=>q[0]);
+ const number=(v,what)=>{if(typeof v!=="number"||!isFinite(v))throw Error(`${what} must be a number, it is ${typeof v==="string"?`"${v}"`:v}.`);},keys=(o,list,what,more)=>{for(const k in o)Rig.oneOf(k,list,what,more);};
+ // hold: one name, or { L: name, R: name }, or a name with a colour
+ function holding(h){if(!h)return;for(const[s,v]of typeof h==="string"||h.what?[["R",h]]:Object.entries(h)){Rig.oneOf(s,["L","R"],"hand",`L = their left, R = their right: hold: { L: "bag" }.`);if(v)Rig.oneOf(String(v.what||v).replace(/ (\w)/g,(_,c)=>c.toUpperCase()),words("hold"),"thing to hold");}}
+ // more = other keys that may be in the plan (Moves.play has some of its own)
+ function check(plan,more=[]){
+  if(!plan||typeof plan!=="object")throw Error(`A plan is a list of settings: Act.play({ act: [[1, "wave"]] }, 5).`);
+  keys(plan,[...KEYS.plan,...more],"setting in a plan");if("size"in plan){number(plan.size,"size");if(plan.size<=0)throw Error("size must be more than 0. 1 = as tall as drawn, usually it is who.tall.");}
+  if(typeof plan.style==="string")Rig.oneOf(plan.style,Object.keys(styles),"style");else{keys(plan.style,Object.keys(DEFAULT),"number in a style");for(const k in plan.style)number(plan.style[k],"style."+k);}keys(plan.tune,Object.keys(DEFAULT),"number in tune");for(const k in plan.tune)number(plan.tune[k],"tune."+k);
+  if(plan.rest!==undefined&&typeof plan.rest!=="number")Rig.oneOf(plan.rest,Object.keys(RESTS),"way to stand (rest)","Or a whole number that belongs to this person, 0 = straight on both feet.");
+  keys(plan.walk,KEYS.walk,"setting in walk");holding(plan.hold);
+  for(const a of plan.act||[]){if(!Array.isArray(a))throw Error(`An act is [when, what]: act: [[1, "wave"]].`);const[t,what,o={}]=a;number(t,`The second of the act "${what}"`);Rig.oneOf(what,words("act"),"act",typeof Moves!=="undefined"&&Moves.names.includes(what)?`"${what}" is a recorded move: Moves.play({ move: "${what}" }, seconds).`:"");keys(o,KEYS.act,`setting for the act "${what}"`);if(o.arm!==undefined)Rig.oneOf(o.arm,["L","R"],"arm","L = their left, R = their right.");for(const k of["size","times","for","on"])if(o[k]!==undefined)number(o[k],`${k} of the act "${what}"`);}}
  function play(plan,seconds){
+  check(plan);
   const st={...DEFAULT,...(typeof plan.style==="string"?styles[plan.style]:plan.style||{}),...(plan.tune||{})},big=plan.size||1,own=resting(plan,st),ease=st.ease,W=footsteps({face:0,...plan.walk,from:(plan.walk?.from||[0,0]).map(v=>v/big),to:(plan.walk?.to||plan.walk?.from||[0,0]).map(v=>v/big)},st,own),things=Rig.hands(plan.hold),called=s=>nameOf(things[s]),typing=called("L")==="phone"&&called("R")==="phone",fits=(what,s)=>called(s)&&(USE[what]?.[0]||/./).test(called(s)),
    acts=[...usual(things),...(plan.act||[]).map(([t,what,o={}])=>({t,what,...((USE[what]||what==="carry"||what==="show")&&!fits(what,"R")&&fits(what,"L")?{arm:"L"}:{}),...o}))].map(a=>({size:1,times:3,arm:ARM[a.what]&&!USE[a.what]&&!/^(carry|show)$/.test(a.what)&&things.R&&!things.L?"L":"R",...a})).filter(a=>!TWO[a.what]||!called("L")&&!called("R")).flatMap((a,i,A)=>{const pair=q=>q.what==="heart"&&!called("L")&&!called("R")&&A.find(b=>b.what==="heart"&&b.arm!==q.arm&&Math.abs(b.t-q.t)<1.5),b=pair(a),end=q=>q.t+(q.for||HOLD.heart);return!b?[a]:A.indexOf(b)<i?[]:[{...a,what:"hearts",mirror:(b.t<a.t?b:a).arm==="L"&&a.t!==b.t,t:Math.min(a.t,b.t),for:Math.max(end(a),end(b))-Math.min(a.t,b.t)}];}),twos=acts.filter(a=>TWO[a.what]),moving=W.marks.length>0,T=W.T; // both hands to the heart at about the same time are the pose for two hands
   // two hands together: when each hand is on its way, and for a clap how far the palms are apart. The front arm is chosen once, when the hands begin (a clap: every time the hands are open), so it never changes while they touch
@@ -163,9 +187,9 @@ const Act=(()=>{
    if(moving&&t>W.go&&t<W.l2+.62*T){let k=-1;while(k+1<W.marks.length-1&&W.marks[k+1].land<=t)k++;const a=k<0?W.go:W.marks[k].land,nx=W.marks[k+1],b=nx&&k+1<W.marks.length-1?nx.land:a+T,u=lim((t-a)/(b-a),0,1),g=k<0?-(nx.s==="L"?1:-1):W.marks[k].s==="L"?1:-1,b0=k<1?.4*(k+1)+.2+.4*S(0,1,u):1,fade=k>=W.marks.length-2?1-S(0,.6,u):1,tw=k<0?S(0,1,u):Math.cos(Math.PI*u)*b0;
     osc=(k<0?g*tw:-g*tw)*6.5*st.hips*(k<0?.6:1)*fade*W.gait;list=-g*Math.sin(Math.PI*u)*4*st.hips*fade*W.big;air=(-Math.cos(2*Math.PI*(u-.10))*.5+.5)*fade*b0;
     if(k>=0){const P=W.marks[k].at,l=left(y);const o=dot(add(P,p,-1),l);p=add(p,l,(W.short?lim(o,-.06,.06)*W.big:o)*.42*Math.sin(Math.PI*u)*fade);}}
-   const w=weight(t),l=left(y);p=add(p,l,w*st.stand*.66);list+=-w*5.4;
+   const w=weight(t),l=left(y);p=add(p,l,w*st.stand*.66);list+=-w*4.4;
    const go=(moving?S(W.go-.1,W.go+.4,t)*(1-S(W.stop,W.stop+.35,t)):0)*W.big;if(own)osc+=w*own.yaw*(1-go);return{p,y,osc,list,w,go,z:.012*act("tiptoe",t,.42)*4-.004-go*(.020-.019*air*st.bounce)-.012*act("laugh",t,1.1)};};
-  const top=.7203*.9955,dz=[];for(let i=-pre;i<N;i++){const t=i/HZ,h=hipsAt(t),f=clear(legs(t));let z=h.z;for(const s of["L","R"]){const g=s==="L"?1:-1,o=left(h.y+h.osc),j=add(h.p,o,g*.085),d=Math.hypot(f[s].at[0]-j[0],f[s].at[1]-j[1]),lift=-g*.085*Math.sin(h.list*R);z=Math.min(z,f[s].z+Math.sqrt(Math.max(.01,(f[s].floor?top:.7197)**2-d*d))-.817-lift);}dz.push(z);Q.push({t,h,f});}
+  const dz=[];for(let i=-pre;i<N;i++){const t=i/HZ,h=hipsAt(t),top=.7203*mix(.9984,.9955,Math.max(h.go,Math.min(1,3*act("tiptoe",t,.42)))),f=clear(legs(t));let z=h.z;for(const s of["L","R"]){const g=s==="L"?1:-1,o=left(h.y+h.osc),j=add(h.p,o,g*.085),d=Math.hypot(f[s].at[0]-j[0],f[s].at[1]-j[1]),lift=-g*.085*Math.sin(h.list*R);z=Math.min(z,f[s].z+Math.sqrt(Math.max(.01,(f[s].floor?top:.7197)**2-d*d))-.817-lift);}dz.push(z);Q.push({t,h,f});}
   // the hips may never be higher than the legs allow: take the lowest value nearby, then make it smooth
   const near_=5,low=dz.map((_,i)=>{let v=1;for(let k=-near_;k<=near_;k++)v=Math.min(v,dz[lim(i+k,0,dz.length-1)]);return v;}),smooth=low.map((_,i)=>{let v=0,w=0;for(let k=-near_;k<=near_;k++){const g=Math.exp(-k*k/9);v+=g*low[lim(i+k,0,low.length-1)];w+=g;}return v/w;});
   // ---- then everything that hangs on the hips, on springs
@@ -201,9 +225,9 @@ const Act=(()=>{
    mood=BOTH.filter(n=>wrote.some(m=>(n+".L")in m[1]||(n+".R")in m[1])).reduce((l,n)=>l.map(([at,m])=>[at,split(m,n)]),wrote),names=[...new Set(mood.flatMap(m=>Object.keys(m[1])))],channel=(n,t)=>{let v=0;for(const[at,m]of mood)if(m[n]!==undefined)v=mix(v,m[n],at<=0?1:S(at,at+(m.in||.42),t));return v;};
   function at(t){const i=lim((t*HZ)+pre,0,V.length-1),a=Math.floor(i),b=Math.min(V.length-1,a+1),k=i-a,v={};for(const n in V[a])v[n]=V[a][n]+(V[b][n]-V[a][n])*k;
    const f=clear(legs(t)),c=Math.cos(v.y*R),s=Math.sin(v.y*R),Legs={};for(const n of["L","R"]){const g=f[n],dx=g.at[0]-v.x,dz=g.at[1]-v.z;Legs[n]={ankle:[c*dx-s*dz,-s*dx-c*dz,g.z],pitch:g.p,bend:g.b,yaw:near(g.yaw-v.y)};}
-   const br=Math.sin(t*(1.75-.25*ease)+st.seed)*(1+.45*ease),tw=v.chest-v.osc*(.75+.35*ease*v.go)-v.rest,low=down(t)/-32,round=low?Math.min(0,v.nod)*.18*low:0,lf=act("laugh",t,1.1)*Math.sin(t*31),turnHead=v.head-tw-v.osc,pose={Legs,Hips:{go:[1+v.lean*.35,v.list,v.osc],move:[0,v.dz,0]},Spine:{go:[v.lean*.4+.4*br+lf*.8,-v.list*.75,(tw-v.osc)*.2]},Chest:{go:[v.lean*.35+lf*1.2+round,-v.list*(.62+.38*v.ez),(tw-v.osc)*.8],grow:[1+.006*br,1,1+.009*br]},
-    Neck:{go:[-v.lean*.4+v.nod*.3,v.list*(.12+.08*v.ez)+v.tilt*.3,turnHead*.36]},Head:{go:[-v.lean*.6+v.nod*.7-round-1.2*Math.sin(v.dz*60),v.list*(.25+.2*v.ez)+v.tilt*.7,turnHead*.64]},Sway:[v.hx,v.hh],Open:{L:lim(v.oL,0,1),R:lim(v.oR,0,1)},Hold:things,...(twos.length?{Meet:together(t)}:{}),...(typing?{Tap:taps(t)}:{}),...(Object.keys(things).length?{Free:{L:free(t,"L"),R:free(t,"R")},Goal:{L:lim(v.gL,0,1),R:lim(v.gR,0,1)},Eyes:{L:v.yL,R:v.yR},Tip:{L:v.tL,R:v.tR},Swing:{L:.17*Math.tanh(v.bL/.17),R:.17*Math.tanh(v.bR/.17)}}:{}),...(called("L")==="pen"||called("R")==="pen"?{Pen:pen(t),On:acts.find(a=>a.what==="write"&&a.on)?.on/big||undefined}:{})};
-   for(const n of["L","R"]){const q=b=>[0,1,2].map(j=>v[n+b+j]),up=S(5,50,v[n+"01"]);pose["Clavicle."+n]={go:[0,.7*br+11*up+7*act("tiptoe",t,.42)+v["k"+n],-lim(v[n+"00"]-3,-25,25)*.16*(1-up)+v["m"+n]]};pose["UpperArm."+n]={go:q(0)};pose["Forearm."+n]={go:q(1)};pose["Hand."+n]={go:q(2)};
+   const br=Math.sin(t*(1.75-.25*ease)+st.seed)*(1+.45*ease),tw=v.chest-v.osc*(.75+.35*ease*v.go)-v.rest,low=down(t)/-32,round=low?Math.min(0,v.nod)*.18*low:0,lf=act("laugh",t,1.1)*Math.sin(t*31),high=(s=>acts.reduce((v,a)=>a.what==="wave"&&a.arm===s?Math.max(v,S(a.t+.05,a.t+.6,t)*(1-S(a.t+long(a),a.t+long(a)+.6,t))):v,0)),hiL=high("L"),hiR=high("R"),off=hiL-hiR,turnHead=v.head-tw-v.osc,pose={Legs,Hips:{go:[1+v.lean*.35,v.list,v.osc],move:[0,v.dz,0]},Spine:{go:[v.lean*.4+.4*br+lf*.8,-v.list*.75-AWAY*.5*off,(tw-v.osc)*.2]},Chest:{go:[v.lean*.35+lf*1.2+round,-v.list*(.62+.38*v.ez)-AWAY*.5*off,(tw-v.osc)*.8],grow:[1+.006*br,1,1+.009*br]},
+    Neck:{go:[-v.lean*.4+v.nod*.3,v.list*(.12+.08*v.ez)+v.tilt*.3+AWAY*.4*off,turnHead*.36]},Head:{go:[-v.lean*.6+v.nod*.7-round-1.2*Math.sin(v.dz*60),v.list*(.25+.2*v.ez)+v.tilt*.7,turnHead*.64]},Sway:[v.hx,v.hh],Open:{L:lim(v.oL,0,1),R:lim(v.oR,0,1)},Hold:things,...(twos.length?{Meet:together(t)}:{}),...(typing?{Tap:taps(t)}:{}),...(Object.keys(things).length?{Free:{L:free(t,"L"),R:free(t,"R")},Goal:{L:lim(v.gL,0,1),R:lim(v.gR,0,1)},Eyes:{L:v.yL,R:v.yR},Tip:{L:v.tL,R:v.tR},Swing:{L:.17*Math.tanh(v.bL/.17),R:.17*Math.tanh(v.bR/.17)}}:{}),...(called("L")==="pen"||called("R")==="pen"?{Pen:pen(t),On:acts.find(a=>a.what==="write"&&a.on)?.on/big||undefined}:{})};
+   for(const n of["L","R"]){const q=b=>[0,1,2].map(j=>v[n+b+j]),up=S(5,50,v[n+"01"]);pose["Clavicle."+n]={go:[0,.7*br+11*up+7*act("tiptoe",t,.42)+v["k"+n]-DROP*(n==="L"?hiR:hiL)*(1-up),-lim(v[n+"00"]-3,-25,25)*.16*(1-up)+v["m"+n]]};pose["UpperArm."+n]={go:q(0)};pose["Forearm."+n]={go:q(1)};pose["Hand."+n]={go:q(2)};
     for(const[m,x,y,z]of CURL)[x,y,z].forEach((d,j)=>pose[m+(j+1)+"."+n]={go:[0,-d*v["c"+n],0]});pose["Thumb1."+n]={go:[0,-6*v["c"+n],0]};}
    const face={};for(const n of names){if(n==="in")continue;const e=channel(n,n.startsWith("cheek")?t-.075:t);if(BOTH.includes(n)){face[n+".L"]=e;face[n+".R"]=e*(n==="smile"?.91:1);}else face[n]=e;}
    if(!names.some(n=>n.startsWith("cheek")))for(const n of["L","R"])face["cheek."+n]=channel(names.includes("smile")?"smile":"smile."+n,t-.075)*.62;
@@ -224,6 +248,6 @@ const Act=(()=>{
  // open(pose, view, t, n) = the shoulders turn a little while they wave and the head stays, so the arm never lies on the face. t = seconds since the wave began, n = how many times
  const side=view=>{const w=near(view),D=Math.abs(w);return D>15&&w>0!==D>100?"L":"R";},points=view=>{const w=near(view);return w>45&&w<75||w>-135&&w<-105?"L":"R";};
  function open(pose,view,t,n=3){const w=near(view),c=Math.abs(near(w+pose.Spine.go[2]+pose.Chest.go[2])),k=-Math.sign(w)*(Math.abs(w)>100?Math.min(0,c-120):Math.max(0,c-60))*S(-.05,.4,t)*(1-S(.37+n*.58,.87+n*.58,t)),o={...pose};for(const[b,q]of[["Spine",.5],["Chest",.5],["Neck",-.4],["Head",-.6]])o[b]={...pose[b],go:pose[b].go.map((x,i)=>x+(i>1?k*q:0))};return o;}
- return{play,styles,rests:RESTS,curve,ARM,TWO,meet,nearer,side,points,open};
+ return{play,check,CHOICES,styles,rests:RESTS,curve,ARM,TWO,meet,nearer,side,points,open};
 })();
 if(typeof module!=="undefined")module.exports={Act};

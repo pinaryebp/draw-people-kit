@@ -18,6 +18,6 @@ async function show(t){const s=(await go).at(t),at=W/2+s.x*METRE;
  const person=Flat.person(who,{x:at,y:FLOOR+s.z*60,size:METRE*who.tall,turn:s.turn,pose:s.pose,face:s.face,id:"me",eye:{x:W/2,y:FLOOR-1.5*METRE,far:6}});
  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*2}" height="${H*2}" viewBox="0 0 ${W} ${H}"><path d="M0 0H${W}V${H}H0Z" fill="#e9efe9"/><circle cx="${W/2}" cy="470" r="400" fill="#dbe6dc"/>${person}</svg>`);
  x.drawImage(p,0,0,W,H);}
-async function frame(i){cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await show(i/24%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+async function frame(i){cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await show(i/(window.FILM?.fps||24)%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
 const live=async()=>{await show(performance.now()/1000%SECONDS);requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
 </script>

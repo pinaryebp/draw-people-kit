@@ -9,59 +9,105 @@ Cartoon people drawn fully in code. They walk, point, talk, blink and laugh. No 
 We made this with Claude, and it taught us a lot: how a wrist turns, why a headscarf is hard from behind, what a hand does with a mug.
 So here is all of it, free for everyone: the code, the recipe, and every mistake we made on the way. Thank you, Claude. Thank you, Anthropic.
 
-![Six people, standing](images/people-standing.jpg)
-![Four friends meet in the square](images/friends-meet.jpg)
-![Somebody behind a table points at a plant](images/hands-on-a-table.jpg)
-![Twenty funny characters with a thick ink line, among them an angry auntie, a tea man, a grandfather, a chef, a jogger and a tiny boss](images/ink-people.jpg)
-![The same woman with a mug, drawn in six styles: today's look, big nose and shaky ink, big head and dot eyes, noodle arms, cut paper and loose ink](images/six-styles.jpg)
-![A rig sheet: the whole person, the bones, every loose piece with its turning point, mouths, hands, moods and colours](images/rig-sheet.jpg)
-![How a head turns, with the formulas](images/rig-formulas.jpg)
+| I do not code | I code | I am an AI agent |
+| --- | --- | --- |
+| Open **Toonbox**: tap a part of a person and change it, pull the lines, and make a film with up to four of them. [How to open it](#toonbox) | Copy [`examples/start-here.html`](examples/start-here.html), then see [Make something](#make-something) and [what is in `src/`](src/README.md) | Read [AGENTS.md](AGENTS.md): which style, which example, which page, which check |
 
-## What is where
+There are two groups of people. Choose one for a scene, never both.
 
-| Folder | What is in it |
+| The Friends | The Neighbours |
 | --- | --- |
-| `src/skeleton/` | how people move: bones, walking, looks, gestures, recorded movements |
-| `src/drawing/` | how people look: face, hands, clothes, and the list of people |
-| `src/close-up/` | somebody close by behind a table: sleeves, resting and pointing hands |
-| `src/ink/` | the other style: funny characters with a thick ink line, also as rigs ([how](docs/ink-people.md)) |
-| `examples/` | pages to copy, from one person who waves to people who hold things, a small film, somebody who talks and 22 real movements |
-| `sheets/` | rig sheets with every piece and every formula, heads, hand poses, shoulders and elbows |
-| `app/` | the People maker and the film page: buttons and sliders, no code |
-| `docs/` | [the recipe](docs/recipe.md), [hands and arms](docs/hands-and-arms.md) and [talking](docs/talking.md), with every mistake we made; [the close-up study](docs/close-ups/README.md), 74 reference pictures measured |
-| `tools/` | pictures, films with sound, mouths from a voice, one-page copies, Blender import, the drawing alarm |
-| `ideas/` | first tries: [one woman in six styles](ideas/README.md). One pose each, nothing moves yet |
-| `checks/` | [the drawing alarm](checks/README.md): the good pictures and hand numbers that `tools/check.js` compares with |
+| ![Six calm people, standing](images/people-standing.jpg) | ![Twenty funny characters with a thick ink line](images/ink-people.jpg) |
+| Calm and flat. Seven people on a hidden skeleton: they walk, sit, dance, turn round, hold things and talk with a voice. For a story, for explaining | Thick funny ink. Teyze, the auntie with a slipper, and 19 more. They stand, shout, wave, chew. For a joke, family, food |
+| `People.cast` in `src/drawing/`, [the recipe](docs/recipe.md) | a file each in `src/ink/`, [the guide](docs/ink-people.md) |
 
-For Claude (or any other AI): start with [SKILL.md](SKILL.md).
+## Toonbox
+
+The app in `app/`. It works without internet. Somebody with Node (or any AI agent) makes one page of it, once:
+
+```
+node tools/one-file.js app/toonbox.html toonbox.html
+```
+
+Open `toonbox.html` with a double click and pick somebody. Both groups are in it.
+
+- **Tap a part** and its colours, kinds and sizes come up. "Surprise me" makes somebody new.
+- **Pull the lines** (The Friends): red dots sit on the lines of the face, the hair or the scarf. Pull one and the line follows.
+- **The red pen:** draw on what looks wrong and write why. The note remembers who, which movement and which second.
+- **Take it with you:** a picture, or a drawing for Figma and Inkscape. "Settings for Claude" copies the person as text, to paste to an AI or to somebody who codes.
+
+What you save stays in that browser. The film page, and how the app is made: [app/README.md](app/README.md).
 
 ## Make something
 
 You need Node 22 or newer, ffmpeg, and Chrome or Chromium (somewhere unusual? Set `CHROME=/path/to/it`). Nothing to install. Only draw pages you trust: the tool lets a page read files on your computer.
 
 ```
-node tools/render.js examples/start-here.html --frames 144 --out hello.mp4
-node tools/render.js examples/intro-film.html --frames 927 --parts 4 --out intro.mp4      # the parts of the introduction film with Bun and the funny characters
-node tools/render.js examples/friends-meet.html --frames 312 --out friends-meet.mp4
-node tools/render.js examples/hands-on-a-table.html --frames 96 --out table.mp4
-node tools/render.js examples/holding-things.html --frames 192 --out holding.mp4       # a mug, an open book, a bag, a pen and a pad
-node tools/render.js examples/ink-people.html --frames 192 --out ink-people.mp4        # auntie, nephew and uncle
-node tools/render.js examples/ink-everybody.html --frames 144 --out everybody.mp4     # all twenty ink people
-node tools/render.js ideas/styles/styles.html --eval "frame(0)" --out styles.jpg         # one woman in six styles
-node tools/render.js sheets/ink-people.html --eval "frame(0)" --out ink-sheet.jpg      # three sheets a person, the last one (60) the hands
-node tools/render.js sheets/rig-sheets.html --eval "frame(0)" --out rig-sheet.jpg      # 0 to 3 people, 4 to 8 formulas
-node tools/render.js sheets/rig-sheets.html --eval "drawing(0)" --out person.svg       # layers for Figma or Inkscape
-node tools/one-file.js examples/friends-meet.html friends-meet.html                    # all the code in one page
-node tools/check.js                                                                    # did a drawing change by accident? (checks/README.md)
+node tools/render.js examples/start-here.html --frames 144 --out hello.mp4               # one person walks in and waves
+node tools/render.js examples/start-here.html --stills 0,40,80,120 --out look.jpg        # four moments in one picture
+node tools/render.js examples/friends-meet.html --frames 312 --out friends-meet.mp4      # four people in a street
+node tools/render.js examples/holding-things.html --frames 192 --out holding.mp4         # a mug, an open book, a bag, a pen and a pad
+node tools/render.js examples/hands-on-a-table.html --frames 96 --out table.mp4          # hands from close by
+node tools/render.js examples/own-movements.html --frames 192 --out own.mp4              # walks in and waves; lifts a box with six poses made by hand
+node tools/render.js examples/ink-people.html --frames 192 --out ink-people.mp4          # auntie, nephew and uncle
+node tools/render.js examples/ink-everybody.html --frames 144 --out everybody.mp4        # all twenty Neighbours
+node tools/look.js dona --out dona.jpg                                                   # every pose of one Neighbour, in a second, without a browser
+node tools/new-ink.js noor --from dona                                                   # begin a new Neighbour: a copy, with the name in every list
+node tools/render.js examples/story-film.html --frames 192 --out story.mp4              # a film from examples/story.js: change only that file
+node tools/render.js examples/story-film.html --frames 192 --alpha --out people.webm    # the same, see-through
+node tools/render.js sheets/rig-sheets.html --eval "frame(0)" --out rig-sheet.jpg        # 0 to 3 people, 4 to 8 formulas
+node tools/render.js sheets/rig-sheets.html --eval "drawing(0)" --out person.svg         # layers for Figma or Inkscape
+node tools/render.js sheets/ink-people.html --eval "frame(0)" --out ink-sheet.jpg        # three sheets a person. By name: frame("dona poses"), frame("hands")
+node tools/render.js examples/intro-film.html --frames 927 --parts 4 --out intro.mp4      # the parts of the introduction film with Bun and The Neighbours
+node tools/render.js ideas/styles/styles.html --eval "frame(0)" --out styles.jpg          # one woman in six styles
+node tools/one-file.js examples/friends-meet.html friends-meet.html                      # all the code in one page
+node tools/check-joints.js                                                               # does a joint do what no person can, does a foot slide? (no browser)
+node tools/check-ink.js                                                                  # the same for The Neighbours (no browser)
+node tools/check-app.js                                                                  # does Toonbox still work?
+node tools/check.js                                                                      # did a drawing change by accident?
 ```
 
 Somebody who talks needs a voice file and [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync/releases) (MIT; not in this repo, set `RHUBARB=/path/to/rhubarb`). How: [docs/talking.md](docs/talking.md).
 
 ```
-espeak-ng -v en-us+f3 -s 125 -w voice.wav "Hello! My name is Bun. I have five very fine plums for my best friend."   # a plain computer voice
-node tools/talk.js voice.wav --text "Hello! My name is Bun. I have five very fine plums for my best friend." --name hello --out examples/somebody-talks-words.js
+node tools/talk.js voice.wav --text "Hello! My name is Bun." --name hello --out hello-words.js               # the mouths of one line
 node tools/render.js examples/somebody-talks.html --frames 204 --audio voice.wav --audio-at 0.8 --out talks.mp4
 ```
+
+## What we learned
+
+| Page | Read it when |
+| --- | --- |
+| [Piece by piece](docs/piece-by-piece.md) | you want to understand a character: eyes, nose, mouth, neck, hands, elbows, how a body moves, how a feeling shows. With pictures, no code needed |
+| [Mistakes](docs/mistakes.md) | something looks wrong. Sorted by what it looks like, with the cause and the rule |
+| [The recipe](docs/recipe.md) | you change a face, a pose, clothes or a movement of The Friends |
+| [Hands and arms](docs/hands-and-arms.md) | you touch a hand, or a thing in a hand |
+| [Joints](docs/joints.md) | you write a movement: how far and how fast every joint goes |
+| [Body and feelings](docs/body-and-feelings.md) | the short rules: joints, ages, eleven feelings and what makes afraid look different from surprised, hand signs that hurt in some countries |
+| [Movement for a story](docs/movement-for-a-story.md) | a story says "she is tired" and you need a movement |
+| [A film from a story file](docs/film.md) | you want a film and do not write code: who, when, which shot, which words. Also: sharp hands in a close-up |
+| [Talking](docs/talking.md) | lips must follow a voice |
+| [Ink people](docs/ink-people.md) | you use or make one of The Neighbours |
+| [Close-ups](docs/close-ups/README.md) | you change how one part looks: 74 reference pictures, measured |
+| [The drawing alarm](checks/README.md) | `check.js` says something changed |
+
+## What is where
+
+| Folder | What is in it |
+| --- | --- |
+| `src/` | [the code](src/README.md): `skeleton/` moves, `drawing/` draws, `close-up/` hands behind a table, `ink/` The Neighbours, `film/` a film from a story file |
+| `examples/` | pages to copy, and two story files to change without code |
+| `sheets/` | pages to check with: every piece, every formula, heads, hands, mouths, feelings, joints, every side |
+| `app/` | Toonbox |
+| `docs/` | everything we learned, see above |
+| `tools/` | pictures and films, mouths from a voice, one-page copies, Blender import, the four checks |
+| `checks/` | the good pictures and hand numbers that `tools/check.js` compares with |
+| `ideas/` | first tries that are not rigs yet: [one woman in six styles](ideas/README.md) |
+
+![Four friends meet in the square](images/friends-meet.jpg)
+![The same woman with a mug, drawn in six styles: today's look, big nose and shaky ink, big head and dot eyes, noodle arms, cut paper and loose ink](images/six-styles.jpg)
+![A rig sheet: the whole person, the bones, every loose piece with its turning point, mouths, hands, moods and colours](images/rig-sheet.jpg)
+![How a head turns, with the formulas](images/rig-formulas.jpg)
 
 ## Use it as a Claude skill
 

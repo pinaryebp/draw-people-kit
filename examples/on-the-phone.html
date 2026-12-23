@@ -11,6 +11,6 @@ async function show(t){const s=(await go).at(t),k=METRE*who.tall,at=W*.52+s.x*ME
  const person=Flat.person(who,{x:at,y:FLOOR,size:k,turn:s.turn,pose:s.pose,face:s.face,id:"me",eye:{x:W/2,y:FLOOR-1.35*METRE,far:7}});
  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*2}" height="${H*2}" viewBox="0 0 ${W} ${H}"><path d="M0 0H${W}V${H}H0Z" fill="#efe6dc"/><circle cx="450" cy="470" r="380" fill="#e3d3c3"/>${person}</svg>`);
  x.drawImage(p,0,0,W,H);}
-async function frame(i){cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await show(i/24%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+async function frame(i){cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await show(i/(window.FILM?.fps||24)%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
 const live=async()=>{await show(performance.now()/1000%SECONDS);requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
 </script>

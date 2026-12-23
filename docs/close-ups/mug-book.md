@@ -1,6 +1,6 @@
 # A mug by the handle, an open book
 
-Pictures: 2, 3, 4, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45. Measured: 36 drawings (19 of a mug with a handle, 8 of an open book, 9 of a mug, a phone and a closed book in the three first sheets). A second person measured 57 of these numbers again with new points. 26 were inside the spread and 31 were outside it, most of those by very little (at most 0.03, or 3 degrees). All spreads are corrected here. Three numbers were really wrong before: the lean and the bend of the little finger and the bend of the thumb in the reader's view of the open book.
+Pictures: 2, 3, 4, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45. Measured: 36 drawings (19 of a mug with a handle, 8 of an open book, 9 of a mug, a phone and a closed book in the three first sheets). A second helper measured 57 of these numbers again with new points. 26 were inside the spread and 31 were outside it, most of those by very little (at most 0.03, or 3 degrees). All spreads are corrected here. Three numbers were really wrong before: the lean and the bend of the little finger and the bend of the thumb in the reader's view of the open book.
 
 ## What we see
 
@@ -120,7 +120,7 @@ Sizes in the first sheets. Unit: 1 = the width of the hand.
 
 ## How to draw it
 
-All sizes in these rules are in our own unit (1 = palm length). The rules 1 to 14 were tried in a copy of `src/drawing/hand.js`, with the code lines exactly as they stand here. The result is in `mug-book-ours.jpg`, also on a whole person. A rule that was not tried says so.
+All sizes in these rules are in our own unit (1 = palm length). The rules 1 to 14 are built (see Ours today); where a number in `hand.js` is another one, the code is right. A rule that was not tried says so.
 
 1. Add a new thing next to `mug` in `THINGS`: `mugByHandle: { kind: "mug", grip: "mugHandle", size: [0.5, 0.54, 0.5], round: 0.04, top: "#7a4a2e", side: "#86b3ad" }`. The grip and the pose need the same name, because `flat.js` finds the pose with the name of the grip.
 2. Add the pose in `POSES`: `mugHandle: { c: [[54, 66, 56], [70, 68, 55], [58, 68, 55], [67, 78, 55]], s: [2, 0, 3, -9], t: { a: 31, b: 17, r: -5, m: 2, i: 16 } }`. Why: with these bends all finger ends, finger tips and the thumb end come within about 0.02 of the measured places. After that the ring and little finger were moved a few degrees. The handle now presses only 0.03 to 0.04 into the index and the ring finger, like into soft skin. You do not see it. A search for better bends gave the same picture, so these numbers stay.
@@ -139,18 +139,12 @@ mugHandle(P, t) {
 ```
 
 6. `turn` is the bend of the wrist. Middle value 28, and 24 to 33 in the pictures. The mug always stands in line with the forearm, so when the wrist bends more or less, give `turn` the same number. Only 28 was tried.
-7. Tell the rest of the code that this grip is a mug too. The names of grips and things are written in six places, and all six are needed. With only the first one the mug hangs upside down and nobody drinks. All of it was tried on whole people, right and left hand, from five directions: carrying, drinking and looking.
-   - `flat.js` line 236: `held=grip==="wrap"` becomes `held=grip==="wrap"||grip==="mugHandle"`. The hand turns until the mug is upright.
-   - `flat.js` line 193: `round=/wrap|ball/` becomes `round=/wrap|mugHandle|ball/`.
-   - `flat.js` line 200: `const wrap=h.grip==="wrap"` becomes `const wrap=/^(wrap|mugHandle)$/.test(h.grip)`.
-   - `acting.js` line 63: `drink:[/^(cup|mug)$/` becomes `drink:[/^(cup|mug|mugByHandle)$/`. Line 66: `/^(cup|mug|apple)$/` becomes `/^(cup|mug|mugByHandle|apple)$/`.
-   - `flat.js` line 202: at the mouth the handle must point to the side of the hand that holds it, not to the front and not to the lips. Put this before `wrap?blend(`, after `q=`:
+7. A new grip must be told to the rest of the code: names of grips and things are written in more than one place. With only the first one the mug hangs upside down and nobody drinks. All of these are built; look at them when you add another grip:
+   - `held` and `round` in `flat.js`: the hand turns until the mug is upright.
+   - `wrap` and `mugHandle` in the part of `flat.js` that moves the thing: at the mouth the handle points to the side of the hand that holds it, not to the front and not to the lips.
+   - `drink` and `look` in `acting.js`: the list of things that can be drunk from.
 
-```js
-h.grip==="mugHandle"?blend(upright(sum([F,-.6],[out,-.8]),Z,here),blend(upright(sum([face,-.97],[out,.26]),T,mouth),upright(sum([F,-.5],[out,-.86]),Z,near),eyes),own):
-```
-
-8. Order of drawing for the mug. Back of the hand: fingers in front of the handle, thumb in front of the upper arm of the handle. Palm side: finger tips and thumb in front of the handle, the handle in front of the palm. From above: thumb, then handle, then fingers. Our shader does this by itself, because everything is a real shape in space. One change is needed: a mug on its handle comes farther to the front than a mug in the palm. When it points straight at us, its front is cut off and you see the coffee through the wall. In `hand.js` line 474 `float t=1.;` becomes `float t=hk>.5?0.:1.;`. Tried, the mug is whole again.
+8. Order of drawing for the mug. Back of the hand: fingers in front of the handle, thumb in front of the upper arm of the handle. Palm side: finger tips and thumb in front of the handle, the handle in front of the palm. From above: thumb, then handle, then fingers. Our shader does this by itself, because everything is a real shape in space. One thing to know: a mug on its handle comes farther to the front than a mug in the palm. When it points straight at us, its front is cut off and you see the coffee through the wall. So with a thing in the hand the search in the shader starts at 0 (`float t=hk>.5?0.:1.;`).
 9. The pose for the open book, `POSES.openBook`: `{ c: [[24, 7, 4], [22, 11, 6], [21, 12, 7], [47, 7, 5]], s: [13, -4, -10, -27], t: { a: 16, b: 28, r: -13, m: -2, i: -10 } }`. Why: the little finger comes to the front beside the thumb, the thumb stands more upright and closer to the fold, and the index and middle finger make room for the back of the book.
 10. Where the open book lies, `GRIP.openBook`. The lower edge goes up from the palm to the place where the fingers begin (0.27 higher), and the palm leans 25 degrees away from the book:
 
@@ -162,7 +156,7 @@ openBook(P, t) {
 ```
 
 11. Size of the open book, `THINGS.openBook`: `size: [0.72, 0.05, 0.52]` becomes `[0.86, 0.05, 0.57]`. That is 1.72 high and about 2.3 wide when it is open.
-12. The back of an open book is a flat strip, 0.20 wide, and the two halves begin beside it. In the shader function `leaf` (lines 393 to 398), in place of the three lines about `q`:
+12. The back of an open book is a flat strip, 0.20 wide, and the two halves begin beside it. In the shader function `leaf` in place of the three lines about `q`:
 
 ```glsl
 float z=abs(q.z),k=max(z-.10,0.);
@@ -197,7 +191,7 @@ q.y+=.055*exp(-9.*z)*smoothstep(-.05,.03,q.y);
 - 42, from behind: a right hand, while the other pictures show a left hand there. The reader's view of the same book shows a left hand.
 - 42 and 45, from behind: four fingers on the cover, while the reader's view of the same hand has the little finger on the page. Right: three behind, thumb and little finger in front, as in 43 and 44.
 - 42 to 45, from the side: all four show a right hand, while the reader's view of the same book shows a left hand. Mirror the hand.
-- 44, from the side: the index finger lies in front of the pages and the other three fingers behind the cover. Hardly anybody holds a book like this, and it is not the hand of the other two views. See `mug-book-8.jpg`.
+- 44, from the side: the index finger lies in front of the pages and the other three fingers behind the cover. Hardly anybody holds a book like this, and it is not the hand of the other two views.
 - 42 and 45, from the side: the book is nearly shut there, but wide open in the other views. In 45 the thumb is outside the cover.
 - 43, from the side: one half shows its pages while the other half is seen on its edge.
 - 2, 3 and 4: the row with the palm side shows a left hand and the row with the back of the hand shows a right hand, but the arm comes from the same corner. So these two rows are not one hand seen from two sides. In the last row 2 and 4 show a left hand and 3 a right hand.
@@ -206,22 +200,21 @@ q.y+=.055*exp(-9.*z)*smoothstep(-.05,.03,q.y);
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-1. A mug cannot be held by its handle at all. `POSES.wrap` (line 277) is the only grip for a mug. Change: add `mugByHandle`, `POSES.mugHandle` and `GRIP.mugHandle` from rules 1, 2 and 5, and the six places from rule 7.
-2. The handle is too small for a hand. `hand.js` line 420: hole 0.40 high and 0.27 deep, but three fingers need 0.64. Change `e` from `vec2(.32,.25)` to `vec2(.42,.37)`.
-3. A thing that comes far to the front is cut open. `hand.js` line 474: `float t=1.;` becomes `float t=hk>.5?0.:1.;`. You only see it with the new grip, so do it together with 1.
-4. Open book: it sits too deep in the hand. The index comes 1.12 over the lower edge, the pictures say 0.82. Middle 1.17 against 0.80, ring 1.00 against 0.61. `GRIP.openBook`, lines 137 to 140: start from `[0.137, 0.764, -0.255]` to `[0.09, 1.074, -0.207]`, `turn` from 78 to 73, new `lean` 25. After the change ours gives 0.83, 0.84 and 0.68. Do 4, 5 and 6 together, one without the others does not fit.
-5. Open book: four fingers are behind the cover and only the thumb keeps the pages open. This is not wrong, picture 2 shows this grip too. But in 43 and 44 the little finger helps in front, and that looks safer and clearer. `POSES.openBook`, line 280, all four fingers: `c` from `[[4,5,5],[5.5,13,12],[7,16,12],[14.5,14,8]]` to `[[24,7,4],[22,11,6],[21,12,7],[47,7,5]]`, `s` from `[7,-1,-5,-15]` to `[13,-4,-10,-27]`.
-6. Open book: the thumb lies too far out (0.62 from the fold, the pictures say 0.43) and leans 29 degrees outwards. `POSES.openBook`, thumb from `{ a: 37, b: 40, r: 36, m: -11, i: 7 }` to `{ a: 16, b: 28, r: -13, m: -2, i: -10 }`. Then 0.42 from the fold and nearly upright.
-7. Open book: too small. `THINGS.openBook`, line 86, `size` from `[0.72, 0.05, 0.52]` to `[0.86, 0.05, 0.57]`.
-8. Open book: from behind you cannot see its back. `leaf`, lines 393 to 398, and the colour part after line 530: rules 12 and 13.
-9. Mug: a little narrow, 0.88 against 1.0 in the pictures. `THINGS.mugByHandle` gets 0.5. `mug` itself can stay 0.44, see rule 18.
-
-Seen, but not solved:
-
-- A thin line runs across the back of the hand, just behind the knuckles, when the fingers are strongly bent. The new mug grip has it, and `POSES.fist` has it today. It is the edge where our palm and our fingers meet. A softer edge there was tried and did not take it away.
-- When a mug on its handle points straight at us, the cuff of the sleeve lies over a part of the hand.
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | A mug held by its handle | built | `THINGS.mugByHandle`, `POSES.mugHandle`, `GRIP.mugHandle` |
+| 2 | A handle big enough for three fingers | built in another way | `thing()` in the shader, `vec2(.42,.41)`: a little higher than this page says |
+| 3 | A thing that comes far to the front is not cut open | built | the shader in `hand.js` |
+| 4 | An open book sits less deep in the hand | built in another way | `GRIP.openBook`, depth -.225 (this page -.207) |
+| 5 | The little finger helps to keep the pages open | built | `POSES.openBook` |
+| 6 | The thumb closer to the fold, nearly upright | built | `POSES.openBook`, `t` |
+| 7 | A bigger open book | built | `THINGS.openBook` |
+| 8 | The back of an open book | built | `leaf` in the shader |
+| 9 | A wider mug by the handle | built | `THINGS.mugByHandle`, .5 |
+| 10 | The thin line across the back of a strongly bent hand | **not built** | the edge where palm and fingers meet. A softer edge was tried and did not help |
+| 11 | The cuff over a part of the hand when the mug points straight at us | **not built** | no answer yet |
 
 What ours already does better, and what stays:
 

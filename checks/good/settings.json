@@ -1858,6 +1858,7 @@
    "portrait": {
     "hair": "bun",
     "glasses": "none",
+    "beard": "none",
     "freckles": 1,
     "knot": 1.05,
     "loose": 1,
@@ -1893,6 +1894,7 @@
    "portrait": {
     "hair": "short",
     "glasses": "none",
+    "beard": "none",
     "freckles": 0,
     "knot": 1,
     "loose": 1,
@@ -1927,6 +1929,7 @@
    "portrait": {
     "hair": "long",
     "glasses": "none",
+    "beard": "none",
     "freckles": 0,
     "knot": 1,
     "loose": 1,
@@ -1961,6 +1964,7 @@
    "portrait": {
     "hair": "hijab",
     "glasses": "none",
+    "beard": "none",
     "freckles": 0,
     "knot": 1,
     "loose": 1,
@@ -1995,6 +1999,7 @@
    "portrait": {
     "hair": "long",
     "glasses": "round",
+    "beard": "none",
     "freckles": 0,
     "knot": 1,
     "loose": 1,
@@ -2033,6 +2038,7 @@
    "portrait": {
     "hair": "short",
     "glasses": "none",
+    "beard": "none",
     "freckles": 0,
     "knot": 1,
     "loose": 1,
@@ -2073,6 +2079,7 @@
    "portrait": {
     "hair": "curly",
     "glasses": "none",
+    "beard": "none",
     "freckles": 0,
     "knot": 1,
     "loose": 1,
@@ -2206,7 +2213,8 @@
    "name": "pick up",
    "title": "Pick something up",
    "seconds": 3.58,
-   "loop": false
+   "loop": false,
+   "touch": 2.08
   },
   {
    "name": "salsa",
@@ -2237,7 +2245,8 @@
    "name": "kick a ball",
    "title": "Kick a ball",
    "seconds": 2.71,
-   "loop": false
+   "loop": false,
+   "touch": 1.1666666666666667
   },
   {
    "name": "jumping jacks",

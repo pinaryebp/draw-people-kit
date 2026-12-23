@@ -75,26 +75,15 @@ Three traps, all of them measured:
 - **An `act` during a recorded move does nothing to the arms.** Put it before or after. Mood and look do work during a move.
 - **A recorded move can not be cut shorter in a plan**, only made faster. A shorter piece is a new line in `tools/moves-list.js` (step 3).
 
-`Moves` does not walk to a place first. Let `Act.play` walk, wait until it stands, then go over softly. A hard cut there makes the hands jump 11 cm and the feet 3 cm:
+`Moves` does not walk to a place first. `Keys.walkThen` (`src/skeleton/keys.js`) lets somebody walk in, stand, and then do recorded moves:
 
 ```js
-const soft = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
-// from pose a to pose b, w = 0..1. What is in the hand comes from b
-const mixPose = (a, b, w) => {
-  const o = { ...Rig.blend(a, b, w) }, to = (p, q) => Array.isArray(p) ? p.map((v, i) => v + (q[i] - v) * w) : p + (q - p) * w;
-  for (const k of ["Open", "Sway", "Hold", "Tap", "Meet"]) if (b[k] === undefined) delete o[k]; else o[k] = b[k];
-  o.Legs = Object.fromEntries(["L", "R"].map(s => [s, Object.fromEntries(Object.entries(b.Legs[s]).map(([k, v]) => [k, a.Legs[s][k] === undefined ? v : to(a.Legs[s][k], v)]))]));
-  return o;
-};
-function walkThen(who, walk, moves, seconds) {   // moves: [[seconds after they stand, "name"], ...]
-  const same = { size: who.tall, style: "calm", rest: 0 }, face = walk.face || 0;
-  const a = Act.play({ ...same, tune: { seed: 3, stand: .098, toe: 8 }, walk }, seconds), go = a.stops + .4;
-  const b = Moves.play({ ...same, tune: { seed: 3 }, at: walk.to, face, moves: moves.map(([t, ...m]) => [go + .5 + t, ...m]) }, seconds);
-  return { at: t => { const w = soft(go, go + .5, t); if (w <= 0) return a.at(t); const p = a.at(t), q = b.at(t); return w >= 1 ? q : { ...q, pose: mixPose(p.pose, q.pose, w) }; } };
-}
+const go = Keys.walkThen(who, { from: [-1.6, -.4], to: [0, 0], start: 0, face: 0 }, [[0, "wave hello"]], 8);   // [seconds after they stand, name]
+const s = go.at(seconds);     // like every other one. go.stands = the second when they stand
 ```
 
-`walkThen(who, { from: [-1.6, -.4], to: [0, 0], start: 0, face: 0 }, [[0, "wave hello"]], 8).at(seconds)` is used like every other one.
+A fifth word, `{ mood, look, hold ... }`, counts for the whole time. What it does for you: place, turn and pose glide over together, and only after the last foot has landed. A hard cut there made the hands jump 11 cm and the feet 3 cm.
+Mixing only the pose made the whole person jump 10 to 13 cm in one picture. So the feet take one very small step each, or they slide.
 
 ## 3. Add a real recorded movement
 
@@ -114,24 +103,42 @@ What a recording needs from us (fingers, face, feet, too deep bends): [recipe.md
 
 ## 4. Your own pose
 
-For one arm or a bow of the head, not for a whole dance. Read [joints.md](joints.md) first: "Five rules" and "Writing it in our skeleton".
-Start from a pose the code already gives, change as few bones as you can, and glide in and out with `mixPose`. Here somebody holds out an apple:
+Read [joints.md](joints.md) first: "Five rules" and "Writing it in our skeleton". Then copy `examples/own-movements.html`: somebody lifts a box with a few key poses.
+
+**The whole body: `Keys.over`.** A plan moves the person, and your keys go on top. A key says a second, what changes, and how it gets there. The arms, the knees and everything in between come by themselves:
+
+```js
+const go = Keys.over(Act.play({ size: who.tall, walk: { face: 40 } }, 6), [
+  [1.0, {}],                                                                                               // from here on
+  [1.8, { hips: [0, -.13, -.38], back: [48, 0, 0], hands: { L: [.17, .38, .36], R: [-.17, .38, .36] } }], // down to the box
+  [3.0, { hips: [0, .03, 0], back: [-8, 0, 0], hands: { L: [.17, .29, .98], R: [-.17, .29, .98] } }, "out"], // up with it
+  [4.5, { free: true }],                                                                                   // and the plan has them again
+], 6);
+```
+
+- Places are metres, always [to their own left, to their front, up]. Say where the **hand** must be, never guess the angle of an arm.
+- What a key leaves out stays as in the key before. `null` for `hands` gives the arms back to the plan.
+- `go.missed` must be empty: it names the hands that could not get there. Then ask the joints (see "Check it").
+- A few keys that matter are better than many: before, the lowest point, a moment to get hold of it, up, the weight that comes after.
+- The words of a key (`head`, `elbow`, `open`, `foot`, the ways to go) are at the top of `keys.js`.
+
+**One arm only.** Start from a pose the code already gives, change as few bones as you can, and glide in and out with `Keys.mixPose`. Here somebody holds out an apple:
 
 ```js
 const HOLD_OUT = { "UpperArm.R": [61, -34, -10], "Forearm.R": [30, -9, -5.5] };   // [forward, out, twist], degrees
 const giver = { hold: { R: "apple" }, look: [[0, 38], [2.6, 38, 4]], act: [[1.7, "nod", { size: .6 }]], mood: [[0, "calm"], [1, "happy"]], walk: { face: 50 } };
 function holdOut(s, t, from = 1, to = 3.4) {          // s = go.at(t)
-  const w = soft(from, from + .7, t) * (1 - soft(to, to + .7, t)), goal = { ...s.pose };
+  const w = Keys.soft(from, from + .7, t) * (1 - Keys.soft(to, to + .7, t)), goal = { ...s.pose };
   for (const n in HOLD_OUT) goal[n] = { ...goal[n], go: HOLD_OUT[n] };
-  const pose = mixPose(s.pose, goal, w); pose.Free = { ...pose.Free, R: 1 - w };   // 0 = my arm, not the ready one for this thing
+  const pose = Keys.mixPose(s.pose, goal, w); pose.Free = { ...pose.Free, R: 1 - w };   // 0 = my arm, not the ready one for this thing
   return { ...s, pose };
 }
 ```
 
 - **With a thing in the hand the drawing moves that arm by itself.** `pose.Free` switches that off (0). Without that line the numbers are right, `Rig.where` says so too, and the picture does not change at all.
 - **Turn the person half to the side** (`face: 50`). An arm that points straight at us has no length in the picture.
-- Do not guess the angles. Say where the hand must be and let a small loop try numbers: `Rig.where(pose, "Hand.R")[0].at` is the place of the hand in metres (x = their left, y = behind them, z = up),
-  `Joints.wrong(pose)` says what hurts. The two lines above were found like that, for a hand 50 cm in front and 1.12 m high.
+- Do not guess the angles. `Keys.reach(pose, "R", [left, front, up])` gives them for a place of the hand: `{ upper, fore, miss }`. `Joints.wrong(pose)` says what hurts.
+  `Rig.where(pose, "Hand.R")[0].at` tells where a hand is now (x = their left, y = **behind** them, z = up). The two lines above put it about 45 cm in front and 1.16 m high.
 - The upper arm goes, the forearm follows, the hand comes last. For a big gesture give each bone a start .07 s later than the one before.
 
 ## Check it
@@ -139,7 +146,7 @@ function holdOut(s, t, from = 1, to = 3.4) {          // s = go.at(t)
 **The joints, without a picture.** Ready moves and gestures: `node tools/check-joints.js`. It does not know your plan, so ask for your own. Save this outside the repo and run it with `node`. Nothing printed but "checked" is good:
 
 ```node
-const { Rig, Act, Moves, Joints } = require("/path/to/draw-people/tools/check-joints.js");
+const { Rig, Act, Moves, Keys, Joints } = require("/path/to/draw-people/tools/check-joints.js");
 Rig.ready.then(() => {
   const go = Act.play({ style: "calm", look: [[0, 0]], act: [[.8, "hearts", { for: 2.4 }], [1.5, "nod"]] }, 6);   // your plan, without moods by name: they need the page
   let before;

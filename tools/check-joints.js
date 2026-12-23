@@ -1,22 +1,22 @@
 #!/usr/bin/env node
-// Looks at every movement we have, 24 pictures a second, and says where a joint does what no person can. No browser needed.
+// Looks at every movement we have, 24 pictures a second, and says where a joint does what no person can, and where a standing foot slides over the floor. No browser needed.
 //
 //   node tools/check-joints.js                     everything: the walks, the gestures and holds of Act, all of Moves.list
 //   node tools/check-joints.js wave "pick up"      only movements with these words in their name
 //   node tools/check-joints.js --all               every single place, also what is possible but not comfortable (without it: one line for all styles together)
-//   node tools/check-joints.js --prove             poses of which we know the answer: does Joints.measure see it?
+//   node tools/check-joints.js --prove             poses of which we know the answer: does Joints.measure see it? And is every word of People.CHOICES a word the drawing knows?
 //   node tools/check-joints.js --in ../other-copy  the same check on another copy of this project (its acting.js, moves.js ...)
 //
-// It ends with an error when something is impossible or too fast, so it can stand in front of a push. What the words and numbers mean: docs/joints.md
+// It ends with an error when something is impossible, too fast or slides, so it can stand in front of a push. What the words and numbers mean: docs/joints.md
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const args = require.main === module ? process.argv.slice(2) : [], take = (n, value) => { const i = args.indexOf(n); return i < 0 ? undefined : value ? args.splice(i, 2)[1] : !!args.splice(i, 1); };
 const all = take("--all"), prove = take("--prove"), other = take("--in", true), words = args.map(w => w.toLowerCase()), here = path.join(__dirname, ".."), root = other ? path.resolve(other) : here, FPS = 24;
 
 // the skeleton runs without a page: rig.js only needs a name for its canvas
 const box = { console, Response, Blob, DecompressionStream, atob, URL, OffscreenCanvas: class {} }; vm.createContext(box);
-const files = ["rig-data.js", "rig.js", "acting.js", "moves-data.js", "moves.js"].map(f => path.join(root, "src/skeleton", f)).concat(path.join(here, "src/skeleton/joints.js"));
-vm.runInContext(files.map(f => fs.readFileSync(f, "utf8")).join("\n") + "\n;Object.assign(globalThis, { Rig, Act, Moves, Joints });", box);
-const { Rig, Act, Moves, Joints } = box;
+const files = ["rig-data.js", "rig.js", "acting.js", "moves-data.js", "moves.js"].map(f => path.join(root, "src/skeleton", f)).concat(["keys.js", "joints.js"].map(f => path.join(here, "src/skeleton", f)));
+vm.runInContext(files.map(f => fs.readFileSync(f, "utf8")).join("\n") + "\n;Object.assign(globalThis, { Rig, Act, Moves, Keys, Joints });", box);
+const { Rig, Act, Moves, Keys, Joints } = box;
 
 // ---- everything that moves: [name, how it is played, seconds, first second to look at]
 function movements() {
@@ -41,7 +41,25 @@ function movements() {
   add("walk with a cup", { ...base, walk: { from: [-3, -1], to: [0, 0], face: 0 }, hold: { R: "cup" }, look: [[0, 0]] }, 7);
   add("nod, tilt and look down at once", { ...base, look: [[0, 40, -30]], act: [[.5, "nod"], [.5, "tilt"]] }, 3);
   for (const m of Moves.list) for (const arm of m.loop ? ["R"] : ["R", "L"]) add(m.name + (arm === "L" ? ", mirrored" : ""), { move: m.name, stay: true, arm, start: m.loop ? 0 : .3, style: "calm", tune: { seed: 3 } }, m.loop ? m.seconds * 2 : m.seconds + 1.4, Moves);
+  // put together and made by hand (src/skeleton/keys.js)
+  for (const from of [[-2, -.6], [2.4, 0], [0, -3]]) add("walk in, then shrug, from " + from, { walk: { from, to: [0, 0], start: 0, face: 0 }, moves: [[0, "shrug"]] }, 8, { play: (p, seconds) => Keys.walkThen({ tall: 1 }, p.walk, p.moves, seconds) });
+  const box = (front, up) => ({ L: [.17, front, up], R: [-.17, front, up] });
+  add("own key poses: lift a box", { keys: [[.8, {}], [1.7, { hips: [0, -.13, -.40], back: [50, 0, 0], hands: box(.38, .32) }], [2.9, { hips: [0, -.02, -.05], back: [4, 0, 0], hands: box(.31, .86) }, "out"], [3.4, { hips: [0, .03, 0], back: [-8, 0, 0], hands: box(.29, .98) }], [4.6, { free: true }]] }, 5.5, { play: (p, seconds) => Keys.over(Act.play({ ...base, rest: 0 }, seconds), p.keys) });
   return list.filter(m => !words.length || words.some(w => m.name.toLowerCase().includes(w)));
+}
+
+// ---- a foot that stands must stay where it is. Low toes that do not go up or down stand on the floor: how far do they travel until they leave it again?
+// Gives [{ side, from, to (seconds), way (metres) }], only what lasts longer than a foot that passes by low. SLIDE = more than this is an error; less is shown with --all
+const SLIDE = .02;
+function slides(go, seconds, least = .006) {
+  const D = 1 / 48, out = [];
+  for (const side of ["L", "R"]) { let run = null, last = null; const end = () => { if (run && run.to - run.from >= .12 && run.way > least) out.push(run); run = null; };
+    for (let t = 0; t <= seconds; t += D) {
+      const q = go.at(t), a = (q.turn || 0) * Math.PI / 180, g = q.size || 1, p = Rig.where(q.pose, "Toe." + side)[0].at, now = [(Math.cos(a) * p[0] - Math.sin(a) * p[1]) * g + (q.x || 0), (-Math.sin(a) * p[0] - Math.cos(a) * p[1]) * g + (q.z || 0), p[2]];
+      if (last && now[2] < .05 && Math.abs(now[2] - last[2]) < .0012) { run = run || { side, from: t - D, way: 0 }; const d = Math.hypot(now[0] - last[0], now[1] - last[1]); if (d > .0008) run.way += d; run.to = t; } else end(); // less than .8 mm is only the ball of the foot that gives a little
+      last = now; }
+    end(); }
+  return out;
 }
 
 const NAMES = { collar: "shoulder blade", lowerBack: "lower back", ribs: "ribs", back: "whole back", neckTop: "neck, top", neckLow: "neck, low", neck: "whole neck" };
@@ -49,9 +67,9 @@ const joint = r => (r.side ? r.side + " " : "") + (NAMES[r.joint] || r.joint);
 const table = (rows, head) => { const w = head.map((h, i) => Math.max(h.length, ...rows.map(r => String(r[i]).length))), line = r => "  " + r.map((v, i) => typeof v === "number" ? String(v).padStart(w[i]) : String(v).padEnd(w[i])).join("  "); return [line(head), ...rows.map(line)].join("\n"); };
 
 function check() {
-  const found = new Map(), fast = new Map(); let pictures = 0; const list = movements();
+  const found = new Map(), fast = new Map(), feet = []; let pictures = 0; const list = movements();
   for (const m of list) {
-    const go = m.kind.play(m.plan, m.seconds), past = [];
+    const go = m.kind.play(m.plan, m.seconds), past = []; if (!m.plan.stay || !Moves.list.find(l => l.name === m.plan.move)?.loop) for (const r of slides(go, m.seconds)) feet.push({ m, r }); // a walk on the spot slides, that is what it is for
     for (let i = 0; i < m.seconds * FPS; i++) {
       const t = i / FPS, now = Joints.measure(go.at(t).pose); pictures++;
       for (const r of Joints.wrong(now)) { r.rank = r.impossible ? 2 : r.body ? 0 : 1; const key = [m.name, r.side, r.joint, r.movement.replace(/[0-9]+/g, "#")].join("|"), k = found.get(key) || { m, n: 0, bad: 0, r: null }; k.n++; if (r.impossible) k.bad++; if (!k.r || r.rank > k.r.rank || (r.rank === k.r.rank && r.over > k.r.over)) { k.r = r; k.t = t; } found.set(key, k); }
@@ -70,10 +88,12 @@ function check() {
   console.log(`${list.length} movements, ${pictures} pictures.\n`);
   console.log(show("IMPOSSIBLE", bad));
   console.log(over.length ? `TOO FAST (degrees in a second): ${over.length}\n${table(short(over).map(pace), PACE)}\n` : "TOO FAST: nothing.\n");
+  const slip = feet.filter(k => k.r.way > SLIDE || all).sort((a, b) => b.r.way - a.r.way), glides = feet.filter(k => k.r.way > SLIDE).length;
+  console.log(slip.length ? `FEET THAT SLIDE (more than ${SLIDE * 100} cm is an error): ${glides}\n${table(slip.map(k => [k.m.name, k.r.side, k.r.from.toFixed(2), k.r.to.toFixed(2), +(k.r.way * 100).toFixed(1)]), ["movement", "foot", "from", "to", "cm"])}\n` : "FEET THAT SLIDE: nothing.\n");
   console.log(show("ONLY IN THE 3D BODY (the flat drawing does not show it, so it is no error here)", body, k => ""));
   console.log(show("POSSIBLE, BUT NOT COMFORTABLE", soft, k => ""));
   console.log(all && haste.length ? `QUICK FOR A CALM MOVEMENT: ${haste.length}\n${table(haste.map(pace), PACE)}` : `Quick for a calm movement: ${haste.length}` + (haste[0] ? `, the quickest: ${haste[0].m.name} at ${haste[0].t.toFixed(2)}, ${joint(haste[0].r)} ${haste[0].r.movement} ${haste[0].r.speed} degrees a second.` : "."));
-  return bad.length + over.length;
+  return bad.length + over.length + glides;
 }
 
 // ---- poses with a known answer. A pose is written in directions a person can check in front of a mirror: [out, front, up], the same words for left and right.
@@ -143,7 +163,7 @@ function known() {
   near("neck: nod 25 on a bent back", M({ ...body, Neck: { go: [15, 0, 0] }, Head: { go: [10, 0, 0] } }).neck.forward, 25); near("neck: turn 50 to their left", M({ ...body, Neck: { go: [0, 0, 20] }, Head: { go: [0, 0, 30] } }).neck.turn, 50); near("neck: tilt 20 to their left", M({ ...body, Neck: { go: [0, 14, 0] }, Head: { go: [0, 6, 0] } }).neck.side, 20);
   near("lower back: turn 12", M({ Hips: { go: [20, 0, 0] }, Spine: { go: [0, 0, 12] } }).lowerBack.turn, 12); near("ribs: 15 to the side", M({ Spine: { go: [20, 0, 0] }, Chest: { go: [0, 15, 0] } }).ribs.side, 15);
   const l1 = Math.hypot(...sub(P["Shin.L"].at, P["Thigh.L"].at)), l2 = Math.hypot(...sub(P["Foot.L"].at, P["Shin.L"].at)), far = Math.sqrt(l1 * l1 + l2 * l2), hip = P["Thigh.L"].at, seat = { Legs: { L: { ankle: [hip[0], hip[1], hip[2] - far] }, R: { ankle: [-hip[0], hip[1], hip[2] - far] } } };
-  near("leg solver: knee at 90", M(seat).L.knee.bend, 90); near("leg solver: shin over the flat foot", M(seat).L.ankle.up, Math.atan(l1 / l2) / R); const tip = M({ ...seat, Hips: { go: [15, 0, 0] } }).L; near("the same with the pelvis tipped 15: hip = knee - shin + 15", tip.hip.forward - tip.knee.bend + tip.ankle.up, 15);
+  near("leg solver: knee at 90", M(seat).L.knee.bend, 90); near("leg solver: a foot in the air hangs, the ankle stops at 18", M(seat).L.ankle.up, 18); const tip = M({ ...seat, Hips: { go: [15, 0, 0] } }).L; near("the same with the pelvis tipped 15: hip = knee - shin + 15", tip.hip.forward - tip.knee.bend + Math.atan(l1 / l2) / R, 15);
   // what is wrong only together, or only because of the joint next to it: each time the same joint once where it can, once where it can not
   const says = (name, p, fault) => { const bad = Joints.wrong(p).filter(r => r.impossible).map(r => r.joint + " " + r.movement.replace(/ at \d+/, "")), ok = fault ? bad.some(b => b.startsWith(fault)) : !bad.length; if (!ok) wrong++; rows.push([ok ? "ok" : "WRONG", name, (fault ? "can not be" : "can be") + (bad.length ? ", reported: " + [...new Set(bad)].join(", ") : "")]); };
   const neck = (f, o, w) => ({ Neck: { go: [f * .5, o * .7, w * .38] }, Head: { go: [f * .5, o * .3, w * .62] } }), spine = (f, o, w) => ({ Spine: { go: [f * .6, o * .5, w * .15] }, Chest: { go: [f * .4, o * .5, w * .85] } }), arm = want => pose({ ...bent, ...want }), fist = k => ({ ...Object.fromEntries(["L", "R"].flatMap(s => ["Index", "Middle", "Ring", "Little"].flatMap(f => [1, 2].map(i => [f + i + "." + s, { go: [0, -k, 0] }])))) });
@@ -157,7 +177,10 @@ function known() {
   says("a fist on a straight wrist", { ...arm({}), ...fist(75) }); says("finger bent 45 backward", { ...arm({}), "Index1.L": { go: [0, 45, 0] } }, "index finger knuckle"); says("finger 60 to the side", { ...arm({}), "Index1.L": { go: [60, 0, 0] } }, "index finger spread");
   const lift = (a, k, up) => pose({ thigh: [0, S(a), -C(a)], cap: [0, C(a), S(a)], shin: [0, S(a - k), -C(a - k)], shinCap: [0, C(a - k), S(a - k)], foot: [0, C(a - k + up), S(a - k + up)], sole: [0, -S(a - k + up), C(a - k + up)] }), seatAt = (y, z, foot = {}) => ({ Hips: { move: [0, z, 0] }, Legs: Object.fromEntries([["L", hip[0]], ["R", -hip[0]]].map(([s, x]) => [s, { ankle: [x, y, .099], ...foot }])) });
   says("knee to the chest: thigh 110 forward, knee bent", lift(110, 110, 0)); says("straight leg 60 forward", lift(60, 0, 0)); says("straight leg 100 forward", lift(100, 0, 0), "hip"); says("foot 30 up in the air", lift(40, 40, 35), "ankle up"); says("foot 15 up in the air", lift(40, 40, 15));
-  says("squat, the flat foot takes the shin along", seatAt(0, -.12)); says("deep squat with the feet flat under the hips", seatAt(.12, -.42), "ankle up"); says("feet turned 100 outward, the knees follow half", seatAt(0, -.06, { yaw: 100 }), "ankle turn");
+  says("squat, the flat foot takes the shin along", seatAt(0, -.12)); says("deep squat, the heels come up by themselves", seatAt(.12, -.42)); near("deep squat, the feet were asked flat: heel up more than 10 (1 = yes)", Rig.where(seatAt(.12, -.42), "Foot.L")[0].at[2] > .099 + .12 * S(10) ? 1 : 0, 1); says("feet turned 100 outward, the knees follow half", seatAt(0, -.06, { yaw: 100 }), "ankle turn");
+  // the feet: somebody who stands, and the same person pushed over the floor, 10 cm in a second
+  const still = Act.play({ style: "calm", rest: 0 }, 3), pushed = { at: t => { const s = still.at(t); return { ...s, x: s.x + .1 * t }; } }, walks = Act.play({ style: "calm", walk: { from: [-3, 0], to: [0, 0], face: 0 } }, 7);
+  for (const [name, go, seconds, want] of [["somebody stands: the feet stay", still, 3, 0], ["somebody walks and turns: the feet stay", walks, 7, 0], ["pushed over the floor: both feet slide", pushed, 2, 2]]) near(name, slides(go, seconds).length, want);
   // somebody close by behind a table: three points per arm in the picture (src/close-up/jumper.js)
   const Jumper = vm.runInNewContext("const Engine = { vec: {} };" + fs.readFileSync(path.join(here, "src/close-up/jumper.js"), "utf8") + ";Jumper"), REST = [[[240, 552], [204, 722], [258, 782]], [[500, 552], [534, 722], [490, 780]]];
   const close = (name, side, E, W, fault) => { const arms = REST.map(([S, e, w], i) => i === side ? { S, E, W } : { S, E: e, W: w }), bad = Jumper.wrong(arms), ok = fault ? bad.length === 1 && bad[0].startsWith(side ? "right" : "left") && bad[0].includes(fault) : !bad.length; if (!ok) wrong++; rows.push([ok ? "ok" : "WRONG", "behind a table: " + name, (fault ? "can not be" : "can be") + (bad.length ? ", reported: " + bad.join("; ") : "")]); };
@@ -305,4 +328,17 @@ function tricky(pose) {
   return fooled.length;
 }
 
-if (require.main === module) Rig.ready.then(() => { if (prove) { const k = known(); process.exitCode = k.wrong + tricky(k.pose) ? 1 : 0; } else process.exitCode = check() ? 1 : 0; }); else module.exports = { Rig, Act, Moves, Joints, known, tricky, movements };
+// ---- the words. People.CHOICES is what the app and the docs show: it must say the same as the tables the drawings read, or somebody picks a word that does not exist
+function listed() {
+  vm.runInContext(["drawing/face.js", "drawing/engine.js", "drawing/hand.js", "drawing/flat.js", "drawing/people.js"].map(f => fs.readFileSync(path.join(root, "src", f), "utf8")).join("\n") + "\n;Object.assign(globalThis, { Face, Hand, Flat, People });", box);
+  const { Face, Hand, People } = box, C = People.CHOICES, bad = [], of = k => C[k].of.map(q => q[0]), same = (what, a, b) => { const x = a.map(String).sort().join(", "), y = b.map(String).sort().join(", "); if (x !== y) bad.push(`${what}: the list says ${x}. The table says ${y}`); };
+  same("hold", of("hold"), Object.keys(Hand.THINGS)); same("rest", of("rest").slice(1), Object.keys(Act.rests)); same("style", of("style"), Object.keys(Act.styles)); same("mood", of("mood"), Object.keys(Face.FEELINGS)); same("move", of("move"), [...Moves.names]);
+  same("act", of("act"), [...Object.keys(Act.ARM), ...Object.keys(Act.TWO), "nod", "chin", "tiptoe", "tilt", "hi", "laugh"]); same("the measures of a face", Object.keys(C).filter(k => /size\./.test(k)).map(k => k.replace(/.*size\./, "")), [...Face.MEASURES]);
+  // every choice of a person, one after the other: it must be a person without a mistake. And a word that is not in the list must be one
+  let n = 0; const put = (k, v) => { const o = JSON.parse(JSON.stringify(People.make({}))), way = k.split("."), end = way.pop(); let q = o; for (const w of way) q = q[w] = q[w] || {}; q[end] = v; return o; };
+  for (const k in C) if (!/^(act|arm|hold|rest|style|mood|move)\b/.test(k) && C[k].of) { for (const v of of(k)) { n++; const w = People.wrong(put(k, v)); if (w.length) bad.push(`${k} "${v}": ${w[0]}`); } if (!People.wrong(put(k, "no such word")).length) bad.push(`${k} takes a word that does not exist`); }
+  console.log((bad.length ? "WRONG WORDS\n  " + bad.join("\n  ") : `People.CHOICES: ${Object.keys(C).length} settings, ${n} choices of a person tried. All the words are known.`) + "\n");
+  return bad.length;
+}
+
+if (require.main === module) Rig.ready.then(() => { if (prove) { const k = known(); process.exitCode = listed() + k.wrong + tricky(k.pose) ? 1 : 0; } else process.exitCode = check() ? 1 : 0; }); else module.exports = { Rig, Act, Moves, Keys, Joints, known, tricky, movements, slides };

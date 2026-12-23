@@ -35,7 +35,6 @@ const s6=async b=>{const j=bones(b.J,{x:296,leg:.97,hipW:.92,torso:.93,shW:.95,a
  br([[j.shR[0]+18,j.shR[1]+64],[eR[0]+34,eR[1]+10],[eR[0]+6,eR[1]+22],[eR[0]-18,eR[1]+12],[eR[0]-25,eR[1]-16],[wr[0]-22,wr[1]+2]],5.5);br([[eR[0]+10,eR[1]-10],[eR[0]+20,eR[1]-22]],3.4,1);
  br([[j.shL[0]+8,j.shL[1]+8],[j.shL[0]+20,j.shL[1]+50]],5);br([[j.shL[0]-10,j.shL[1]+78],[eL[0]-26,eL[1]-12],[eL[0]-10,eL[1]+18],[eL[0]+14,eL[1]+18],[wl[0]+22,wl[1]+20],[wl[0]+25,wl[1]+2]],5.5);br([[eL[0]+18,eL[1]-14],[wl[0]-20,wl[1]+14]],4,1);
  // hands: one clean ink line, so they stay good hands
- const inkHand=(ps,w)=>{ps=Array.isArray(ps[0][0])?ps:[ps];const D=ps.map(q=>d(q)).join("");return`<path d="${D}" fill="none" stroke="${I}" stroke-width="${w*2}" stroke-linejoin="round" mask="url(#MASK)"/>`;};
  const out=(ps,w)=>{ps=Array.isArray(ps[0][0])?ps:[ps];const i="m"+ID++,D=ps.map(q=>d(q)).join("");ink+=`<mask id="${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="1010"><rect width="600" height="1010" fill="#fff"/><path d="${D}" fill="#000"/></mask><path d="${D}" fill="none" stroke="${I}" stroke-width="${w*2}" stroke-linejoin="round" mask="url(#${i})"/>`;};
  out(hR,2.6);br([[wr[0]-23,wr[1]+3],[wr[0],wr[1]+4],[wr[0]+21,wr[1]-3]],4.5);br([[wr[0]-20,wr[1]+24],[wr[0]+20,wr[1]+17]],3.5,1);br(put([[-14,-26],[0,-34],[14,-30]],wr[0],wr[1]),2.4,1);
  // mug and hand

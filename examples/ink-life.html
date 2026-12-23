@@ -1,0 +1,14 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Ink people: with and without life</title>
+<style>body{margin:0;background:#fbf0d9}svg{display:block;width:100%;max-width:1900px;margin:auto}</style>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/ink/ink.js></script><script src=../src/ink/teyze.js></script><script src=../src/ink/cayci.js></script><script src=../src/ink/redhead.js></script><script src=../src/ink/dona.js></script>
+<script>
+// The same four films twice. Above: only the poses (life: 0). Below: with life, as every film is now. Watch it, then choose the number (docs/ink-people.md, "Life").
+const W=2080,H=1330,LIFE=[0,Ink.life],names=["teyze","cayci","redhead","dona"],{el}=Ink;
+const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H},document.body||document.documentElement);el("rect",{width:W,height:H,fill:"#fbf0d9"},svg);
+const films=LIFE.flatMap((life,r)=>{Ink.line(svg,[[40,610+r*650],[W/2,613+r*650],[W-40,610+r*650]],5);const t=el("text",{x:40,y:40+r*650,"font-size":26,fill:"#3a2a30","font-family":"system-ui,sans-serif"},svg);t.textContent="life: "+life;
+ return names.map((n,i)=>Ink.person(n,svg,{x:440+i*460,y:612+r*650,tall:480}).play({...Ink.cast[n].film,life}))});
+const at=t=>films.forEach(film=>film.at(t));at(0);
+// node tools/render.js examples/ink-life.html --frames 154 --out life.mp4
+async function frame(i){at(i/(window.FILM?.fps||24));const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(await Engine.picture(new XMLSerializer().serializeToString(svg)),0,0,W,H);return c.toDataURL("image/jpeg",.92).split(",")[1]}
+if(!navigator.webdriver&&!location.hash)(function run(){at(performance.now()/1000);requestAnimationFrame(run)})();
+</script>

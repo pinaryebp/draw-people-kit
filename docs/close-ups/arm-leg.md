@@ -102,7 +102,7 @@ How sharp the knee is. We took the turn of the outline between three quarters of
 | Front of the knee | 25 to 147 | 0.71 | 0.55 - 0.91 | 69 to 72, 16 drawings |
 | Back of the knee | 25 to 147 | 1.13 | 0.81 - 1.41 | 69 to 72, 14 drawings |
 
-The full list is in `numbers.json`.
+The full list is in [numbers/arm-leg.json](numbers/arm-leg.json).
 
 ## How to draw it
 
@@ -146,42 +146,30 @@ Lift = how far the whole arm is above level, in degrees. Bend = the bend of the 
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-Already repaired since the first look, so not in the list any more: the inner edge of the sleeve in the front view with a low arm is one full line again, from the armpit to the cuff. The wool of the sleeve now runs up to the collar, so the flat dark patch on the shoulder is gone, and the shoulder is one even curve. The corner in the side line under a high arm (front view) is gone in `366aeb5`; the picture `arm-leg-ours` still shows it.
-
-Worst first:
-
-1. A cut opens under the seat when a thigh goes forward. It is 0.08 thigh lengths deep at 10 degrees, 0.13 at 18 and 0.17 at 29. The pictures have none. It happens in everything that is drawn without `tuck` (walking, standing, gestures). With `tuck` (the recorded movements) it is already good. `sitting`, line 129 [105]: from `o.tuck?ss(mix(6,1,side),mix(20,8,side),x):ss(52,58,x)` to `ss(mix(6,1,side),mix(20,8,side),x)*(o.tuck?1:side),ss(52,58,x)`. And line 153 [129]: from `if(o.tuck)seat=sitting(` to `if(o.tuck||seat)seat=sitting(`. Tried at a thigh of 10, 18, 29, 45 and 80 degrees and from 0, 40, 65, 90, 125 and 180 degrees: the cut is gone everywhere.
-2. A closed fist opens by itself. When the finger joints bend a lot (over about 90 degrees), the code reads one of them as bent the other way. Fingers bent 78, 102 and 60 degrees give an open hand, and 70, 80 and 50 degrees too. Hand part, function `bend`, line 221 [190]: from `return dot(w,bk)>dot(u,bk)+.02?-g:g;` to `return dot3(cross3(u,w),cross3(bk,f))<-.02?-g:g;`. Tried: a closed fist in all six views. `dot3` and `cross3` (the usual dot and cross product of two directions) are needed for it.
-3. The knee is too soft, like a hose. The front takes 0.35 to 0.46 of the bend (theirs 0.71), the back 0.60 to 0.92 (theirs 1.13). Line 152 [128]: from `limb(H,K,A,thick(1),.3,thick(-1),10,grow)` to `limb(H,K,A,thick(1),.06,thick(-1),10,grow,8)`. That gives 0.73 in front and 1.16 to 1.56 behind. The study of the close-up elbows and knees asks for `.02` at the same place. `.02` is a little too sharp for the whole legs (0.79), `.16` too soft (0.61). So make one change, `.06`, for both. Tried at 14, 41, 69, 97 and 120 degrees.
-4. The fist hangs down from the arm. Its middle lies 0.12 head under the line of the forearm (theirs 0.02). Hand part, `f1`, line 227 [196]: from `mix(v,arm[i]-level0[i]*.10,hang)` to `mix(v,arm[i]-level0[i]*.10,hang)+back[i]*.36*curl`. Tried: 0.01 to 0.02 head, and from the front the fist sits in the middle of the sleeve. Not tried with a hand that carries a bag: there the wrist should stay as it is.
-5. A high arm covers the chin and the mouth from the side. That is the pose, not the drawing: in our test we held the arm straight. When a move lifts an arm in front, change the pose from upper arm 30, elbow 0 to upper arm 22, elbow 22 (rule 7). Tried: the mouth and the chin are free, the sleeve just touches the chin from below.
-6. The cuff covers the wrist. From cuff to the front of the fist is 0.32 head (theirs 0.47). `arm`, `cu1`, line 345 [218]: from `mixp(E,H,1.04)` to `mixp(E,H,.97)`. Tried together with number 4: 0.41 head.
-7. The folds behind the knee are three flat lines on top of each other, and nothing starts in the crease. Line 170 [146], in the block `if(bent>.12)`: replace the loop `for(const[t,v]of[[.47,.15],[.51,-.1],[.55,.2]])extra+=fold(...)` by the lines under this list. They draw two folds from the crease to the kneecap, with the directions and lengths that the study of the close-up knees measured. They need `meet`. Tried at 14 to 120 degrees and from six sides, with change 3. An older proposal with a fan of three strokes became a dark spot from a bend of 97 on, so do not use it.
-8. Side view, arm low: the collar ends in a loose point, and a piece of the far shoulder stands up in front of the neck with a step before the sleeve begins. The top line of the sleeve must run on over it, 0.54 head into the body, starting 0.21 head below the chin. With a level arm a small rest of it is left. `arm`, the part with `collarAt` and `join`, lines 262 to 309. Not tried, somebody is working there.
-9. Front view, arm level: a small step in the side line right under the round sleeve. Same part, not tried.
-10. The armpit line from the side is too short: about 0.45 low, 0.2 level, 0 high (theirs 0.75, 0.51, 0.44). `arm`, `from=mix(.10,.04,at)` and `open`, line 294. Not tried.
-11. After change 1 the new seat has no soft shadow at its lower end. `fill(seat,...)`, line 174 [150], paints over it: give the seat the same shaded edge as the leg.
-12. A straight standing foot is 87 degrees to the shin (theirs 90), in the air 92 to 97 (theirs about 100). Small. Let the toes hang 5 degrees more in the poses.
-
-The new lines for number 7. They stand after `const g=cross>0?1:-1;`:
-
-```
-const E=g>0?L.right:L.left,x=meet(E,E,1,13,16),C=x?x[0]:p(.5,-g),a=[(K[0]-H[0])/L.L1,(K[1]-H[1])/L.L1],q=[-g*a[1],g*a[0]],
- B=Math.atan2(Math.abs(cross),(K[0]-H[0])*(A[0]-K[0])+(K[1]-H[1])*(A[1]-K[1]))/R; // B = the bend, degrees
-for(const[w,l]of[[84-.40*B,.26+.0030*B],[66-.39*B,.32+.0016*B]]){
- const e=[0,1].map(i=>(a[i]*Math.cos(w*R)+q[i]*Math.sin(w*R))*l*.168*k);
- extra+=fill(brush([C,[C[0]+e[0]*.55,C[1]+e[1]*.55],[C[0]+e[0],C[1]+e[1]]],.0095*k,.12),cr,see(lim((bent-.12)*3,0,.6)*deep));}
-```
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | No cut under the seat when a thigh goes forward | built in another way | new hips with one outline (recipe, Hips and seat) |
+| 2 | A closed fist stays closed | **not built** | `bend` in `flat.js`: with more than 90 degrees in the middle joint a finger is read as bent the other way. Use up to 90 |
+| 3 | A knee that is not a hose | built in another way | `kneed()` |
+| 4 | The fist in line with a level forearm | **not built** | see [bends](bends.md), number 7 |
+| 5 | A high arm does not cover the mouth from the side | built in another way | by the pose: upper arm 22, elbow 22 |
+| 6 | More wrist to see before the cuff | **not built** | `cu1` is still 1.04. .97 was tried together with number 4 and looked good |
+| 7 | Two folds from the crease behind the knee | built in another way | `deepK` |
+| 8 | Side view, arm low: the collar ends clean | built in another way | the shoulder was rebuilt. Not measured again |
+| 9 | Front view, level arm: no step under the round sleeve | built in another way | same |
+| 10 | A longer armpit line from the side | built in another way | `open` in `arm` changed. Not measured again |
+| 11 | A soft shadow at the lower end of the seat | built in another way | with the new hips |
+| 12 | A standing foot at 90 degrees to the shin | **not built** | ours has 87. Too small to see |
 
 Better in ours, this stays:
 
 - Front and side agree, and near things get bigger in the right amount. Theirs do not agree.
 - Thigh and shin keep their length in every bend (knee to hem 1.02 to 1.05). Theirs shrink.
 - All leg widths are inside their spread: thigh 0.42, knee 0.32 to 0.38, shin 0.33, hem 0.32.
-- The sleeve end from the front is now 0.48 head wide (theirs 0.46), and the shoulder line falls about 20, 8 and 0 degrees (theirs 23, 8 and -3). Good.
-- Our knitted cuff with a soft puff before it. The sleeve is wider there (0.41 against 0.33 head). The study of the close-ups asks for a thinner forearm. That is a question of taste, so ask before you change it.
+- The sleeve end from the front is now 0.48 head wide (theirs 0.46), and the shoulder line falls about 20, 8 and 0 degrees (theirs 23, 8 and -3).
+- Our knitted cuff with a soft puff before it. The sleeve is wider there (0.41 against 0.33 head). The study of the close-ups asks for a thinner forearm. That is a question of taste.
 - Few and thin lines, soft shadow, natural face.
 
-Next to the study of 13 to 24 (elbow, knee, arm towards us, close by). They agree: the order fist, cuff, sleeve, shoulder; the round front and the sharp back of the knee; the folds that start in the crease; the shin that shrinks; the fist that is too big; the front that does not fit the side. The shoulder line of a level arm falls 11 there and 8 here, with a raised arm 2 and -3. That is inside the spread. The only number that differs is the knee, see change 3.
+Next to the study of 13 to 24 (elbow, knee, arm towards us, close by). They agree: the order fist, cuff, sleeve, shoulder; the round front and the sharp back of the knee; the folds that start in the crease; the shin that shrinks; the fist that is too big; the front that does not fit the side. The shoulder line of a level arm falls 11 there and 8 here, with a raised arm 2 and -3. That is inside the spread. The only number that differs is the knee.

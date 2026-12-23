@@ -17,7 +17,7 @@ Pictures: 58, 59, 60, 61, 62, 63, 64. Measured: 36 different drawings (12 heads 
 
 All pictures come from one maker. When they agree, it is one opinion and not many. Real necks are at least this wide, so a wider neck is right.
 
-A second person measured 60 of these numbers again with new points. Two kinds were corrected: the distance from the crown to the collar (it was taken at the ends of the collar and not in the middle), and the spread of the shoulder line at three quarters.
+A second helper measured 60 of these numbers again with new points. Two kinds were corrected: the distance from the crown to the collar (it was taken at the ends of the collar and not in the middle), and the spread of the shoulder line at three quarters.
 
 ## The numbers
 
@@ -126,7 +126,7 @@ Headscarf from behind. Unit: 1 = the width of the head part.
 | edge of the opening, degrees from upright | half behind | 22 | 22 - 22 | 62, 63, 64 |
 | arm width, raised arm (1 = head height) | side | 0.40 | 0.40 - 0.41 | 62, 63, 64 |
 
-All 184 lines are in `numbers.json`.
+All 184 lines are in [numbers/necks.json](numbers/necks.json).
 
 ## How to draw it
 
@@ -147,7 +147,7 @@ In our code `turn` is 180 straight from behind. `behindUs` in `src/drawing/flat.
 8. Ears from behind. Top at 0.70 and tip at 1.0 to 1.05 head widths under the crown. They stick out about 0.05 of a head width on each side. We see the back of the ear only: one outline and one soft inner line. In the code: `EAR180`.
 9. Ear at three quarters from behind. It sits at 0.66 of the head depth, counted from the back of the head, and between 0.48 and 0.74 of the head height. It gets narrow there, and we see its back edge. Our `EAR135` does this.
 10. Neck at three quarters from behind. Draw the front line nearly upright (3 degrees) and let the back line lean out 11 to 16 degrees at the bottom. The face sticks out 0.31 of the head depth in front of the neck, and the jaw line starts under the ear.
-11. Looking back over the shoulder. Turn the body to 150 and the head 30 degrees back towards us. That is what the pictures show, and it looks more natural than turning the whole person to 120. We have both joints already: `src/skeleton/moves.js` line 62 gives 38 percent of the turn to `Neck` and the rest to `Head`.
+11. Looking back over the shoulder. Turn the body to 150 and the head 30 degrees back towards us. That is what the pictures show, and it looks more natural than turning the whole person to 120. We have both joints already: `src/skeleton/moves.js` gives 38 percent of the turn to `Neck` and the rest to `Head`.
 12. Hood. From behind it is a bowl: the edge near us is low, the edge on the other side is high, and there is a soft bump on each side of the neck, 0.92 of a head width apart. The near edge is 0.10 lower than the bumps. The bag under it hangs 0.47 of a head width. Use the numbers in "Ours today", number 4, with `t=ss(130,150,Math.abs(cam0))` between the two sets.
 13. Bob (we have none yet). Widest place 1.17 head widths wide, 0.92 under the crown. Lower edge 1.21 under the crown, 0.8 wide, and rounded in at the corners. It ends above the collar and does not lie on it. The neck shows for 0.2 to 0.3 of a head width. Only the tip of the jaw can be seen. Hair covers the ear.
 14. Low bun (only if we want one next to our high bun). A circle of 0.47 of the head width. Its top is 0.75 and its bottom 1.23 head widths under the crown. The bottom of the bun is level with the place where the jaw meets the neck.
@@ -174,13 +174,25 @@ In our code `turn` is 180 straight from behind. `behindUs` in `src/drawing/flat.
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number. See `necks-ours.jpg`: "today" above, "tested" below.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-Changes 1 to 6, 8 and 9 were repaired first. They stay in this list so that you can check the numbers.
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | Collar from behind hangs lowest in the middle | built | `RING` and `crew` in `flat.js` |
+| 2 | Neck wider from behind | built | `NW`: `.0395` in front to `.050` behind. A person with their own `neckWide` keeps it |
+| 3 | No step between collar and sleeve | built | the `hull` in `yoke` |
+| 4 | Hood stays under the neck | built | the hood part of `flat.js`, values for `behindUs` |
+| 5 | Headscarf from behind: soft rolls, not flat rings | built | `rolls` in `flat.js` |
+| 6 | Lash and brow fade later, no blank face at 124 to 135 degrees | built | `away(...)` in `face.js` |
+| 7 | Shoulder line does not jump when somebody begins to bend | built | the `hull` in `yoke` |
+| 8 | Short hair ends nearly straight at the neck, no zigzag | built in another way | `NAPE180` stayed, its middle points are moved when it is drawn |
+| 9 | Bigger ears from behind | built | `bigEar` in `face.js` |
+| 10 | Smaller heads | **not built** | a choice. Ours are as big as in the pictures. `headSize: .94` looks natural too; with .88 the neck looks long |
+| 11 | A raised arm covers the face with a headscarf, from the side | **not built** | it is the pose, not the drawing: the upper arm must go up to 180 degrees |
 
-Number 7 came after that. Number 10 is a matter of taste, and number 11 needs no change in the drawing.
+Measured when the changes were tried:
 
-| what (1 = head width) | today | with the changes | pictures |
+| what (1 = head width) | before | with the changes | pictures |
 |---|---|---|---|
 | neck width, short hair | 0.51 | 0.57 | 0.59 |
 | neck width, bun | 0.39 | 0.44 | 0.47 |
@@ -195,21 +207,7 @@ Number 7 came after that. Number 10 is a matter of taste, and number 11 needs no
 | distance between the highest points of the hood | 0.51 | 0.79 | 0.92 |
 | scarf cloth on the back, below the head part | 0.36 | 0.68 | 0.67 |
 
-1. The collar goes up in the middle and covers the neck. `src/drawing/flat.js` line 238, `RING`: last number of `inR` from .70 to -.25, last number of `outR` from .30 to -.30. This is the biggest win and it is two numbers. Do not go lower: with -.60 and -.50 it hangs too deep.
-2. The neck is too thin from behind. `src/drawing/flat.js` line 313, `NW`: from `(who.neckWide??(.0395+.0085*B))` to `(who.neckWide??(mix(.0395,.050,behindUs)+.0085*B))`. A person with an own `neckWide` keeps it. With this our necks come to the lower end of the spread in the pictures, not to the middle.
-3. The shoulder line has a step between collar and sleeve. `src/drawing/flat.js` line 243 to 245, the `hull` in `yoke`: add four points for each arm on the circle of the shoulder, at -10, 0, 10 and 20 degrees from straight up, counted to the outside. Centre `view(ARM3[s].S)`, radius `.0465*(1+.13*B)*k*grow(C[2])`. Stop at 20 degrees. With 40 degrees or whole circles you get balls and notches.
-4. The hood climbs over the neck. `src/drawing/flat.js` line 266, only the values from behind (`behindUs` = 1). Each pair is front, back:
-   - turn 150 to 180: `I` from 1.374, 1.468 to 1.447, 1.412. `O` from 1.336, 1.396 to 1.418, 1.374. `T3` from 1.366, 1.466 to 1.444, 1.430.
-   - turn 130: `I` 1.435, 1.425. `O` 1.396, 1.396. `T3` 1.436, 1.436. Lower, or the far side touches the jaw.
-   - between them: `ss(130,150,Math.abs(cam0))`. Drawn at 100, 110, 118, 128, 138, 150 and 165: no jump.
-   - line 285, `inside`: from 1.374, 1.450 to the same two values as `I`.
-5. The scarf from behind is two flat rings. `src/drawing/flat.js` line 308, `rolls`: lowest roll -.38 to `mix(-.38,-1.3,behindUs)`. Second roll: add `mix(.55,0,behindUs)` to its upper ring and change -.12 to `mix(-.12,-.5,behindUs)`. Third roll: leave it out when `behindUs>.98`. Drawn at 100, 110, 118, 128, 138, 150 and 165, also with the head down and up: no jump and no hole. At 180 the two ends of each roll are a bit pointed. They look better when both edges come together at the ends.
-6. At turn 124 to 135 the face has a nose and lips but no eye and no brow, so it looks blank. `src/drawing/face.js` line 471: the lash fades with `away(120,133)`. Later is better, about `away(126,136)`, with the tip of the brow as long. Not tested here. Built later with `away(124,135)` for the lash and `away(112,134)` for the brow. Leave `away120` (line 156) as it is: other values (110, 116 and 122 instead of 103) were tested and are worse.
-7. Still open. When somebody starts to bend forward, seen from behind, the shoulder line jumps up beside the neck between 14 and 14.5 degrees. With the new low collar you see it: the jumper stands above its own collar. `src/drawing/flat.js` line 245, end of the `hull` in `yoke`: from `...(crew||[]).map(q=>mixp(q.at,q.up,.3))` to `...(crew||[]).map((q,i)=>mixp(outR(cam+(i/12-1)*mix(84,50,behindUs)),mixp(q.at,q.up,.3),bow))`. Tested at a bend of 14, 14.5, 16, 18, 20, 23, 27 and 32 degrees, turns 180 and 145: no jump left. That the collar goes up in the middle when somebody bends (the .55 in line 240) is right, because then we look at it from above.
-8. The short hair ends in a zigzag at the neck. `src/drawing/face.js` line 328: multiply the 5 and 6.5 by .35. Line 135, `NAPE180`: middle points from `[-37,53],[-18,51],[0,54],[18,51],[37,53]` to `[-37,54],[-18,51.5],[0,50.5],[18,51.5],[37,54]`. Tested.
-9. The ears from behind are a bit small and hide in the hair (0.29 high, pictures 0.35). `src/drawing/face.js` line 132, `EAR180`: from `mirror(EAR(0))` to `mirror(EAR(0)).map(([x,y])=>[x+3.5*Math.sign(x),12+(y-12)*1.16])`. Tested, small but good.
-10. Head size. Our heads are as big as in the pictures: 0.45 of the shoulders for the man (pictures 0.46) and 0.57 for the woman (pictures 0.57). Both are bigger than real people. So the wish for smaller heads is a choice, and these pictures do not answer it. `headSize` in `src/drawing/flat.js` line 260, `unit`, is the person's own factor (`who.headSize`, 1 if it is left out). With .94 it gets 0.43 and 0.53, and that looks natural from behind, from the front and from the side. With .88 the neck looks long.
-11. Raised arm with a headscarf, from the side. The arm near us covers the face when it does not go up far enough. This is the angle of the arm and not the drawing: with `UpperArm` at 160 forward the face is hidden, at 170 half of the cheek is hidden, at 180 only a part of the cheek, and at 190 the face is free as in the pictures. A real arm stops at about 180, so use 180 and do not change `flat.js`.
+That the collar goes up in the middle when somebody bends is right: then we look at it from above.
 
 What ours does better, and what stays:
 
@@ -217,5 +215,5 @@ What ours does better, and what stays:
 - The clean face line without an eye at 140 to 150.
 - Slim faces and soft jaws, few and soft folds.
 - The dark cap under the scarf, so hair never shows.
-- The slope of the scarf round the neck (26 to 27 degrees, pictures 24 to 26) and the distance from the chin to the cloth when she looks down, level and up (0.35, 0.54 and 0.71, pictures 0.38, 0.56 and 0.67).
+- The slope of the scarf round the neck (26 to 27 degrees, pictures 24 to 26) and the distance from the chin to the cloth when somebody looks down, level and up (0.35, 0.54 and 0.71, pictures 0.38, 0.56 and 0.67).
 - The high bun. It is our own design.

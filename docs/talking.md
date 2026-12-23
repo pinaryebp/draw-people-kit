@@ -33,6 +33,22 @@ for `Face.draw` or for the `face` of `Flat.person`. A line written by hand works
 The words in brackets are parameters of `Face.draw`. Lips and chin are two numbers: `part` opens the lips, `jaw` takes the chin down.
 All mouths on all people, from the front, half turned and from the side, and with a feeling: `sheets/mouths.html`. Ready ones for a still picture: `Face.MOUTHS` (A, E, O, OO, F, L, M, neutral, happy).
 
+## Two lists, the same letters, other mouths
+
+`Face.MOUTHS` is named by the **sound** and is for a still picture. `Talk.SHAPES` has the **letters of Rhubarb** and is for a film. "A" is open in the first and closed in the second.
+
+| Sound | `Face.MOUTHS` | `Talk.SHAPES` |
+| --- | --- | --- |
+| "ah" | `A` | `D` |
+| "ee" | `E` | `B` |
+| "eh" | none, take `E` | `C` |
+| "aw" | `O` | `E` |
+| "oo", w | `OO` | `F` |
+| f, v | `F` | `G` |
+| l | `L` | `H` |
+| m, b, p | `M` | `A` |
+| rest | `neutral` | `X` |
+
 ## What we learned
 
 - **Mouths run into each other.** One shape glides to the next in about 0.09 s (two frames). The lips are 0.05 s earlier than the jaw. Jumping from shape to shape looks like a puppet.

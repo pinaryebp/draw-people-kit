@@ -187,7 +187,10 @@ void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 a=vc.rgb;float glo
  // where a bone is: {at, along, m} in metres, in the person's own space (x = their left, y = behind them, z = up)
  const where=(pose,...names)=>{const M=bones(pose);return names.map(n=>({at:spot(M[at[n]]),along:[...M[at[n]].slice(4,7)],m:M[at[n]],rest:rest[at[n]]}));};
  const LOOK=[0,-.021,1.552,.113];
+ // a wrong word stops here, with the right ones in the error: oneOf("wavee", ["wave", "nod"], "act") -> No act "wavee". Did you mean "wave"? There are: wave, nod. A good word comes back as it is
+ const oneOf=(word,list,what,more="")=>{if(list.includes(word))return word;const w=String(word).toLowerCase(),far=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,r[j]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=n;}return r[b.length];},near=list.map(n=>[far(w,String(n).toLowerCase()),n]).sort((a,b)=>a[0]-b[0])[0];
+  throw Error(`No ${what} ${typeof word==="string"?`"${word}"`:word}.${near&&near[0]<=Math.max(1,Math.min(3,w.length/3))?` Did you mean "${near[1]}"?`:""} There are: ${list.join(", ")}.${more?" "+more:""}`);};
  // who holds what: "mug" = in the right hand, "phone" and "open book" = in both, { L: "bag", R: { what: "mug", colour: "#c33" } } = as you say. Gives { L, R } with the names of Hand.THINGS
  const hands=h=>{const name=t=>t&&(t.what?{...t,what:name(t.what)}:t.replace(/ (\w)/g,(_,c)=>c.toUpperCase())),t=name(typeof h==="string"||h?.what?h:""),q=t?.what||t;if(q)return/^(phone|openBook)$/.test(q)?{L:t,R:t}:{R:t};return Object.fromEntries(Object.entries(h||{}).filter(([,v])=>v).map(([s,v])=>[s,name(v)]));};
- return{ready,draw,hands,clip,stand,walk,blend,steps,where,mix:(a,b,t)=>a+(b-a)*t,soft,LOOK,parts:P.map(p=>p.n),bones:B.map(b=>b.n)};
+ return{ready,draw,hands,oneOf,clip,stand,walk,blend,steps,where,mix:(a,b,t)=>a+(b-a)*t,soft,LOOK,parts:P.map(p=>p.n),bones:B.map(b=>b.n)};
 })();

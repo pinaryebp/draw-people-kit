@@ -1,7 +1,7 @@
 # What the close-up pictures teach
 
 74 close-up reference pictures were measured, drawing by drawing. Each page here has the same five parts: what we see, the
-numbers, how to draw it, what not to copy, and what our own drawings did at that moment.
+numbers, how to draw it, what not to copy, and what of it is built in our own drawings.
 
 Read the page of a part before you change how that part is drawn. "How to draw it" has the rules; `numbers/` has every single
 measurement behind them.
@@ -24,12 +24,11 @@ measurement behind them.
   also checked against how a real body works.
 - Pictures make mistakes. "Do not copy" lists them for each part.
 - Every part was measured once, then measured again by somebody who had not seen the first numbers being made.
-- "Ours today" is a diary of 23 December 2026. Much of it is built since: look at the code, and do not follow it as a list of things to do.
+- "Ours today" says for each point whether it is built, built in another way, or not built and why. It was checked against the code on 23 December 2026. A number in the code wins over a number here.
 
 ## The pictures
 
-They are not in this project. The numbers only say which picture a measurement comes from. A name like `shoes-3.jpg` is a
-copy with the measurements drawn on it, `shoes-ours.jpg` is our own drawing from that day. Those pictures are not here either.
+They are not in this project. The numbers only say which picture a measurement comes from.
 
 | Number | What it shows |
 |---|---|

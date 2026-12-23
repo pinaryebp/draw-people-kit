@@ -49,7 +49,7 @@ Ink.add("dede", {
   start: {},
   "in my day": { armR: 60, elbowR: 100, handR: "point", talk: 1, browTurn: 1.2, brows: -8, lookX: .4 },
   "get off my wall": { armR: 74, elbowR: 90, handR: "punch", browTurn: -.2, brows: 4, tremble: 1, talk: .8, lean: 3, armL: 10, elbowL: 85 },
-  "my back": { toR: "hip", handR: "rest", lean: 5, armL: 14, elbowL: 85, blink: 1, mouth: "sad", browTurn: 1.4, headDown: 6 },
+  "my back": { toR: "hip", handR: "rest back", lean: 5, armL: 14, elbowL: 85, blink: 1, mouth: "sad", browTurn: 1.4, headDown: 6 },
   "good boy": { armR: 30, elbowR: 60, handR: "open", mouth: "smile", browTurn: 1.3, eyes: -.3 },
  },
  film: { do: [[0, "start"], [.8, "in my day", .4], [2.6, "get off my wall", .2], [4, "my back", .3], [5.2, "start", .4]], blink: [.4, 2.2, 5.6], loop: 6.4 },

@@ -54,7 +54,7 @@ Ink.add("nephew", {
  spots: { up: [440, 770], legs: [440, 1212], head: [440, 480], eL: [362, 190], eR: [428, 188], eLp: [362, 190], eRp: [428, 188], brows: [410, 140], browL: [438, 128], browR: [360, 126], cheek: [450, 304], mouth: [378, 330], nose: [380, 250] },
  front: "L", // his free arm for the poses that everybody has
  arms: {
-  L: { shoulder: [382, 548], out: -1, upper: 176, fore: 158, wide: [84, 82, 68], hand: 1, colour: "jumper", cuff: "cuffs", band: "stripe", loose: "rest", raised: "open", thumbs: "thumb back", angry: "punch back", "thumbs down": "thumb", "by the handle": "handle back", places: { hip: [322, 696], heart: [366, 650], mouth: [330, 420] } },
+  L: { shoulder: [382, 548], out: -1, upper: 176, fore: 158, wide: [84, 82, 68], hand: 1, colour: "jumper", cuff: "cuffs", band: "stripe", loose: "rest back", raised: "open", thumbs: "thumb back", angry: "punch back", "thumbs down": "thumb", "by the handle": "handle back", places: { hip: [322, 696], heart: [366, 650], mouth: [330, 420] } },
   R: { shoulder: [508, 540], out: 1, upper: 168, fore: 152, wide: [80, 78, 66], hand: .95, colour: "jumper", cuff: "cuffs", band: "stripe", loose: "hook palm", raised: "palm", thumbs: "thumb back", places: { hip: [584, 696], heart: [470, 640], mouth: [430, 440] } },
  },
  shakes: "L",
@@ -64,7 +64,7 @@ Ink.add("nephew", {
   head: { range: [-10, 10], moves: [["head", { turn: 1 }]] },
   headDown: { range: [-6, 18], moves: [["head", { y: 1 }]] },
   brows: { range: [-18, 8], moves: [["brows", { y: 1 }]] },
-  browTurn: { range: [-1.2, 1.2], moves: [["browL", { turn: 14 }], ["browR", { turn: -14 }]] }, // - = angry, 0 = as drawn, 1 = worried
+  browTurn: { range: [-1.2, 2], moves: [["browL", { turn: 14 }], ["browR", { turn: -14 }]] }, // - = angry, 0 = as drawn, 1 = worried
   eyes: { range: [-.4, .25], moves: [["eL", { wide: 1, high: 1 }], ["eR", { wide: 1, high: 1 }]] },
   blink: { range: [0, 1], moves: [["eL", { high: -.94 }], ["eR", { high: -.94 }]] },
   lookX: { range: [-.6, 1], moves: [["eLp", { x: 17 }], ["eRp", { x: 17 }]] },
@@ -82,6 +82,8 @@ Ink.add("nephew", {
  },
  rest: { lean: 6, armL: 42, elbowL: 113, wristL: 8, handL: "open", holdL: "", armR: 45, elbowR: -47, wristR: 0, handR: "hook palm", holdR: "simit" },
  poses: {
+  // his own shrug: he stands sideways, so an arm behind his back would bend the wrong way. Both hands go to the front, thumbs up
+  shrug: { armR: -24, elbowR: -92, wristR: 26, armL: 20, elbowL: 52, wristL: -20, handR: "raised", handL: "raised", holdR: "", holdL: "", shoulderR: 30, shoulderL: 30, mouth: "sad", head: 7, brows: -8, browTurn: 1 },
   start: {},
   startled: { lean: 10, crouch: 4, head: 4, headDown: 6, armL: 49, wristL: 2, armR: 40, wristR: 6, eyes: .12, brows: -10, mouthOpen: .25, mouthWide: .05 },
   scared: { lean: 12, crouch: 8, head: 5, headDown: 16, tremble: 1, armL: 51, armR: 37, eyes: .12, brows: -12, mouthOpen: .2 },

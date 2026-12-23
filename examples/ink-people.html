@@ -37,6 +37,6 @@ amca.play({loop:LONG,blink:[4,6.6],do:[
 const at=t=>{amca.at(t);teyze.at(t);nephew.at(t)};
 at(0);
 // node tools/render.js examples/ink-people.html --frames 192 --out ink-people.mp4
-async function frame(i){at(i/24);const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(await Engine.picture(new XMLSerializer().serializeToString(svg)),0,0,W,H);return c.toDataURL("image/jpeg",.94).split(",")[1]}
+async function frame(i){at(i/(window.FILM?.fps||24));const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(await Engine.picture(new XMLSerializer().serializeToString(svg)),0,0,W,H);return c.toDataURL("image/jpeg",.94).split(",")[1]}
 if(!navigator.webdriver){const go=ms=>{at(ms/1000);requestAnimationFrame(go)};requestAnimationFrame(go)}
 </script>

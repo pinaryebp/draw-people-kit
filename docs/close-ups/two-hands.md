@@ -14,7 +14,7 @@ This is one picture, so it is one opinion. "From - to" below is his right side a
 - On the cheeks: only the fingers lie on the face. The palms are lower, beside the neck. Eyes, nose and mouth stay free.
 - The shoulders do not go up or forward in any of the six. The elbows do all the work.
 - When a hand goes to the face the elbow comes towards us, so the upper arm looks short.
-- Our clap was the biggest mistake (repaired since, see Ours today): our hands cross like wings and never lie palm on palm.
+- Our clap was the biggest mistake: the hands crossed like wings and never lay palm on palm. It is repaired.
 - Crossed arms, pressed hands, low hold and hands on the cheeks were new for us. This study has tested numbers for all four.
 
 ## The numbers
@@ -205,9 +205,9 @@ Which hand, which side, and what lies on what (from back to front).
 
 ## How to draw it
 
-All values in this part are for our own code and were tried on our people as still pictures: the woman with the bun from the front, at 30 and at 60 degrees (clap, pressed, low and crossed also at -30), the broad man with the quiff and the woman with the scarf from the front. They were tried twice, in two separate builds, and both gave the same picture. Since then they are built and tried in motion: where a number in `TWO` (`src/skeleton/acting.js`) is another one, the code is right. See `two-hands-ours.jpg`.
+All values in this part are for our own code and were tried on our people as still pictures: the woman with the bun from the front, at 30 and at 60 degrees (clap, pressed, low and crossed also at -30), the broad man with the quiff and the woman with the scarf from the front. They were tried twice, in two separate builds, and both gave the same picture. Since then they are built and tried in motion: where a number in `TWO` (`src/skeleton/acting.js`) is another one, the code is right.
 
-1. Give the two hands a place, and let the elbows follow. Do not turn the arms by hand until the hands meet. The code can do this already for a phone in both hands: `TYPE` in `src/drawing/flat.js`, line 181. Make the same branch for "two hands that meet" and let it set `ARM3[s].E`, `ARM3[s].H`, `ARM3[s].off`, `ARM3[s].z`, the shape, `f` and `d`. The code that was tried stands at the end of this page.
+1. Give the two hands a place, and let the elbows follow. Do not turn the arms by hand until the hands meet. The code does it: `TYPE` in `src/drawing/flat.js` for a phone in both hands, `pose.Meet` with the table `TWO` in `acting.js` for two hands that meet.
 2. Why in the drawing and not in the skeleton: the drawn arms are narrower than the bones. Each drawn wrist comes 32 mm further in on the slim woman and 14 mm on the broad man. Two hands that just touch in the skeleton are 65 or 29 mm too close in the drawing.
 3. Use this table. H = place of the wrist, from the middle between the two drawn shoulder joints. Pole = the way the elbow points, from the shoulder. f = where the fingers point. d = where the back of the hand looks. Every value is [to his own side, to the front, up]. H is in metres (our head is 0.2444 m). Because all values belong to the chest, the pose stays right at every turn of the body.
 
@@ -278,19 +278,19 @@ On the broad man the elbows bend 2 to 6 degrees less, and no wrist goes over .68
 
 ## Ours today
 
-This list is from our diary of 23 December 2026: what our own drawings did that day, and what we tried. Much of it is built since then, so search for the code and do not trust a line number. All seven points are built: the table `TWO` in `src/skeleton/acting.js`, the finger shapes in `src/drawing/hand.js`, the order and the weave in `src/drawing/flat.js`.
+Checked against the code on 23 December 2026. Search for the name in `code letters`, not for a line number.
 
-1. Clap: the hands cross like wings and never lie palm on palm. When they meet (picture 18.5 of the move, at 24 a second) the left palm leans 31 to one side and the right palm 52 to the other, so 83 between them. In the picture that is 16, and the fingers are parallel. We see two backs with spread, curled fingers. Where: `tools/moves-list.js` line 34, "clap", drawn by `hand` in `src/drawing/flat.js` line 188. Change: hands from the skeleton → hands from rule 3 and 4. Fingers: `curl` .2 and no `open` → shapes clapR and clapL (a shape given this way replaces both). The clip, `rate`, `again` and the mood stay.
-2. Clap: the front hand swaps. The two arms differ only 4 to 12 mm in depth, and in this move the body turns 2 degrees by itself. So the sort turns over: the right arm is in front until picture 19.5, the left arm from 20 to 24, and at 20 and 20.5 the hands still lie over each other (wrists .18 and .22 m apart). Exactly from the front (turn 0) it does not happen, at -1 and -2 it does. Where: `src/drawing/flat.js` line 334, `arms=[arm("L"),arm("R")].sort((p,q)=>p.z-q.z)`. Change: sort by depth → the front arm of the pose first (right for this clap), and depth only when the pose names none. See rules 9 and 10.
-3. Crossed arms: there is no such move, only a test pose in `tools/check-joints.js`, line 255. Drawn as it is, both hands stick out past the other arm and nothing goes under. Change: new pose with the two crossed lines of rule 3 and the weave of rule 11. The order at the end of `src/drawing/flat.js` (`over.map(...)`) can only draw complete arms, so the weave is new code.
-4. Peek-a-boo: the fingertips of the two hands cross at the hairline, and at 30 degrees the far eye is free and open. Where: `tools/moves-list.js` line 32. Change, both arms, in the order that file uses (out, back, up): U [.30, -.95, -.06] → [.26, -.95, -.16], F [-.60, .34, .72] → [-.45, .57, .68]. These four values are worked out from our trial and not tried in the move itself. Better: use the eyes line of rule 3, that one is tried. Eyes: `blink.L` and `blink.R` 0 → 1 while the hands are there.
-5. Hands pressed: only a test pose. The fingers are spread and cross each other. Change: H, f and d of the pressed line, fingers → shape flat.
-6. Hands on the cheeks: no pose at all. A first try with the arm target of the test tool put the hands too low and over the mouth. Change: the cheeks line. H .090 above the shoulder line, .060 from the middle, fingers up and back.
-7. Holding low: only a test pose. The lower hand is nearly hidden and both wrists hang at the hem of the jumper. Change: the low line. The left hand 14 mm lower and 30 mm further back than the right, so we see both.
+| | What | Status | Where, or why not |
+|---|---|---|---|
+| 1 | Clap: palm on palm, the same way up | built | `TWO.clap` in `acting.js`, shapes in `hand.js` |
+| 2 | Clap: the front hand never swaps | built | the pose names the hand in front |
+| 3 | Crossed arms, one hand in and one hand out | built | `TWO.cross`, the weave in `flat.js` |
+| 4 | Peek-a-boo: both eyes covered, also half turned | built | `TWO.peek` |
+| 5 | Hands pressed together | built | `TWO.pray` |
+| 6 | Hands on the cheeks | built | `TWO.cheeks` |
+| 7 | Hands folded low, both to be seen | built | `TWO.fold` |
 
-Already solved, so not in the list any more:
-
-- The sleeve shadow over the edge of the scarf in peek-a-boo. The code cuts the sleeve along the arm (`piece`, `fore` and `end`, lines 358 to 361) and the edge is clean.
+How it works: the pose gives the two hands a place on the body (`pose.Meet`), the elbows follow, and the pose says which arm is in front. There is a heart with two hands as well (`TWO.hearts`).
 
 What ours does better, this stays:
 
@@ -304,18 +304,3 @@ Not sure yet:
 - Finger bends are judged by eye.
 - The shoulder joints, and the left wrist in the crossed arms, are hidden and estimated.
 - The new poses are only tried as still pictures. The way into a pose, the moment of the front arm change (-10) and the moment the far arm goes behind the head (45 and 20) must be looked at in a film.
-
-The new branch that was tried. It stands right after `TYPE` in `src/drawing/flat.js`. `o.meet` = the pose for this picture: `{R:{H,pole,f,d,shape}, L:{H,pole,f,d,shape}, front:"R"}`, with the values of rule 3 and the shapes of rule 8.
-
-```
-const MEET=o.meet&&(()=>{const add3=(a,z,t)=>a.map((v,i)=>v+z[i]*t),len=v=>Math.hypot(...v),unit=v=>{const l=len(v)||1;return v.map(a=>a/l);},level=v=>unit([v[0],v[1],0]),
- F=level(turned(b.Chest,[0,-1,0])),X=level(turned(b.Chest,[1,0,0])),C=ARM3.L.S.map((v,i)=>(v+ARM3.R.S[i])/2),r={};
- for(const s of["L","R"]){const m=s==="L"?1:-1,A=ARM3[s],P=o.meet[s],vec=v=>add3(add3(add3([0,0,0],X,m*v[0]),F,v[1]),[0,0,1],v[2]),
-  l1=len(add3(A.E,A.S,-1)),l2=len(add3(A.H,A.E,-1)),H=add3(C,vec(P.H),1),to=add3(H,A.S,-1),D=Math.min(len(to),.985*(l1+l2)),dir=unit(to),a=(l1*l1-l2*l2+D*D)/(2*D),
-  p=vec(P.pole),q=unit(add3(p,dir,-(p[0]*dir[0]+p[1]*dir[1]+p[2]*dir[2])));
-  A.E=add3(add3(A.S,dir,a),q,Math.sqrt(Math.max(0,l1*l1-a*a)));A.H=H;A.off=add3(H,b["Hand."+s].at,-1);A.z=(view(A.E)[2]+view(H)[2])/2;
-  r[s]={shape:P.shape,f:unit(vec(P.f)),d:unit(vec(P.d))};}
- return r;})(),HANDS=TYPE||MEET;
-```
-
-In `hand` (line 188): `shape=TYPE?TYPE[s].shape` → `shape=HANDS?HANDS[s].shape`, `see3(TYPE?TYPE[s].f:f1)` → `see3(HANDS?HANDS[s].f:f1)`, the same for `d`, and `armLength:TYPE?.2:.36` → `armLength:HANDS?.2:.36`. The phone itself stays with `TYPE`. In line 334: `sort((p,q)=>p.z-q.z)` → `sort((p,q)=>MEET?(p.s===o.meet.front)-(q.s===o.meet.front):p.z-q.z)`. In line 341: `const over=before.filter(a=>a.high||...)` → `const over=before.filter(a=>MEET?!o.meet.under?.includes(a.s):a.high||...)`, where `under` names the far arm that goes behind the head (rule 13). For crossed arms `front` is the left arm, and the weave of rule 11 comes on top of that. Make the cut pieces of the weave before the last line of the file puts `defs` together, or they are not cut at all.
