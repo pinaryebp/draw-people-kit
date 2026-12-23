@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Does Toonbox still work? Makes both pages as the app does (tools/one-file.js), opens them in Chrome on three screens and tries them:
+// Does Toonbox still work? Makes both pages with tools/one-file.js, opens them in Chrome on three screens and tries them:
 //   node tools/check-app.js              about a minute. Exit 0 = everything works, 1 = something does not, 2 = it could not check (no Chrome)
 //   node tools/check-app.js --pictures out/     also keeps a picture of every screen, to look at
-// It does not look at the drawings (tools/check.js does) and not at the server (sign in, saving on the volume).
+// It does not look at the drawings (tools/check.js does that).
 // Needs Node 22 or newer and Chrome or Chromium (or set CHROME=/path/to/it).
 const { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const ROOT = path.join(__dirname, ".."), at = process.argv.indexOf("--pictures"), out = at > 0 ? path.resolve(process.argv[at + 1] || "app-pictures") : "", wait = ms => new Promise(r => setTimeout(r, ms));
-const chrome = process.env.CHROME || ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "/opt/pw-browsers/chromium"].flatMap(n => path.isAbsolute(n) ? [n] : (process.env.PATH || "").split(path.delimiter).map(d => path.join(d, n))).find(f => fs.existsSync(f));
+const chrome = process.env.CHROME || ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].flatMap(n => path.isAbsolute(n) ? [n] : (process.env.PATH || "").split(path.delimiter).map(d => path.join(d, n))).find(f => fs.existsSync(f));
 if (!chrome) { console.error("COULD NOT CHECK: no Chrome or Chromium found. Set CHROME=/path/to/it"); process.exit(2); }
 const SCREENS = [[390, 844, "phone"], [360, 640, "small phone"], [1440, 900, "computer"]];
 

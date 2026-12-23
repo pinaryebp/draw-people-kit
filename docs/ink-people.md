@@ -30,7 +30,7 @@ film.at(2.5);                                                           // the s
 who.thing("R");                                                         // { what, x, y, wide, high }: the middle and the size of what that hand holds now, in the numbers of the svg. null = an empty hand
 ```
 
-In a program with `import` (a site made with a build tool, or `<script type="module">`): `import { Ink } from "./src/ink/index.mjs"`, or `from "draw-people/ink"` when the repo is a package there. The rest is the same.
+In a program with `import` (a site made with a build tool, or `<script type="module">`): `import { Ink } from "./src/ink/index.mjs"`, or `from "draw-people-kit/ink"` when the repo is a package there. The rest is the same.
 
 - `flip: true` turns somebody to the other side. `colours: { scarf: "#345" }` changes a colour; the names are in `colours` in the file of the character. A colour is `#rgb` or `#rrggbb`. A wrong name, colour, pose or option stops with an error that says what is right.
 - `layers: { armL: 1, cap: -1 }` moves a part so many places forward (plus) or back (minus) among its neighbours in the drawing, in every pose. `who.order` lists the parts of this person that can move, each with its `place` and `of` how many. A wrong name stops with the right ones. An arm you moved by hand stays there: it does not come in front of the face any more for `"mouth"` or `"cheek"`.

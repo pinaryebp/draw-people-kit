@@ -202,8 +202,8 @@ A white cuff looked like a bandage: a cuff has the colour of its sleeve.
 | Way | Why it went | Still useful |
 | --- | --- | --- |
 | Heads from balls and tubes | an egg, old, or a monkey. Repairs never ended | no |
-| A real 3D head model, painted like a cartoon | good from the side, stiff and shaded from the front. Flat was wanted | in the history of the repo (README says where) |
-| One painted portrait, copied closely | front and side only, nothing to move | same place |
+| A real 3D head model, painted like a cartoon | good from the side, stiff and shaded from the front. Flat was wanted | no |
+| One painted portrait, copied closely | front and side only, nothing to move | no |
 | A whole 3D person as the picture | looks like a doll | yes: it is the hidden skeleton |
 | An AI picture cut up and moved | pretty, but wrong hands and rounds of repairs | for looks only |
 | A true 45 degree head and more heads in between | squeezed far eye, odd faces | no |

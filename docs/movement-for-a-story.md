@@ -146,7 +146,7 @@ function holdOut(s, t, from = 1, to = 3.4) {          // s = go.at(t)
 **The joints, without a picture.** Ready moves and gestures: `node tools/check-joints.js`. It does not know your plan, so ask for your own. Save this outside the repo and run it with `node`. Nothing printed but "checked" is good:
 
 ```node
-const { Rig, Act, Moves, Keys, Joints } = require("/path/to/draw-people/tools/check-joints.js");
+const { Rig, Act, Moves, Keys, Joints } = require("/path/to/draw-people-kit/tools/check-joints.js");
 Rig.ready.then(() => {
   const go = Act.play({ style: "calm", look: [[0, 0]], act: [[.8, "hearts", { for: 2.4 }], [1.5, "nod"]] }, 6);   // your plan, without moods by name: they need the page
   let before;

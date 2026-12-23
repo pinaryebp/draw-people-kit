@@ -1,5 +1,5 @@
 // The ink people for a program with "import" (a site made with a build tool, or <script type="module">). Pages with <script src> do not need this file.
-//   import { Ink } from "draw-people/ink";  const who = Ink.person("teyze", svg, { x: 400, y: 900, tall: 600 });
+//   import { Ink } from "draw-people-kit/ink";  const who = Ink.person("teyze", svg, { x: 400, y: 900, tall: 600 });
 // Drawing needs a page (document). Without a browser: load() in tools/look.js.
 import "./ink.js";
 import "./teyze.js";

@@ -23,10 +23,10 @@ There are two groups of people. Choose one for a scene, never both.
 
 ## Toonbox
 
-The app in `app/`. It works without internet. Somebody with Node (or any AI agent) makes one page of it, once:
+The app in `app/`. It works without internet. Somebody with Node (or any AI agent) makes two pages of it, once. Keep them in the same folder:
 
 ```
-node tools/one-file.js app/toonbox.html toonbox.html
+node tools/one-file.js app/toonbox.html toonbox.html app/film.html film.html
 ```
 
 Open `toonbox.html` with a double click and pick somebody. Both groups are in it.
@@ -40,7 +40,7 @@ What you save stays in that browser. The film page, and how the app is made: [ap
 
 ## Make something
 
-You need Node 22 or newer, ffmpeg, and Chrome or Chromium (somewhere unusual? Set `CHROME=/path/to/it`). Nothing to install. Only draw pages you trust: the tool lets a page read files on your computer.
+You need Node 22 or newer, ffmpeg, and Chrome or Chromium (somewhere unusual? Set `CHROME=/path/to/it`). Nothing to install. No graphics card? Add `--software`: slower, but it works. Only draw pages you trust: the tool lets a page read files on your computer.
 
 ```
 node tools/render.js examples/start-here.html --frames 144 --out hello.mp4               # one person walks in and waves
