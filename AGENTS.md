@@ -8,8 +8,8 @@ Cartoon people in code: plain script tags, no build step, nothing to install. Fu
 | Code | `src/skeleton/` + `src/drawing/`, seven people in `People.cast` | `src/ink/`, a file each: `teyze.js` and 19 more |
 | Copy | `examples/start-here.html`; more people `friends-meet.html`; a thing in the hand `holding-things.html`; a voice `somebody-talks.html` | `examples/ink-people.html`; one new character: `node tools/new-ink.js noor --from dona` copies the one with the closest body |
 | A film with shots and words | `examples/story-film-flat.html` + `story-flat.js`. Write only the story, it is data: [docs/film.md](docs/film.md). `Shots.check(STORY)` lists the mistakes | `examples/story-film.html` + `story.js`, the same |
-| Read | `docs/recipe.md`; a hand: `docs/hands-and-arms.md`; a movement: `docs/joints.md` and `docs/movement-for-a-story.md` | `docs/ink-people.md` and one character file, not all of `ink.js` |
-| Look at | `sheets/every-side.html`, `heads.html`, `hand-poses.html`, `joints.html` | `node tools/look.js dona --out dona.jpg` while you draw, `sheets/ink-people.html` at the end |
+| Read | `docs/recipe.md`; a hand: `docs/hands-and-arms.md` (a pose by name, from any side, a child's hand: `HandRig`, part 9); a movement: `docs/joints.md` and `docs/movement-for-a-story.md` | `docs/ink-people.md` and one character file, not all of `ink.js` |
+| Look at | `sheets/every-side.html`, `heads.html`, `hand-poses.html`, `hand-rig.html`, `joints.html` | `node tools/look.js dona --out dona.jpg` while you draw, `sheets/ink-people.html` at the end |
 | Check | `node tools/check-joints.js`, then `node tools/check.js` | `node tools/check-ink.js`, then `node tools/check.js` |
 
 Changed `app/` (Toonbox) or `People.CHOICES`: `node tools/check-app.js` too. How the app is made: [app/README.md](app/README.md).

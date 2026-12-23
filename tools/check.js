@@ -116,6 +116,7 @@ function inPage(LOOK, HANDS, LIMITS) {
     thumbUp: { f: [-1, 0, .1], d: [0, .05, -1], side: "R", arm: [.9, -.5, 0], centre: [-.45, .2] }, hanging: { f: [.06, -1, .05], d: [-.8, -.05, .6], side: "R", arm: [.02, 1, 0], centre: [0, -.6] },
     idle: { f: [.98, -.06, .18], d: [.06, .93, -.34], side: "L", arm: [-1, .1, 0], centre: [.6, 0] }, palmUp: { f: [.98, .06, .16], d: [.05, -.72, -.68], side: "L", arm: [-1, -.12, 0], centre: [.6, 0] },
     looseCurl: { f: [-.97, .12, .2], d: [.05, -.5, -.86], side: "R", arm: [1, -.06, 0], centre: [-.6, 0] }, onTable: { f: [.99, -.04, .1], d: [.04, .97, .22], side: "L", arm: [-1, .02, 0], centre: [.6, 0] },
+    ok: { f: [0, 1, 0], d: [-.87, 0, .5], side: "L", arm: [0, -1, 0], centre: [.2, .75] },
   };
   const BACK = { f: [.1, 1, 0], d: [0, 0, 1], side: "L", arm: [-.3, -1, 0], centre: [.1, .7] }, SKINS = WHO.map((k) => cast[k].skin), HW = 190, poses = Object.keys(Hand.POSES);
   for (let i = 0; i < poses.length; i += 6) { const six = poses.slice(i, i + 6);

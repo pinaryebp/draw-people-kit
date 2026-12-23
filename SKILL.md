@@ -84,6 +84,7 @@ The settings of each function are explained at the top of its file.
 | `src/drawing/flat.js` | `Flat.person(who, { x, y, size, turn, pose, face, id, eye })` = SVG of a whole person. `layers: true` names the layers. `Flat.parts(who)` = every loose piece with the spot it turns around |
 | `face.js` | `Face.draw({ turn -180..180, nod, tilt, gaze, eyes, smile, brows, part, jaw, frown, wide, round, press, bite, tongue }, look, { x, y, unit, id, only, layers })` = `{ back, front }`. `Face.feeling("sad", .5)` = a feeling for somebody who stands still, `Face.FEELINGS` = all. Brows, lids, cheeks and smile take `[left, right]` too. `Face.MOUTHS` for talking (A, E, O, OO, F, L, M), `Face.tones(skin)` for shadow colours |
 | `hand.js` | `Hand.image(pose, wrist, view)`, `Hand.joint` (where a finger tip lands), `Hand.mix`, `Hand.POSES` (`images/hand-poses.jpg`), `Hand.THINGS`: card, phone, cup, mug, mugByHandle, book, openBook, pen, bag, apple (`images/holding.jpg`) |
+| `hand-rig.js` | a hand by name and from any side: `HandRig.pose("fist", slim)`, `HandRig.view({ turn: 180 })`, `HandRig.child(4)`, `HandRig.between`, `HandRig.pull`. Only for hands by themselves, the people do not need it. Try it in `examples/hand-rig.html`, more in `docs/hands-and-arms.md` part 9 |
 | `people.js`, `engine.js` | `People.cast`, `People.make(settings)`, `People.CHOICES` = every setting, `People.clean(anything)`, `People.wrong(settings)` = what is not right, in words; the paint and ink for the hands |
 | `src/close-up/jumper.js`, `motion.js` | behind a table: `Jumper.dress(arms, hands, options)` = body, sleeves and hands in the right order; hands that lift, land, point, tap, make a fist or walk on their fingers |
 
@@ -122,6 +123,7 @@ Draw one with `node tools/render.js sheets/heads.html --eval "frame(0)" --out lo
 | `joints.html` | `frame(0..3)` shoulders from four sides, `(4)` one arm goes up in 24 steps, `(5)` elbows, `(6)` sitting, `(7)` jumping, `(8)` one knee in 24 steps. After every change of a shoulder, elbow, sleeve, hip, knee, trousers or shoe |
 | `heads.html`, `feelings.html`, `mouths.html` | heads that turn, every feeling and every talking mouth from the front, half turned and from the side |
 | `hand-poses.html`, `hands-at-rest.html` | the hands, big. The first one with `sheet()` for the poses and `things()` for what they hold |
+| `hand-rig.html` | `frame(0)` fist, thumb up, point, peace, 3, 4, OK and claw from eight sides, `(1)` the left hand, `(2)` children of 1, 4, 8 and 12, `(3)` the wrist and things to hold. After every change of a fist or a thumb |
 | `rig-sheets.html` | `frame(0..3)` a rig sheet per person, `frame(4..8)` the formulas, `drawing(who)` = a layered SVG for Figma or Inkscape |
 | `ink-people.html` | three sheets for every one of The Neighbours (poses, every control at its two ends, the turning points), then all hands and things, then noses and eyes to choose from. By number or by name: `frame("dona poses")`, `"dona controls"`, `"dona joints"`, `"hands"`, `"shapes"` |
 

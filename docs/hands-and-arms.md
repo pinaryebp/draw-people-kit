@@ -38,8 +38,12 @@ A young hand quickly looks old, or like bones. The signs of age:
 ## 3. Poses
 
 - `point` = straight finger, seen from the front. `pointSide` = pointing sideways at something. `press` = arched finger that touches a
-  thing. The other fingers curl loosely, never a tight fist.
+  thing. In the last two the other fingers curl loosely, never a tight fist. In `point` they are folded, and the thumb lies on the middle finger.
 - **Fist, seen from the fingers:** wide and short, four round loaves, no nails, thumb across. `fist` for `slim` 0.55, `fistSlim` for 1.
+- **The thumb of a fist lies ON the fingers.** From the palm a thumb that floats in the air looks right, so look at `fist`, `point`, `peace`, `ok` and at counting from the side too (`sheets/hand-rig.html`).
+  Two causes of a floating thumb: its middle joint hardly bends, or the fingers fold less than 80 degrees at the knuckle, so nothing is there to lie on. Thick fingers need another thumb
+  than slim ones: `HandRig.pose("fist", slim)`, see part 9.
+- `ok` = the tips of thumb and index finger meet round an open hole, the other three stand up. It reads best from the side of the thumb. In some countries it is rude: [body-and-feelings.md](body-and-feelings.md).
 - **Resting:** the fingers fan out with real gaps. Flat on a table the tips land about 1.5 x `unit` below the wrist (120 units), so make
   the table top at least 200 units deep.
 - To touch something exactly: `const tip = Hand.joint(pose, 3, view); wrist = [target[0] - tip[0], target[1] - tip[1]]`.
@@ -199,3 +203,40 @@ How it works, and what went wrong first:
 - **Drink with the hand that is further from us.** The near hand covers the mouth and the mug. A person who looks to the right of the picture takes the left hand.
 - Who holds something with the right hand waves with the left. `{ arm: "R" }` waves with the thing in the hand.
 - A new thing people can use: a line in `USE` (`acting.js`): which thing, how many seconds, how far the eyes go down. Where it has to be: the block `USE` in `flat.js`.
+
+## 9. The hand rig: a hand you can move (`src/drawing/hand-rig.js`)
+
+`hand.js` draws a hand from numbers. The rig finds the numbers. Without code: open `examples/hand-rig.html` and pull the dots. In code:
+
+```js
+const slim = 0.55, pose = HandRig.pose("fist", slim);                                   // a name, and how thick the hand is
+Hand.draw(pose, HandRig.view({ turn: 180, side: "L", slim }));                          // a left hand, the palm to us
+Hand.image(pose, [400, 300], { ...HandRig.view({ turn: 180, slim }), unit: 84 });       // the same as SVG, the wrist on this spot
+HandRig.between(HandRig.pose("open", slim), pose, 0.5);                                 // half closed: the fingers first, the thumb last
+```
+
+- **From which side:** `turn` 0 = the back, 90 = the side of the thumb, 180 = the palm, -90 = the side of the little finger. A left hand uses the same numbers, its picture is the mirror.
+- **The wrist:** `bend` -65 to 75 (+ = to the palm), `sideways` -32 to 20 (+ = to the thumb). The arm stays where it is, the hand moves on it.
+- **Pull a joint:** `HandRig.pull(pose, 3, [x, y], { turn: 180 })` brings the tip of the index finger as near to that point as a real hand can. The numbers of the joints are those of `Hand.joint`; x and y are in palms from the wrist, y up. The last part is the same list of settings you give to `HandRig.view`, not its answer.
+- **Something in the hand:** `const h = HandRig.HOLD.mug`, then `Hand.draw(HandRig.pose(h.pose), HandRig.view({ thing: "mug", turn: h.turn, tilt: 10 }))`. The thing stands upright. There is no bag: `hand.js` draws only its handles, the person draws the bag.
+- **"Copy this pose"** on the page gives a line `HandRig {...}`. Everything in it is ready to use: `Hand.draw(o.pose, HandRig.view(o))`.
+- **A thumb-up** in the rig has the thumb square on the fist. `Hand.POSES.thumbUp` is the older one, its thumb leans to the fingers.
+
+**Children.** `HandRig.child(age)` gives `size` (next to a grown hand) and `slim`:
+
+| Years | size | slim | What you see |
+| --- | --- | --- | --- |
+| 1 | .49 | -.8 | round short fingers, a wide palm, the finger tips almost in one bow |
+| 4 | .60 | -.6 | the same, a little longer |
+| 8 | .78 | -.3 | thick fingers that are as long as the palm |
+| 12 | .90 | .1 | almost a grown hand, still soft |
+| grown | 1 | .55 | |
+
+![The same poses for a child of 1, 4, 8 and 12 years and a grown hand](../images/hand-rig-children.jpg)
+
+- The sizes follow how tall children are. `slim` was chosen by eye. A child's hand has no knuckles to see: keep `age: 0`.
+- Always give the same `slim` to `pose` and to `view`, or the thumb of a small child goes into the fingers.
+- `HandRig.child` is only for a hand by itself. The people of `flat.js` choose their own hands.
+
+**Changed a finger in one of these poses?** Then its thumb must be fitted again, for four thicknesses (`THUMBS` in the file): touching, not inside. `HandRig.settle` pushes a thumb out of the fingers, it does not lay it on them.
+Look at all four pages of `sheets/hand-rig.html`.

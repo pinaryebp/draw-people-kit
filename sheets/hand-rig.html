@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<title>The hand rig</title>
+<body>
+<script src="../src/drawing/engine.js"></script>
+<script src="../src/drawing/hand.js"></script>
+<script src="../src/drawing/hand-rig.js"></script>
+<script>
+  // Look at this sheet after every change in hand-rig.js, or in a fist, point, peace or ok of hand.js. Four pages:
+  //   node tools/render.js sheets/hand-rig.html --eval "frame(0)" --out rig-0.jpg
+  //   0 = every pose from eight sides, right hand    1 = the same, left hand    2 = children of 1, 4, 8 and 12 years and a grown hand, in their real sizes    3 = the wrist, and things to hold
+  // Count five fingers. From the side the thumb must lie ON the folded fingers: no air between them, and not inside them.
+  // Fingers up: the thumb of a right hand is on our left when we see the back, on our right when we see the palm. A left hand is the other way round
+  const COLOURS = { skin: "#f0bd97", dark: "#cb8a63", light: "#f8d3b6" }, SIDES = [0, 45, 90, 135, 180, -135, -90, -45];
+  const POSES = ["fist", "thumbUp", "point", "peace", "three", "four", "ok", "claw"];
+
+  function page(title, columns, rows, w, h, left = 0) {
+    const c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = left + columns * w; c.height = 60 + rows * h;
+    g.fillStyle = "#e9f3f1"; g.fillRect(0, 0, c.width, c.height);
+    const say = (text, x, y, size = 17) => { g.fillStyle = "#21161a"; g.font = `${size}px Arial`; g.fillText(text, x, y); };
+    say(title, 14, 36, 24);
+    // one hand in column i, row j. o = what HandRig.view gets, and: pose, half (palms from the middle to the edge), centre, size (1 = grown)
+    const hand = (i, j, o, text = "") => {
+      const view = HandRig.view(o), size = o.size || 1, half = (o.half || 1.12) / size, px = Math.min(w, h), at = o.centre || [view.f[0] * 0.62, view.f[1] * 0.62], centre = [at[0] / size, at[1] / size];
+      const pictureOf = Hand.draw(o.pose, { ...view, armLength: 3, half, centre, px: px * 2, unit: 60, line: 2.6 / size, colours: COLOURS });
+      g.imageSmoothingQuality = "high";
+      g.drawImage(pictureOf, left + i * w + (w - px) / 2, 60 + j * h, px, px);
+      say(text, left + i * w + 8, 60 + j * h + 18, 15);
+    };
+    return { hand, say, picture: () => c.toDataURL("image/jpeg", 0.93).split(",")[1] };
+  }
+
+  const PAGES = [
+    () => sides("R"),
+    () => sides("L"),
+    () => {
+      const show = [["open", 180], ["wave", 180], ["fist", 180], ["fist", 90], ["point", 135], ["peace", 180], ["ok", 60], ["relax", 0]], p = page("Children: HandRig.child(age) gives the size and the slim of each hand", show.length, 5, 210, 230, 170);
+      [1, 4, 8, 12, 18].forEach((age, j) => {
+        const { size, slim } = HandRig.child(age);
+        p.say(age > 17 ? "grown" : age + (age > 1 ? " years" : " year"), 14, 60 + j * 230 + 110, 22);
+        p.say(`size ${size}, slim ${slim}`, 14, 60 + j * 230 + 136, 15);
+        // all wrists on one line, so the sizes can be compared
+        show.forEach(([name, turn], i) => p.hand(i, j, { pose: HandRig.pose(name, slim), slim, turn, size, half: 1.2, centre: [0, 0.95] }, name));
+      });
+      return p.picture();
+    },
+    () => {
+      const p = page("The wrist: bend and sideways. Below: things to hold", 9, 3, 220, 220), open = HandRig.pose("wave");
+      [-65, -30, 0, 40, 75].forEach((bend, i) => p.hand(i, 0, { pose: open, turn: 90, bend, half: 1.75, centre: [0, 0.45] }, "bend " + bend));
+      [-32, -15, 0, 20].forEach((sideways, i) => p.hand(5 + i, 0, { pose: open, turn: 0, sideways, half: 1.75, centre: [0, 0.45] }, "sideways " + sideways));
+      ["R", "L"].forEach((side, j) => Object.entries(HandRig.HOLD).forEach(([thing, h], i) => {
+        const o = { side, thing, turn: h.turn, tilt: 10, pose: HandRig.pose(h.pose), half: 1.75 }, v = HandRig.view(o), [x, y] = Hand.spot(o.pose, v.thing, [0, 0, 0], { ...v, unit: 1 });
+        p.hand(i, 1 + j, { ...o, centre: [x * 0.6, -y * 0.6 + 0.1] }, `${thing} ${side}`);
+      }));
+      return p.picture();
+    },
+  ];
+  function sides(side) {
+    const p = page((side === "R" ? "Right" : "Left") + " hand, from eight sides. turn 0 = the back, 90 = the side of the thumb, 180 = the palm", 8, POSES.length, 210, 210);
+    POSES.forEach((name, j) => SIDES.forEach((turn, i) => p.hand(i, j, { pose: HandRig.pose(name), side, turn, half: name === "thumbUp" ? 1.6 : 1.3, centre: [0, 0.75] }, `${name} ${turn}`)));
+    return p.picture();
+  }
+  const frame = (i) => PAGES[i]();
+
+  PAGES.forEach((make) => { const img = new Image(); img.src = "data:image/jpeg;base64," + make(); img.style.width = "100%"; document.body.append(img); });
+</script>

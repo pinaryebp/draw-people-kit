@@ -34,6 +34,7 @@
     ["type", { thing: "phone", f: [0.9, 0.3, 0.2], d: [-0.1, -0.5, -0.85], side: "L", arm: [-0.9, -0.5, 0], centre: [0.85, 0.85] }],
     ["onePhone", { thing: PHONE, ...upright("onePhone", PHONE, 20, 0, "L"), centre: [0.4, 0.6] }],
     ["thumbUp", { f: [-1, 0, 0.1], d: [0, 0.05, -1], side: "R", arm: [0.9, -0.5, 0], centre: [-0.45, 0.2] }],
+    ["ok", { f: [0, 1, 0], d: [-0.87, 0, 0.5], side: "L", arm: [0, -1, 0], centre: [0.2, 0.75] }], // from the side of the thumb, there we see the hole
   ];
   function grid(items, columns, W, draw) {
     const c = document.createElement("canvas"), x = c.getContext("2d");
@@ -47,7 +48,7 @@
   }
   const LIGHT = { skin: "#e9bd9c", dark: "#bf8767", light: "#f8dcc6", red: "#e08a72", ink: "#a9694e", line: "#2a1c26" };
   // node tools/render.js sheets/hand-poses.html --eval "sheet()" --out look.jpg
-  const sheet = (more = {}, W = 380) => grid([...SHOW, ["", null]].slice(0, 20), 5, W, (x, [name, view], px, py) => {
+  const sheet = (more = {}, W = 380) => grid(SHOW, 7, W, (x, [name, view], px, py) => {
     if (!view) return;
     x.drawImage(Hand.draw(Hand.POSES[name], { px: 900, half: 1.35, unit: W / 2.7, line: W / 95, armLength: 2.4, slim: 1, colours: LIGHT, ...view, ...more }), px, py, W, W);
     x.fillStyle = "#33514a"; x.font = "400 16px Inter, sans-serif"; x.fillText(name, px + 10, py + 26);

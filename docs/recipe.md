@@ -115,6 +115,8 @@ Flat looked better than shaded 3D. The 3D person stays, but only as bones: it de
 - **The 3/4 head (30 to 60 degrees) is drawn less turned than it is.** Artists keep both eyes open there. So `shown()` in `face.js` draws a real
   40 as 37 and a real 45 as 45. After that it hurries to the side view: a real 50 is drawn as 66 and a real 60 as 85. Drawn as a true 50, the far eye was squeezed against the edge.
   Between 45 and 55 the drawing changes quickly, so let a head pass there and stop it before or after.
+  `Act` does both by itself: a head never rests between 40 and 58, and `s.face.turning` (how the head moves just before and after now) lets `Face.calm` spread
+  the quick part over about a third of a second. So give the drawing the whole `s.face`. A film that builds its own face from single channels must copy `turning` too, or the head jumps.
   Right means: far eye round and about 2/3 as wide as the near one, a strip of cheek beside it, tip of the nose inside the face, round jaw.
 - **The head keeps its size while it turns.** Measure the width from the back of the hair to the tip of the nose at 0, 30, 60 and 90: they stay
   within a few percent on a drawn turnaround. Ours grew 14% at the back in the side view. Eyes, nose and mouth slide on an arc (x = R sin turn),
@@ -252,4 +254,4 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 - Recorded movements: the salsa is the weakest (small steps, arms as if a partner were there, and it comes 70 cm forward). From behind (240 degrees) the face of somebody who bends is a plain strip, with only a lash or nothing at all. Long hair does not hang down when somebody bends. "sit down" also stands up again; to stay seated, stop the time about 1.4 seconds after its start.
 - Shoulders are right in the twelve sides. In the two or three degrees where an arm changes from behind the body to in front of it (around 62 and 288) a turn shows a soft double edge or one short loose line.
   Knitting on a bent sleeve that points almost at us gets crowded.
-- A tight fist seen from the back of the hand still has a small ridge at the knuckles. An "OK" sign has not been worked out.
+- A tight fist seen from the back of the hand still has a small ridge at the knuckles. An "OK" sign (`Hand.POSES.ok`) reads well only from the side of the thumb; flat people have no movement for it yet.

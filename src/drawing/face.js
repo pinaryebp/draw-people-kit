@@ -161,6 +161,13 @@ const Face = (() => {
   const shown = through([0, 30, 42, 56, 90], [0, 31, 38, 84, 90], [1.05, .8, .7, .35, .1]);
   // behind the ears it is the same: up to 120 we still see the eye and the mouth, then the head turns away quickly
   const away120 = through([90.6, 120, 140], [90, 103, 140], [.3, .7, 1]), passed = v => v < 140 ? away120(v) : v;
+  // A film would jump there: at 10 degrees a picture the drawn face turns 35 in one. So a head that turns takes the quick part calmly, spread over about a third of a second.
+  // turning = where the head is just before and after this moment, in degrees from now (Act gives it: s.face.turning). calm(turn, turning) = the turn to draw. Without turning nothing changes
+  const round = a => a - 360 * Math.round(a / 360), drawnAt = a => { const v = round(a), m = Math.abs(v); return Math.sign(v) * (m <= 90.6 ? shown(Math.min(m, 90)) : passed(m)); };
+  const calm = (turn, turning) => {
+    if (!Array.isArray(turning) || !turning.length || !turning.every(Number.isFinite) || Math.max(...turning) - Math.min(...turning) < .5) return turn;
+    let more = 0, all = 0; turning.forEach((d, i) => { const w = 1 - Math.abs(2 * (i + 1) / (turning.length + 1) - 1); more += w * (d + drawnAt(turn + d) - round(turn + d)); all += w; });
+    const want = round(turn + more / all), m = Math.abs(want); let a = 0, b = 180; for (let i = 0; i < 18; i++) { const h = (a + b) / 2; if (drawnAt(h) < m) a = h; else b = h; } return Math.sign(want) * (a + b) / 2; };
   // ---- the measures of a face. 1 = as drawn. This is what the sliders of the Toonbox app write.
   //   look.size.nose = .9            this person's nose, from every angle
   //   look.views.side.nose = .9      only from the side, fading out towards the next view: front 0, half = three quarters (30), side from 56 degrees, down = the head looks down (then only that one counts). little = the older name of half, still read
@@ -624,7 +631,7 @@ const Face = (() => {
     // the back of an ear: smooth, with one soft line along the rim
     const earBehind = (H, own) => { const d = curve(H), v = ss(142, 166, A), m = (i, j, t) => [mix(H[i][0], H[j][0], t), mix(H[i][1], H[j][1], t)], inner = own ? away(108, 128) : 0, E = ([u, v]) => [mix(H[4][0], H[0][0], u), mix(H[2][1], H[6][1], v)], shut = own ? ss(96, 116, A) : 1;
       return fill(d, skin) + cut(d, fill(d, "#e0705a", .14) + (inner > .02 ? `<g opacity="${Math.round(inner * 100) / 100}">` + fill(curve([[.60,.33],[.44,.45],[.43,.60],[.58,.72],[.80,.76],[.86,.71],[.74,.61],[.74,.53],[.87,.45],[.76,.36]].map(E)), red(.72), .5) + line(curve([[.13,.34],[.15,.24],[.27,.16],[.44,.13],[.66,.20],[.82,.33],[.87,.45],[.74,.53],[.75,.62],[.86,.72]].map(E), false), INK, W * .6, .62) + "</g>" : "") + (v > .02 ? fill(curve([H[0], m(1, 2, .5), m(3, 0, .55), m(4, 0, .55), m(5, 7, .55), H[7]]), red(.7), .30 * v) + line(curve([m(2, 1, .5), m(3, 0, .32), m(4, 0, .36), m(5, 7, .34), m(6, 7, .25)], false), INK, W * .6, .6 * v) : "")) + line(curve([m(0, 1, .5), ...H.slice(1, 7), m(6, 7, .7)], false), INK, W) + (shut > .02 ? line(d, INK, W, shut) : ""); };
-    const showEars = style === "bun" || style === "short" || A && !["long", "curly", "hijab"].includes(style), EN = P(EAR(T), () => 0), EF = P(mirror(EAR(0)).map(([x, y]) => [x * c - 6 * s, y]), () => 0), onTop = T > (style === "short" ? 4 : 11); if (showEars && !A) { dots("ear", EN, -1); if (T < 12) dots("ear", EF, 1, c); }
+    const showEars = style === "bun" || style === "short" || A && !["long", "curly", "hijab"].includes(style), EN = P(EAR(T), () => 0), EF = P(mirror(EAR(0)).map(([x, y]) => [x * c - 6 * s, y]), () => 0), moving = lim((o.turning || 0) / 8, 0, 1), onTop = mix(T > (style === "short" ? 4 : 11) ? 1 : 0, style === "short" ? ss(2, 9, T) : ss(8, 17, T), moving); if (showEars && !A) { dots("ear", EN, -1); if (T < 12) dots("ear", EF, 1, c); }
     let head;
     if (A) {
       // from behind the neck stands in front of the jaw, so the face goes into the back piece. Until 135 degrees the jaw on our side still lies over the neck
@@ -636,7 +643,7 @@ const Face = (() => {
     } else {
       const moved = look.layers && LAYERS.some(k => look.layers[k]) ? look.layers : null;
       // one piece after the other, in the order of STACK
-      const stack = [G("hair-behind", behind), G("glasses", spec.back), G("ears", showEars ? (T < 34 ? ear(EF, 0) : "") + (onTop ? "" : ear(EN, 0)) : ""), G("face", line(F, INK, 2 * W) + paint(F, skin, red(.8), 8)), cut(F, cheekArt), beard, ...(moved ? onSkin.map(q => q && cut(F, q)) : [cut(F, features), "", "", ""]), G("eyes", farLash), G("mouth", teethOut), showEars ? "" : G("glasses", spec.arm), G("hair", over), showEars ? G("glasses", spec.arm) : "", G("ears", showEars && onTop ? line(curve([[mix(EN[0][0], EN[1][0], .6), mix(EN[0][1], EN[1][1], .6)], EN[1], EN[2]], false), blend(hair, "#1f1015", .30), 5 * (1 - side) + .1) + ear(EN, 1) : ""), G("loose-hair", extra), G("glasses", spec.lens)].map((svg, i) => ({ name: STACK[i], own: i, at: placeOf(STACK[i], i, moved?.[STACK[i]]), svg }));
+      const stack = [G("hair-behind", behind), G("glasses", spec.back), G("ears", showEars ? (T < 34 ? ear(EF, 0) : "") + (onTop < 1 ? ear(EN, 0) : "") : ""), G("face", line(F, INK, 2 * W) + paint(F, skin, red(.8), 8)), cut(F, cheekArt), beard, ...(moved ? onSkin.map(q => q && cut(F, q)) : [cut(F, features), "", "", ""]), G("eyes", farLash), G("mouth", teethOut), showEars ? "" : G("glasses", spec.arm), G("hair", over), showEars ? G("glasses", spec.arm) : "", G("ears", showEars && onTop ? (q => onTop < 1 ? `<g opacity="${n(onTop * 100) / 100}">${q}</g>` : q)(line(curve([[mix(EN[0][0], EN[1][0], .6), mix(EN[0][1], EN[1][1], .6)], EN[1], EN[2]], false), blend(hair, "#1f1015", .30), 5 * (1 - side) + .1) + ear(EN, 1)) : ""), G("loose-hair", extra), G("glasses", spec.lens)].map((svg, i) => ({ name: STACK[i], own: i, at: placeOf(STACK[i], i, moved?.[STACK[i]]), svg }));
       if (o.levels) o.levels.head = stack.filter((q, i) => q.svg || i > ON_SKIN + 2 && i < ON_SKIN + 7 && onSkin[i - ON_SKIN - 3]).map(({ name, own, at }) => ({ name, own, at }));
       head = (moved ? stack.sort((a, b) => a.at - b.at) : stack).map(q => q.svg).join(""); }
     const place = q => `<g transform="translate(${n(o.x)} ${n(o.y)}) rotate(${n(f.tilt + g * lim(f.nod, -28, 28) * s * .8)}) scale(${Z.face === 1 ? "" : Math.round(o.unit * Z.face * 1e4) / 1e4 + " "}${Math.round(o.unit * 1e4) / 1e4})">${q}</g>`; JAW = 1;
@@ -648,6 +655,6 @@ const Face = (() => {
     return { back: back ? place(A ? back : G("hair-back", back)) : "", front: `<defs>${defs}</defs>` + place(head) };
   }
   // for rig sheets and tests: the drawn angle, the short jaw and the outline of the face, as the code uses them
-  return { draw, house: HOUSE, LINES, pointsOf, dotsOf, cleanPoints, wrongPoints, LAYERS, cleanLayers, wrongLayers, nextLayer, MEASURES, AGE, VIEWS, tones, PIECES, MOUTHS, FEELINGS, SIDES, feeling, read, shown, lift, outline: FACE };
+  return { draw, house: HOUSE, LINES, pointsOf, dotsOf, cleanPoints, wrongPoints, LAYERS, cleanLayers, wrongLayers, nextLayer, MEASURES, AGE, VIEWS, tones, PIECES, MOUTHS, FEELINGS, SIDES, feeling, read, shown, calm, lift, outline: FACE };
 })();
 if (typeof module !== "undefined") module.exports = Face;

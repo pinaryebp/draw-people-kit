@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Hand rig</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@400&display=swap">
+<style>
+:root{color-scheme:light;--sun:#f7c844;--ink:#21161a;--soft:#6a5a58;--red:#e8503a;--rose:#ffd9d0;--mint:#e9f3f1;--card:#fff}
+*{box-sizing:border-box;font-weight:400;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.25 Grandstander,"Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+main{max-width:1060px;margin:auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#stage{position:relative;background:var(--mint);border:3px solid var(--ink);border-radius:26px;overflow:hidden;aspect-ratio:1/1;max-height:62vh;width:100%;touch-action:none;cursor:grab}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;pointer-events:none}.top>*{pointer-events:auto}.top div{display:flex;gap:8px;flex-wrap:wrap}
+.pill{min-height:44px;border:3px solid var(--ink);border-radius:99px;background:var(--card);padding:5px 15px 3px;white-space:nowrap}.pill[aria-pressed=true]{background:var(--rose);box-shadow:0 0 0 3px var(--red)}.q{width:44px;padding:5px 0 3px}
+.scroll{display:flex;gap:9px;overflow-x:auto;padding:5px;margin:-5px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.tile{flex:none;width:88px;border:2.5px solid var(--ink);border-radius:18px;background:var(--mint);overflow:hidden;font-size:14px;text-align:center}.tile canvas{display:block;width:100%}
+.tile span{display:block;background:var(--card);border-top:2px solid var(--ink);padding:5px 4px 3px;white-space:nowrap}.tile[aria-pressed=true]{background:var(--rose);box-shadow:0 0 0 4px var(--red)}
+#box{background:var(--card);border:3px solid var(--ink);border-radius:26px;padding:14px;display:grid;gap:14px;align-content:start;min-width:0}#knobs{display:grid;gap:10px}
+.knob{display:grid;gap:2px}.knob span{color:var(--soft);font-size:15px}
+input[type=range]{appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border:2.5px solid var(--ink);border-radius:9px;background:var(--mint)}input[type=range]::-moz-range-track{height:6px;border:2.5px solid var(--ink);border-radius:9px;background:var(--mint)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;margin-top:-11.5px;border-radius:50%;border:3px solid var(--ink);background:var(--red)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:var(--red)}
+.note{color:var(--soft);font-size:16px;padding:4px 2px}.dots{display:flex;flex-wrap:wrap;gap:11px;padding:6px 3px}.dots button{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink)}.dots [aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--red)}
+#help{position:absolute;inset:0;background:#fffc;display:grid;place-content:center;gap:12px;padding:26px;text-align:center;font-size:19px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#stage{max-height:none;grid-row:span 3}}
+</style>
+<main>
+<div id="stage"><canvas id="c" role="img" aria-label="The hand. Drag to turn it"></canvas>
+<div class="top"><div><button class="pill" id="side">Right hand</button><button class="pill" id="bones" aria-pressed="false">Bones</button></div><button class="pill q" id="ask" aria-label="How it works">?</button></div>
+<div id="help" hidden><div>Pull a red dot to bend that finger.</div><div>Pull the yellow dot to bend the wrist.</div><div>Drag anywhere else to turn the hand.</div><div>Made a pose you like? Tap Copy this pose and paste it to your AI helper.</div><div><button class="pill" id="ok">Got it</button></div></div></div>
+<div class="scroll" id="poses"></div><div class="scroll" id="plays"></div>
+<div id="box"><div class="scroll" id="tabs"></div><div id="knobs"></div><div class="scroll"><button class="pill" id="copy">Copy this pose</button><button class="pill" id="again">Start again</button></div></div>
+</main>
+<script src="../src/drawing/engine.js"></script>
+<script src="../src/drawing/hand.js"></script>
+<script src="../src/drawing/hand-rig.js"></script>
+<script>
+// Open this page in a browser: a hand that you move yourself. hand.js draws it, hand-rig.js knows how it moves, this page has only the buttons.
+// `s` is everything about the hand now. All buttons change `s` and ask for a new picture; `s` goes as it is into HandRig.view.
+// As a film (it counts to five and waves): node tools/render.js examples/hand-rig.html --frames 168 --out hand.mp4
+const $ = (id) => document.getElementById(id), within = (v, low, high) => Math.max(low, Math.min(high, v));
+const make = (tag, set = {}, ...inside) => { const e = Object.assign(document.createElement(tag), set); e.append(...inside); return e; };
+
+// ---- WHAT THERE IS TO CHOOSE. For a pose: its words, and from which side it reads best (turn, roll)
+const POSES = {
+  relax: ["Relaxed", 130], open: ["Open", 180], fist: ["Fist", 180], thumbUp: ["Thumb up", 180, -90], point: ["Point", 180, -90], peace: ["Peace", 180], ok: ["OK", 60], wave: ["Hello", 180],
+  claw: ["Claw", 180], pinch: ["Pinch", 120], flat: ["Flat", 90, -90], press: ["Press", 100],
+};
+const THINGS = { cup: "Cup", mug: "Mug", handle: "Handle", phone: "Phone", book: "Book", openBook: "Open book", pen: "Pen", apple: "Apple", card: "Card" };
+const WIDE = { openBook: 2.1, handle: 1.7, pen: 1.45 }; // these need more room
+const SKINS = ["#f8d3bf", "#f0bd97", "#e6b088", "#d99c6c", "#c08457", "#a06a45", "#7f5236", "#5f3d2a"], FINGERS = ["Pointing finger", "Middle finger", "Ring finger", "Little finger"];
+const SLIM = 0.1, TIPS = [3, 7, 11, 15, 19], PULL = 4; // PULL = the knuckle of the middle finger: the yellow dot, it moves the wrist
+const START = () => ({ pose: HandRig.pose("relax", SLIM), name: "relax", thing: "", bend: 0, sideways: 0, slim: SLIM, age: 0, side: "R", turn: 130, tilt: 0, roll: 0, skin: SKINS[1] });
+let s = START(), tab = "Fingers", finger = 0, bones = false;
+let going = null, play = null, step = 0, hold = null; // a movement on its way, the play that runs, what the pointer holds
+
+// ---- THE PICTURE
+function colours(skin) {
+  const rgb = [1, 3, 5].map((i) => parseInt(skin.slice(i, i + 2), 16)), by = (f) => "#" + rgb.map((v, i) => Math.round(within(f(v, i), 0, 255)).toString(16).padStart(2, "0")).join("");
+  const dark = (...k) => by((v, i) => v * k[i]);
+  return { skin, dark: dark(0.85, 0.74, 0.67), red: dark(0.93, 0.66, 0.6), ink: dark(0.56, 0.42, 0.3), light: by((v, i) => v + (255 - v) * [0.5, 0.32, 0.28][i] * (0.35 + v / 390)) };
+}
+// what the picture shows: half = palms from the middle to the edge, centre = what is in the middle, in palms from the wrist, y up
+function frameOf(o) {
+  const view = HandRig.view(o);
+  if (o.thing) {
+    const [x, y] = Hand.spot(o.pose, view.thing, [0, 0, 0], { ...view, unit: 1 });
+    return { view, half: WIDE[o.thing] || 1.55, centre: [(view.f[0] * 0.5 + x * 1.3) / 2, (view.f[1] * 0.5 - y * 1.3) / 2] };
+  }
+  // the middle of an OPEN hand from this side, so the picture stands still while the fingers move
+  const still = { ...HandRig.view({ ...o, bend: 0, sideways: 0 }), unit: 1 }, ends = [[0, 0], ...TIPS.map((i) => Hand.joint(Hand.POSES.open, i, still))];
+  const middle = (k) => (Math.min(...ends.map((p) => p[k])) + Math.max(...ends.map((p) => p[k]))) / 2;
+  return { view, half: 1.42, centre: [middle(0) + view.arm[0] * 0.12, -middle(1) + view.arm[1] * 0.12 + 0.13] };
+}
+function handOf(o, px, more = 1) {
+  const { view, half, centre } = frameOf(o);
+  return Hand.draw(o.pose, { ...view, armLength: 3.4, half: half * more, centre, px, unit: 60, line: 2.1, colours: colours(o.skin) });
+}
+// where a joint is on the stage, in screen pixels
+function stage() { const box = $("stage").getBoundingClientRect(), f = frameOf(s); return { ...f, box, scale: Math.min(box.width, box.height) / (2 * f.half) }; }
+function spot(i, f = stage()) { const [x, y] = Hand.joint(s.pose, i, { ...f.view, unit: 1 }); return [f.box.width / 2 + (x - f.centre[0]) * f.scale, f.box.height / 2 + (y + f.centre[1]) * f.scale]; }
+
+let quality = 1, slow = 0; // on a slow computer the hand is drawn smaller while it moves
+function paint(sharp) {
+  const f = stage(), dense = Math.min(devicePixelRatio || 1, 2) * (sharp ? 1 : quality), W = Math.round(f.box.width * dense), H = Math.round(f.box.height * dense), big = Math.max(W, H), small = Math.min(W, H), c = $("c"), g = c.getContext("2d");
+  if (!small) return;
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  g.clearRect(0, 0, W, H);
+  g.imageSmoothingQuality = "high";
+  g.drawImage(handOf(s, Math.min(1500, Math.round(big * (sharp ? 1.4 : 1))), big / small), (W - big) / 2, (H - big) / 2, big, big);
+  const at = (i) => spot(i, f).map((v) => v * dense);
+  const dot = (p, r, colour) => { g.beginPath(); g.arc(...p, r * dense, 0, 7); g.fillStyle = colour; g.fill(); g.lineWidth = 3 * dense; g.strokeStyle = "#fff"; g.stroke(); };
+  if (bones) {
+    const wrist = [W / 2 - f.centre[0] * f.scale * dense, H / 2 + f.centre[1] * f.scale * dense], elbow = [wrist[0] + f.view.arm[0] * 3 * f.scale * dense, wrist[1] - f.view.arm[1] * 3 * f.scale * dense];
+    const lines = [[elbow, wrist], ...[0, 4, 8, 12, 16].flatMap((i) => [[wrist, at(i)], [at(i), at(i + 1)], [at(i + 1), at(i + 2)], [at(i + 2), at(i + 3)]])];
+    g.lineCap = "round";
+    for (const [colour, thick] of [["#21161a", 8], ["#fff", 4]]) for (const [a, b] of lines) { g.strokeStyle = colour; g.lineWidth = thick * dense; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+    for (let i = 0; i < 20; i++) if (i % 4 < 3) { const pull = !s.thing && i % 4 === 1 && i < 16; dot(at(i), pull ? 7 : 4, pull ? "#e8503a" : "#21161a"); }
+  }
+  if (!s.thing) { dot(at(PULL), 8, "#f7c844"); for (const i of TIPS) dot(at(i), hold?.joint === i ? 13 : 9, "#e8503a"); }
+}
+
+// ---- MOVING
+let asked = 0, last = 0, later = 0;
+const redraw = () => { asked ||= requestAnimationFrame(tick); };
+function tick(now) {
+  const passed = now - last;
+  asked = 0;
+  last = now;
+  if (passed < 300) { slow = slow * 0.8 + passed * 0.2; if (slow > 40 && quality > 0.5) { quality *= 0.8; slow = 22; } }
+  if (going) {
+    const { from, to, start, ms } = going, u = within((now - start) / ms, 0, 1), soft = u * u * (3 - 2 * u);
+    s.pose = u < 1 ? HandRig.between(from.pose, to.pose, u) : to.pose;
+    for (const k in to) if (k !== "pose") s[k] = from[k] + (to[k] - from[k]) * soft;
+    if (u >= 1) { going = null; next(); }
+    if (!play) knobs(true);
+  }
+  if (play === "Turn round") s.turn = turned(s.turn + Math.min(passed, 60) * 0.05);
+  const moving = going || play || hold;
+  paint(!moving && quality === 1);
+  if (going || play) redraw();
+  else { clearTimeout(later); later = setTimeout(() => { if (!going && !play && !hold) paint(true); }, 160); }
+}
+const turned = (v) => ((((v + 180) % 360) + 360) % 360) - 180; // always between -180 and 180
+// to = { pose } and, if you like, turn, tilt, roll, bend, sideways. It turns the short way round
+function go(to, ms = 460) {
+  const from = { ...s };
+  for (const k of ["turn", "roll"]) if (k in to) from[k] = to[k] - turned(to[k] - s[k]);
+  last = performance.now();
+  going = { from, to, start: last, ms };
+  redraw();
+}
+const pose = (name) => HandRig.pose(name, s.slim), bent = (name, u) => { const p = pose(name); return { ...p, c: p.c.map((_, i) => HandRig.curl(i, u[i])) }; };
+// a play = a list of [where to, in how many milliseconds], round and round
+const PLAYS = {
+  "Wave": () => [[{ pose: pose("wave"), sideways: -26, bend: 0 }, 300], [{ pose: pose("wave"), sideways: 18, bend: 0 }, 300]],
+  "Open and close": () => [[{ pose: pose("open") }, 800], [{ pose: pose("fist") }, 800]],
+  "Count to 5": () => [...[0, 1, 2, 3, 4, 5].map((n) => [{ pose: HandRig.count(n, s.slim) }, n ? 650 : 420]), [{ pose: pose("open") }, 500]],
+  // one finger never goes down alone, the ones beside it come along
+  "Finger wave": () => [0, 1, 2, 3].map((now) => [{ pose: bent("relax", [0, 1, 2, 3].map((i) => 0.32 + 0.2 * Math.cos(((i + now) * Math.PI) / 2))) }, 230]),
+  "Come here": () => [[{ pose: bent("relax", [0.05, 0.1, 0.15, 0.2]) }, 380], [{ pose: bent("relax", [0.55, 0.6, 0.62, 0.65]) }, 380]],
+  "Turn round": () => [],
+};
+function next() { const list = play ? PLAYS[play]() : []; if (list.length) go(...list[step++ % list.length]); }
+function start(name) {
+  const off = play === name;
+  stop();
+  if (s.thing) putDown();
+  if (off) s.sideways = s.bend = 0;
+  else {
+    play = name; step = 0; s.name = "";
+    if (name === "Wave" || name === "Count to 5") Object.assign(s, { turn: 180, tilt: 0, roll: 0 });
+    if (name === "Come here") Object.assign(s, { turn: 120, tilt: 0, roll: 0 });
+    last = performance.now();
+    next();
+  }
+  bars(); knobs(); redraw();
+}
+function stop() { if (play || going) { play = going = null; bars(); } }
+function putDown() { Object.assign(s, { thing: "", name: "relax", pose: pose("relax"), turn: 130, tilt: 0, roll: 0, bend: 0, sideways: 0 }); }
+function pick(name) {
+  stop();
+  const held = s.thing;
+  s.name = name;
+  if (THINGS[name]) { const h = HandRig.HOLD[name]; Object.assign(s, { thing: name, pose: pose(h.pose), turn: h.turn, tilt: 10, roll: 0, bend: 0, sideways: 0 }); }
+  else {
+    const [, turn, roll = 0] = POSES[name], to = { pose: pose(name), turn, roll, tilt: 0, bend: 0, sideways: 0 };
+    s.thing = "";
+    if (held) Object.assign(s, to); else go(to);
+  }
+  marks(); knobs(); redraw();
+}
+
+// ---- PULLING AND TURNING WITH THE POINTER
+const pointer = (e, box) => [e.clientX - box.left, e.clientY - box.top];
+$("stage").addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button,#help")) return;
+  stop();
+  const f = stage(), [x, y] = pointer(e, f.box), all = s.thing ? [] : [...TIPS, PULL, ...(bones ? [1, 5, 9, 13] : [])];
+  const near = all.map((joint) => { const q = spot(joint, f); return { joint, d: Math.hypot(q[0] - x, q[1] - y) }; }).sort((a, b) => a.d - b.d)[0];
+  hold = near?.d < 28 ? { joint: near.joint } : { x, y };
+  $("stage").setPointerCapture(e.pointerId);
+  redraw();
+});
+$("stage").addEventListener("pointermove", (e) => {
+  if (!hold) return;
+  const f = stage(), [x, y] = pointer(e, f.box);
+  if (hold.joint === undefined) {
+    s.turn = turned(s.turn + (x - hold.x) * 0.55 * (s.side === "L" ? -1 : 1));
+    s.tilt = within(s.tilt + (y - hold.y) * 0.4, -80, 80);
+    hold = { x, y };
+  } else {
+    const at = [(x - f.box.width / 2) / f.scale + f.centre[0], f.centre[1] - (y - f.box.height / 2) / f.scale];
+    if (hold.joint === PULL) Object.assign(s, HandRig.wrist(s.pose, at, s)); else s.pose = HandRig.pull(s.pose, hold.joint, at, s);
+    s.name = "";
+    marks(); knobs(true);
+  }
+  redraw();
+});
+for (const t of ["pointerup", "pointercancel"]) $("stage").addEventListener(t, () => { hold = null; redraw(); });
+
+// ---- THE KNOBS. Each one: words, from, to, read, write
+const LIMITS = HandRig.LIMITS, TOGETHER = [-3, -1, 1, 3], APART = [18, 5, -13, -34];
+const thumb = (words, k) => [words, ...LIMITS[k], () => s.pose.t[k], (v) => { s.pose = { ...s.pose, t: { ...s.pose.t, [k]: v } }; }];
+const withFinger = (i, c) => { s.pose = HandRig.settle({ ...s.pose, c: s.pose.c.map((old, k) => (k === i ? c : old)) }, s.slim); };
+const joint = (words, j) => [words, ...LIMITS.c[j], () => s.pose.c[finger][j], (v) => withFinger(finger, s.pose.c[finger].map((old, k) => (k === j ? v : old)))];
+const angle = (words, k, range = LIMITS[k]) => [words, ...range, () => s[k], (v) => { s[k] = v; }];
+const TABS = {
+  "Fingers": () => [
+    ...FINGERS.map((words, i) => [words, -0.3, 1, () => HandRig.curlOf(s.pose.c[i], i), (u) => withFinger(i, HandRig.curl(i, u))]),
+    ["Together or apart", 0, 1, () => (s.pose.s[0] - s.pose.s[3] + 6) / 58, (u) => { s.pose = { ...s.pose, s: TOGETHER.map((v, i) => v + (APART[i] - v) * u) }; }],
+  ],
+  "One finger": () => [joint("Big knuckle", 0), joint("Middle joint", 1), joint("Tip joint", 2), ["Sideways", ...LIMITS.s[finger], () => s.pose.s[finger], (v) => { s.pose = { ...s.pose, s: s.pose.s.map((old, i) => (i === finger ? v : old)) }; }]],
+  "Thumb": () => [thumb("Away from the hand", "a"), thumb("In front of the palm", "b"), thumb("Roll", "r"), thumb("Middle joint", "m"), thumb("Tip joint", "i")],
+  "Wrist": () => [angle("Backwards or forwards", "bend"), angle("To the little finger or the thumb", "sideways"), angle("Lean the arm", "roll", [-180, 180])],
+  "Shape": () => [
+    ["Small child or slim", -0.8, 1, () => s.slim, (v) => { s.slim = v; if (s.thing) s.pose = pose(HandRig.HOLD[s.thing].pose); else if (s.name) s.pose = pose(s.name); else s.pose = HandRig.settle(s.pose, v); }],
+    angle("Young or old", "age", [0, 1]),
+  ],
+};
+let read = [];
+function knobs(only) { // only = keep the sliders, just put them right
+  if (only) { for (const [slider, get] of read) slider.value = get(); return; }
+  const show = [];
+  read = [];
+  if (s.thing && ["Fingers", "One finger", "Thumb"].includes(tab)) {
+    show.push(make("div", { className: "note", textContent: "The hand is holding something. Put it down to move the fingers." }), make("div", {}, pill("Put it down", false, () => { putDown(); marks(); knobs(); redraw(); })));
+  } else {
+    if (tab === "One finger") show.push(make("div", { className: "scroll" }, ...FINGERS.map((words, i) => pill(words.replace(" finger", ""), finger === i, () => { finger = i; knobs(); }))));
+    for (const [words, from, to, get, set] of TABS[tab]()) {
+      const slider = make("input", { type: "range", min: from, max: to, step: (to - from) / 200 });
+      slider.value = get();
+      slider.oninput = () => { stop(); set(+slider.value); if (tab !== "Shape" && tab !== "Wrist") s.name = ""; marks(); redraw(); };
+      read.push([slider, get]);
+      show.push(make("label", { className: "knob" }, make("span", { textContent: words }), slider));
+    }
+  }
+  if (tab === "Shape") show.push(make("div", { className: "dots" }, ...SKINS.map((skin, i) => {
+    const b = make("button", { ariaLabel: "Skin " + (i + 1), onclick: () => { s.skin = skin; knobs(); tiles(); redraw(); } });
+    b.style.background = skin;
+    b.setAttribute("aria-pressed", s.skin === skin);
+    return b;
+  })));
+  $("knobs").replaceChildren(...show);
+}
+function pill(words, on, onclick) { const b = make("button", { className: "pill", textContent: words, onclick }); b.setAttribute("aria-pressed", !!on); return b; }
+function marks() { for (const b of document.querySelectorAll("#poses .tile")) b.setAttribute("aria-pressed", b.dataset.n === (s.thing || s.name)); }
+function bars() {
+  $("side").textContent = s.side === "R" ? "Right hand" : "Left hand";
+  $("bones").setAttribute("aria-pressed", bones);
+  $("tabs").replaceChildren(...Object.keys(TABS).map((n) => pill(n, tab === n, () => { tab = n; bars(); knobs(); })));
+  $("plays").replaceChildren(...Object.keys(PLAYS).map((n) => pill(n, play === n, () => start(n))));
+  marks();
+}
+function tiles() {
+  const kept = $("poses").scrollLeft;
+  $("poses").replaceChildren(...[...Object.keys(POSES), ...Object.keys(THINGS)].map((n) => {
+    const h = HandRig.HOLD[n], [words, turn, roll = 0] = h ? [THINGS[n], h.turn] : POSES[n], c = make("canvas", { width: 176, height: 176 }), g = c.getContext("2d");
+    const b = make("button", { className: "tile", onclick: () => pick(n) }, c, make("span", { textContent: words }));
+    b.dataset.n = n;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(handOf({ ...START(), side: s.side, skin: s.skin, thing: h ? n : "", turn, roll, tilt: h ? 10 : 0, pose: HandRig.pose(h ? h.pose : n, SLIM) }, 352), 0, 0, 176, 176);
+    return b;
+  }));
+  $("poses").scrollLeft = kept;
+  marks();
+}
+
+$("side").onclick = () => { stop(); s.side = s.side === "R" ? "L" : "R"; bars(); tiles(); knobs(true); redraw(); };
+$("bones").onclick = () => { bones = !bones; bars(); redraw(); };
+$("ask").onclick = () => { $("help").hidden = false; };
+$("ok").onclick = () => { $("help").hidden = true; };
+$("again").onclick = () => { stop(); s = START(); bars(); tiles(); knobs(); redraw(); };
+// the copied text is everything about this hand. In code: Hand.draw(o.pose, HandRig.view(o))
+$("copy").onclick = async () => {
+  const text = "HandRig " + JSON.stringify(s, (_, v) => (typeof v === "number" ? +v.toFixed(2) : v));
+  try { await navigator.clipboard.writeText(text); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Copying is blocked here"; }
+  setTimeout(() => { $("copy").textContent = "Copy this pose"; }, 1600);
+};
+
+try {
+  paint(true); tiles(); bars(); knobs();
+  new ResizeObserver(redraw).observe($("stage"));
+  window.ready = true;
+} catch (e) {
+  console.error(e);
+  $("stage").append(make("p", { textContent: "This browser cannot draw the hand. Please try Chrome.", style: "position:absolute;inset:40% 20px;text-align:center" }));
+}
+
+// ---- THE SAME HAND IN A FILM: 24 pictures a second. Each line: from this second, this pose. In between the hand takes .4 of a second
+const FILM = [[0, "fist"], [0.6, "point"], [1.4, "peace"], [2.2, "three"], [3, "four"], [3.8, "open"], [4.8, "wave"]];
+function frame(i) {
+  const t = i / (window.FILM?.fps || 24), now = FILM.findLastIndex(([from]) => t >= from), [from, name] = FILM[now], before = FILM[Math.max(0, now - 1)][1], c = make("canvas", { width: 720, height: 720 }), g = c.getContext("2d");
+  const swing = t > 5.2 ? Math.sin(((t - 5.2) / 0.6) * 2 * Math.PI) : 0; // one wave takes .6 of a second
+  g.fillStyle = "#e9f3f1";
+  g.fillRect(0, 0, 720, 720);
+  g.drawImage(handOf({ ...START(), pose: HandRig.between(HandRig.pose(before, SLIM), HandRig.pose(name, SLIM), within((t - from) / 0.4, 0, 1)), turn: 180, sideways: swing * 16, roll: swing * 8 }, 1080), 0, 0, 720, 720);
+  return c.toDataURL("image/jpeg", 0.95).split(",")[1];
+}
+</script>

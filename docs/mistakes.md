@@ -42,6 +42,9 @@ How a person is built from zero: [piece-by-piece.md](piece-by-piece.md).
 | 16 | the head grew while it turned | every view had its own size | measure back of the hair to tip of the nose in all views | recipe "keeps its size" | the same number at 0, 30, 60, 90 |
 | 17 | a strand, a brow or an eye that blinked out and in | parts were switched off, or faded | slide it behind the edge of the face | `face.js` | steps of 4 degrees |
 | 18 | too big a nose at the half turn | true size reads as too big there | about a fifth smaller, only there | `neat` in `face.js` | 60 degrees |
+| 89 | in a film the head flipped: bun, ear and hair jumped from one picture to the next | the quick part of the turn (42 to 56) was over in one or two pictures | spread it over about a third of a second, only while the head really turns: hand `s.face` on to the drawing | `Face.calm` in `face.js`, `TURNING` in `acting.js` | every picture of a turn beside each other |
+| 90 | a head that stood still flickered between two drawings | it came to rest at 40 to 58 degrees, where they meet | a head stops at 40 or at 58, and stays with the one it took | `settle` in `acting.js` | a person who looks at somebody beside them, 3 seconds |
+| 91 | an ear, or the far hand at the face, that was half there | it was faded by the angle, so a head at rest kept it half seen through | a head at rest: all or nothing. Fade only while the head moves | `moving` in `face.js`, `farAway` in `flat.js` | 0 to 20 degrees at rest; `peek` and `cheeks` from ten sides |
 | 19 | **Open:** the mouth changes fast at 47 to 51 degrees | two drawings meet there | nobody speaks while standing at that angle | talking, weak spots | |
 
 ## Neck, hair and headscarf
@@ -82,7 +85,7 @@ How a person is built from zero: [piece-by-piece.md](piece-by-piece.md).
 | 40 | a hand that sinks into the chest, or crossed arms for "hand on the heart" | the arm was turned by eye | the hand gets a place on the body, the elbow follows | `TWO` in `acting.js` | twelve sides |
 | 41 | (ink) a mug handle with the wrong thumb | a mirror is not the other side of a hand | draw the other side | `handle back` | both arms |
 | 42 | a cup you could not see | same colour as the jumper | a thing is clearly lighter or darker than what is behind it | | small picture |
-| 43 | **Open:** thumb and finger do not meet in an OK sign | not worked out in `hand.js` | ink people have one (`ok`); others: another gesture | recipe, weak spots | |
+| 43 | thumb and finger do not meet in an OK sign, or the thumb of a fist floats in the air | the thumb was judged from the palm side only | tip to tip in `ok`; in a fist ON the fingers; another thumb for thick fingers | `hand.js`, `hand-rig.js`, hands-and-arms 3 and 9 | `sheets/hand-rig.html`, from the side |
 
 ## Arms, elbows and shoulders
 

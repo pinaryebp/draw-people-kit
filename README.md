@@ -2,12 +2,12 @@
 
 Cartoon people drawn fully in code. They walk, point, talk, blink and laugh. No AI pictures, no stock.
 
-[![Watch the introduction film (105 seconds)](images/intro-film.jpg)](film/intro-film.mp4)
+[![Watch the introduction film (2 minutes)](images/intro-film.jpg)](film/intro-film.mp4)
 
-**[Watch the introduction film](film/intro-film.mp4)** (105 seconds, with sound): how our people looked before, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it come from [Lupa](https://lupa-lu.app), our app, and are not in this repo.
+**[Watch the introduction film](film/intro-film.mp4)** (2 minutes, with sound): Claude could draw everything except people. How they looked before, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it were drawn by Claude Opus 5.6 and Claude Fable for [Lupa](https://lupa-lu.app), our app, and are not in this repo.
 
 We made this with Claude, and it taught us a lot: how a wrist turns, why a headscarf is hard from behind, what a hand does with a mug.
-So here is all of it, free for everyone: the code, the recipe, and every mistake we made on the way. Thank you, Claude. Thank you, Anthropic.
+So here is all of it, free for everyone: the code, the recipe, and every mistake we made on the way. Thank you, Claude. Thank you, Anthropic, also for the extra usage and the reset: all of it went into getting this right.
 
 | I do not code | I code | I am an AI agent |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ node tools/render.js examples/start-here.html --stills 0,40,80,120 --out look.jp
 node tools/render.js examples/friends-meet.html --frames 312 --out friends-meet.mp4      # four people in a street
 node tools/render.js examples/holding-things.html --frames 192 --out holding.mp4         # a mug, an open book, a bag, a pen and a pad
 node tools/render.js examples/hands-on-a-table.html --frames 96 --out table.mp4          # hands from close by
+node tools/render.js examples/hand-rig.html --frames 168 --out hand.mp4                  # one hand counts to five and waves. Open the page to move it yourself
 node tools/render.js examples/own-movements.html --frames 192 --out own.mp4              # walks in and waves; lifts a box with six poses made by hand
 node tools/render.js examples/ink-people.html --frames 192 --out ink-people.mp4          # auntie, nephew and uncle
 node tools/render.js examples/ink-everybody.html --frames 144 --out everybody.mp4        # all twenty Neighbours
@@ -81,7 +82,7 @@ node tools/render.js examples/somebody-talks.html --frames 204 --audio voice.wav
 | [Piece by piece](docs/piece-by-piece.md) | you want to understand a character: eyes, nose, mouth, neck, hands, elbows, how a body moves, how a feeling shows. With pictures, no code needed |
 | [Mistakes](docs/mistakes.md) | something looks wrong. Sorted by what it looks like, with the cause and the rule |
 | [The recipe](docs/recipe.md) | you change a face, a pose, clothes or a movement of The Friends |
-| [Hands and arms](docs/hands-and-arms.md) | you touch a hand, or a thing in a hand |
+| [Hands and arms](docs/hands-and-arms.md) | you touch a hand, or a thing in a hand, or need the hand of a child |
 | [Joints](docs/joints.md) | you write a movement: how far and how fast every joint goes |
 | [Body and feelings](docs/body-and-feelings.md) | the short rules: joints, ages, eleven feelings and what makes afraid look different from surprised, hand signs that hurt in some countries |
 | [Movement for a story](docs/movement-for-a-story.md) | a story says "she is tired" and you need a movement |

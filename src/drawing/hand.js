@@ -243,15 +243,17 @@ const Hand = (() => {
     return { c: m(a.c, b.c), s: m(a.s || SPREAD, b.s || SPREAD), t: Object.fromEntries(Object.keys(THUMB_REST).map((k) => [k, m(ta[k], tb[k])])) };
   }
 
-  const TIGHT = { c: [[84, 100, 62], [86, 102, 64], [88, 102, 64], [90, 100, 62]], s: [1, 0, -1, -3], t: { a: 24, b: 44, r: 22, m: 46, i: 52 } };
+  const TIGHT = { c: [[84, 100, 62], [86, 102, 64], [88, 102, 64], [90, 100, 62]], s: [1, 0, -1, -3], t: { a: 61, b: 42, r: -20, m: 59, i: 64 } };
+  // In fist, point, peace, ok and when counting the thumb LIES ON the folded fingers: it touches them and does not go in. Measured for slim .6; from 0.3 to 1 it fits well.
+  // A thicker hand (a child) needs a thumb of its own: HandRig.pose("fist", slim) in hand-rig.js has them. Change a finger here and the thumb must be fitted again
   const POSES = {
     // the first eight were fitted to photos of a real hand
     open: { c: [[-2, 4, 3], [-2, 4, 3], [-2, 5, 3], [-3, 6, 4]], s: [8, 0, -4, -19], t: { a: 46, b: 12, r: 30, m: 6, i: -6 } },
     palm: { c: [[4, 4, 3], [2, 5, 3], [6, 16, 8], [10, 18, 8]], s: [7, 1, -9, -32], t: { a: 54, b: 22, r: 36, m: 0, i: 38 } },
     looseC: { c: [[4, 22, 7], [38, 36, 24], [48, 32, 20], [56, 20, 10]], s: [4, 0, -3, -6], t: { a: 18, b: 56, r: 60, m: 4, i: -6 } },
-    point: { c: [[-8, 5, 2], [46, 66, 22], [54, 56, 24], [58, 50, 22]], s: [4, 0, -3, -6], t: { a: 18, b: 50, r: 56, m: 8, i: -4 } },
-    fist: { c: [[78, 100, 80], [78, 102, 80], [78, 102, 80], [77, 100, 80]], s: [3, 0, -3, -7], t: { a: 34, b: 45, r: -10, m: 43, i: 44 } },
-    fistSlim: { c: [[78, 100, 80], [78, 102, 80], [78, 102, 80], [77, 100, 80]], s: [3, 0, -3, -7], t: { a: 35, b: 47, r: -10, m: 39, i: 62 } },
+    point: { c: [[-8, 5, 2], [81, 101, 76], [83, 102, 78], [83, 101, 76]], s: [4, 0, -3, -6], t: { a: 36, b: 31, r: 18, m: 45, i: 55 } },
+    fist: { c: [[83, 102, 80], [84, 104, 80], [84, 104, 80], [84, 102, 80]], s: [3, 0, -3, -7], t: { a: 61, b: 42, r: -20, m: 59, i: 64 } },
+    fistSlim: { c: [[88, 104, 80], [90, 106, 80], [91, 106, 80], [92, 104, 80]], s: [3, 0, -3, -7], t: { a: 58, b: 38, r: -8, m: 60, i: 71 } },
     table: { c: [[10, 12, 5], [12, 14, 6], [12, 16, 8], [8, 18, 10]], s: [3, -6, -13, -29], t: { a: 50, b: 26, r: 36, m: 6, i: 6 } },
     pointSide: { c: [[-6, 5, 2], [56, 78, 34], [62, 76, 36], [66, 70, 34]], s: [2, 0, -3, -6], t: { a: 14, b: 14, r: 50, m: 20, i: 14 } }, // pointing sideways
     press: { c: [[30, 22, -3], [54, 84, 44], [62, 88, 50], [66, 88, 48]], s: [4, 0, -3, -6], t: { a: 40, b: 44, r: 42, m: 4, i: 30 } },
@@ -269,7 +271,7 @@ const Hand = (() => {
     fright: { c: [[-8, 10, 6], [-6, 8, 6], [-6, 9, 6], [-8, 12, 8]], s: [15, 4, -9, -25], t: { a: 60, b: 8, r: 30, m: -6, i: -8 } },
     walk: { c: [[50, 24, 10], [58, 28, 12], [72, 78, 38], [78, 80, 38]], s: [2, 0, -1, -3], t: { a: 38, b: 34, r: 42, m: 4, i: 16 } },
     cup: { c: [[34, 42, 26], [36, 44, 28], [38, 46, 28], [40, 46, 28]], s: [4, 1, -2, -6], t: { a: 42, b: 58, r: 60, m: 16, i: 18 } },
-    peace: { c: [[2, 4, 3], [2, 4, 3], [84, 100, 60], [88, 98, 60]], s: [12, -9, -2, -4], t: { a: 20, b: 50, r: 26, m: 40, i: 44 } },
+    peace: { c: [[2, 4, 3], [2, 4, 3], [84, 100, 60], [88, 98, 60]], s: [12, -9, -2, -4], t: { a: 17, b: 30, r: 28, m: 39, i: 55 } },
     thumbUp: { ...TIGHT, t: { a: 22, b: 4, r: 20, m: -10, i: -14 } },
     fistTight: TIGHT,
     // measured in a film of a real hand that waves: the fingers stay together and bend a little, only the little finger stands apart
@@ -304,12 +306,14 @@ const Hand = (() => {
     under: { c: [[8, 14, 8], [8, 14, 8], [8, 16, 8], [8, 16, 8]], s: [2, 0, -2, -6], t: { a: 24, b: 34, r: 50, m: 10, i: 6 } },
     eyes: { c: [[8, 12, 6], [8, 12, 6], [8, 12, 6], [8, 12, 6]], s: [3, 0, -2, -6], t: { a: 28, b: 8, r: 34, m: 4, i: 0 } },
     cheek: { c: [[10, 8, 5], [8, 8, 5], [8, 8, 5], [10, 9, 5]], s: [2, 0, -2, -5], t: { a: 24, b: 26, r: 44, m: 8, i: 4 } },
+    // the tip of the thumb meets the tip of the index finger, pad to pad, round an open hole; the other three stand up in a fan
+    ok: { c: [[38, 64, 30], [14, 14, 8], [8, 10, 6], [2, 8, 5]], s: [4, 0, -6, -18], t: { a: 29, b: 20, r: 55, m: 21, i: 27 } },
   };
   // counting on the fingers: 0 = fist, 4 = four fingers (the thumb stays in)
   const count = (n) => ({
     c: TIGHT.c.map((v, i) => (i < n ? [2, 5, 4] : v)),
     s: [[2, 0, -1, -3], [4, 0, -1, -3], [11, -8, -2, -4], [11, 1, -9, -4], [13, 3, -9, -22]][n],
-    t: n ? { a: 20, b: 50, r: 26, m: 42, i: 44 } : TIGHT.t,
+    t: [TIGHT.t, POSES.point.t, POSES.peace.t, { a: 1, b: 27, r: 29, m: 43, i: 50 }, { a: 15, b: 22, r: 0, m: 50, i: 40 }][n],
   });
 
   const SURFACE = `#version 300 es

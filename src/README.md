@@ -5,7 +5,7 @@ Two engines that know nothing of each other, and one small file on top that make
 | Folder | Global words | What it does |
 | --- | --- | --- |
 | `skeleton/` | `Rig`, `Act`, `Moves`, `Keys`, `Talk`, `Joints` | The Friends, how they move. A hidden 3D body with bones, never shown. Out comes a pose for one moment |
-| `drawing/` | `Face`, `Engine`, `Hand`, `Flat`, `People` | The Friends, how they look. In goes a pose, out comes an SVG drawing |
+| `drawing/` | `Face`, `Engine`, `Hand`, `HandRig`, `Flat`, `People` | The Friends, how they look. In goes a pose, out comes an SVG drawing |
 | `close-up/` | `Jumper`, `Motion` | somebody close by behind a table: a knitted jumper and two hands |
 | `ink/` | `Ink` | The Neighbours: the pen, arms, hands, things and mouths in `ink.js`, then one file for each character |
 | `film/` | `Shots` | a film from a story that is only data: shots, cuts, slow moves in, words. For both groups. [docs/film.md](../docs/film.md) |
@@ -22,6 +22,8 @@ Two engines that know nothing of each other, and one small file on top that make
 
 **Close by behind a table**, no skeleton: `engine.js`, `hand.js`, `face.js`, then `jumper.js`, `motion.js`.
 
+**Only a hand**, big or in a page where somebody moves it: `engine.js`, `hand.js`, `hand-rig.js`. The people do not need `hand-rig.js`.
+
 **The Neighbours:** `ink.js`, then the characters you need. Load `drawing/engine.js` too when the drawing must become a picture (`Engine.picture`). They also work without a browser, in Node: `load()` in `tools/look.js`.
 
 **A film from a story file:** the people as above, then `film/shots.js`, then the story. Copy `examples/story-film.html` or `examples/story-film-flat.html`.
@@ -34,6 +36,8 @@ const who = People.cast.bun, s = Act.play({ size: who.tall, walk: { face: 0 }, l
 const svg = Flat.person(who, { x: 400, y: 900, size: 400 * who.tall, turn: s.turn, pose: s.pose, face: s.face, id: "me", eye: { x: 400, y: 330, far: 7 } });
 
 Ink.person("teyze", svgElement, { x: 400, y: 900, tall: 600 }).pose("shout");                                          // The Neighbours
+
+const canvas = Hand.draw(HandRig.pose("fist"), HandRig.view({ turn: 180 }));                                                 // only a hand: a fist, the palm side to us
 ```
 
 `await Engine.picture(svg)` turns a drawing with hands into a picture. Never use your own `new Image()`: a hand can be missing without an error.
