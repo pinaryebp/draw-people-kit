@@ -21,11 +21,11 @@ Everything here is drawn and written for this repo, except this.
 Mouth movements timed with Rhubarb Lip Sync by Daniel Wolf (https://github.com/DanielSWolf/rhubarb-lip-sync), MIT licence.
 The program itself is not in this repo, only the mouth times it made. Naming it is a courtesy, not a duty.
 
-## The introduction film
+## The introduction film and the posts
 
-`film/intro-film.mp4`: the drawings are ours. The voice is Lupa's own computer voice, designed and read with Qwen3-TTS (Apache 2.0); it copies no real person. The music was made by AI with ACE-Step 1.5 (MIT). Neither program is in this repo.
-The film also shows recorded movements (see above). You may share the film and use parts of it, but not the parts from Lupa on their own.
-The name Lupa, its logo and the clips from its films belong to the makers of Lupa. The [licence of this repo](LICENSE) does not cover them. The words on the screen use the fonts Nunito and Noto Sans (SIL Open Font License).
+`film/intro-film.mp4`, and the pictures and the reel in `posts/`: the drawings are ours. The voice is Lupa's own computer voice, designed and read with Qwen3-TTS (Apache 2.0); it copies no real person. The music was made by AI with ACE-Step 1.5 (MIT). Neither program is in this repo.
+They also show recorded movements (see above). You may share them and use parts of them, but not the parts from Lupa on their own.
+The name Lupa, its logo and the clips from its films belong to the makers of Lupa. The [licence of this repo](LICENSE) does not cover them. The words on the screen use the fonts Nunito, Noto Sans and Source Serif 4 (SIL Open Font License).
 
 ## The skeleton
 

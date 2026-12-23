@@ -101,6 +101,7 @@ node tools/render.js examples/somebody-talks.html --frames 204 --audio voice.wav
 | `sheets/` | pages to check with: every piece, every formula, heads, hands, mouths, feelings, joints, every side |
 | `app/` | Toonbox |
 | `docs/` | everything we learned, see above |
+| `film/`, `posts/` | the introduction film, and [the pictures and the reel](posts/README.md) for Instagram |
 | `tools/` | pictures and films, mouths from a voice, one-page copies, Blender import, the four checks |
 | `checks/` | the good pictures and hand numbers that `tools/check.js` compares with |
 | `ideas/` | first tries that are not rigs yet: [one woman in six styles](ideas/README.md) |
@@ -117,7 +118,7 @@ Link this folder into your skills: `ln -s "$PWD" ~/.claude/skills/draw-people`
 ## Licence and thanks
 
 Our code and drawings are free to use, change and share, also in paid work: [MIT](LICENSE).
-**Two things are not in that licence.** The recorded movements (`src/skeleton/moves-data.js`): you may use them in films, apps and games, but not sell them as movement data. And the name Lupa, its logo and the clips from its films in the introduction film: you may share the film and use parts of it, but not the parts from Lupa on their own. The rules: [THIRD-PARTY.md](THIRD-PARTY.md).
+**Two things are not in that licence.** The recorded movements (`src/skeleton/moves-data.js`): you may use them in films, apps and games, but not sell them as movement data. And the name Lupa, its logo and the clips from its films in the introduction film and the [posts](posts/README.md): you may share them and use parts of them, but not the parts from Lupa on their own. The rules: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 - Movements: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne (cgspeed.com). Clips were trimmed and changed to fit our own characters.
 - The bones (`src/skeleton/rig-data.js`) come from "Rowan", made by ChatGPT in Blender for us.
