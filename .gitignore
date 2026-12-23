@@ -1,5 +1,6 @@
 *.mp4
 !film/intro-film.mp4
+!posts/reel.mp4
 *.wav
 look*.jpg
 node_modules/
