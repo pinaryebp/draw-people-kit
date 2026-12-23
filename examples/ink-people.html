@@ -1,0 +1,42 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Teyze, tea, the simit and Amca</title>
+<style>body{margin:0;background:#f6e7cf}svg{display:block;width:100%;max-width:1500px;margin:auto}</style>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script>
+<script src=../src/ink/ink.js></script><script src=../src/ink/teyze.js></script><script src=../src/ink/nephew.js></script><script src=../src/ink/amca.js></script>
+<script>
+// A film with ink people. Copy this page, change the room, the characters and the two plans. Everything else stays.
+const W=1500,H=900,LONG=8;
+const svg=Ink.el("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H},document.body||document.documentElement);
+
+// ---- the room: the same pen as the people, so it looks like one drawing
+const {el,part,line,flower}=Ink,back=el("g",{},svg);
+el("rect",{width:W,height:H,fill:"#f3d9a6"},back);
+el("rect",{y:700,width:W,height:200,fill:"#c98a5b"},back);line(back,[[-20,700],[500,703],[1000,699],[1520,702]],7);
+const view=el("g",{transform:"translate(145 -30)"},back);
+part(view,[[470,150,1],[730,150,1],[730,430,1],[470,430,1]],"#bfe0e2",{w:9,inside:c=>{el("circle",{cx:660,cy:215,r:34,fill:"#fbe7a1"},c);part(c,[[440,400],[520,340],[600,380],[690,330],[770,400],[770,480],[440,480]],"#8fb98a",{w:5})}});
+line(view,[[600,150],[601,290],[600,430]],6);line(view,[[455,440],[600,444],[745,439]],10);
+part(back,[[230,800],[750,772],[1270,800],[1390,846],[750,884],[110,846]],"#a8465a",{w:7,inside:c=>{for(let i=0;i<11;i++)flower(c,190+i*112,828+(i%2)*14,15,"#f1b24a","#fff4d8")}});
+
+// ---- the people: x and y = the floor between the feet, tall = floor to head
+// who is drawn first stands at the back
+const amca=Ink.person("amca",svg,{x:745,y:775,tall:450}),teyze=Ink.person("teyze",svg,{x:400,y:835,tall:570}),nephew=Ink.person("nephew",svg,{x:1130,y:840,tall:650});
+
+// ---- the story. [second, pose, how long the change takes]. A pose is a name, or a name with your own changes
+teyze.play({loop:LONG,blink:[.9,5.6,7.2],do:[
+ [0,"tea",.35],[1.3,{pose:"tea",lookX:.6,brows:-6}],                    // she drinks tea ... and sees something
+ [1.9,"gasp",.2],[2.6,"shake",.15],[4.1,"stare",.25],                   // the slipper comes out
+ [5,"laugh",.35],[6.3,"wave R",.3]]});                                 // she can't stay angry
+nephew.play({loop:LONG,blink:[.5,4.6,6.9],do:[
+ [0,{pose:"stand",holdR:"simit",chew:1,lookX:.5},.35],                  // he eats her simit and looks away
+ [2,"startled",.1],[2.8,"scared",.15],[4.2,{pose:"shrug",tremble:.3},.25],
+ [5.3,"laugh",.3],[6.4,"wave L",.3]]});
+
+amca.play({loop:LONG,blink:[4,6.6],do:[
+ [0,"doze",.5],[2,"wakes",.12],[2.9,{pose:"advice",handL:"open",lookX:-.8},.3], // he sleeps standing up, wakes from the noise, and has advice
+ [4.4,{pose:"advice",lookX:.4},.25],[5.5,"belly",.3],[7.1,"start",.35]]});
+
+const at=t=>{amca.at(t);teyze.at(t);nephew.at(t)};
+at(0);
+// node tools/render.js examples/ink-people.html --frames 192 --out ink-people.mp4
+async function frame(i){at(i/24);const c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(await Engine.picture(new XMLSerializer().serializeToString(svg)),0,0,W,H);return c.toDataURL("image/jpeg",.94).split(",")[1]}
+if(!navigator.webdriver){const go=ms=>{at(ms/1000);requestAnimationFrame(go)};requestAnimationFrame(go)}
+</script>

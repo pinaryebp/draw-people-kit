@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>Feelings</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:1890px;margin:auto}</style><canvas id=c width=1890 height=2790></canvas><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script><script>
+// Every feeling of Face.FEELINGS on our people: front, half turned and side. The page to look at when you change a feeling, a brow, a lid or a mouth.
+// frame(0) = the whole sheet, frame(1..4) = one person
+const cv=document.getElementById("c"),x=cv.getContext("2d"),W=210,H=224,TOP=102,ALL=Object.keys(Face.FEELINGS),CAST=Object.values(People.cast);
+const ROWS=CAST.flatMap((who,j)=>[0,30,90].map(turn=>[who,j%2?-turn:turn]));
+// one row of heads. Everybody faces us with the body turned along, as in the app
+async function row([who,turn],Y,r){let q="";const a=turn*Math.PI/180;
+  ALL.forEach((name,i)=>{const size=who.tall,K=H/.31*size,s=Act.play({size,style:"calm",walk:{face:0},look:[[0,0]],mood:[[0,name,{mirror:turn>20}]]},4).at(3),X=i*W,id="f"+r+"-"+i;
+    q+=`<clipPath id="${id}c"><rect x="${X}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id}c)">`+Flat.person(who,{x:X+W/2-Math.sin(a)*.05*K,y:H*.52+1.53*K,size:K,turn:s.turn+turn,pose:s.pose,face:s.face,id,sharp:2,hands:false})+"</g>";});
+  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${cv.width}" height="${H}">${q}</svg>`);x.drawImage(p,0,Y);}
+async function show(rows=ROWS){await Rig.ready;cv.height=TOP+rows.length*H;x.fillStyle="#e9efe9";x.fillRect(0,0,cv.width,cv.height);
+  x.fillStyle="#2c4541";x.textAlign="left";x.font="400 26px Inter,sans-serif";x.fillText("Feelings",24,42);
+  x.fillStyle="#5b6f6a";x.textAlign="center";x.font="400 18px Inter,sans-serif";ALL.forEach((n,i)=>x.fillText(n,(i+.5)*W,86));
+  for(let r=0;r<rows.length;r++)await row(rows[r],TOP+r*H,r);}
+let busy=show();
+async function frame(i=0){await busy;await(busy=show(i?ROWS.slice(i*3-3,i*3):ROWS));return cv.toDataURL("image/jpeg",.92).split(",")[1];}
+</script>

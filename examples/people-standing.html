@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Six flat people</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:1500px;margin:auto}</style><canvas id=c width=1500 height=844></canvas><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script><script>
+// Six people standing, drawn flat. The easiest page to change a colour, a jumper or a pair of trousers.
+const cv=document.getElementById("c"),x=cv.getContext("2d"),SMILE={"smile.L":.5,"smile.R":.5};
+const {bun,quiff,long,scarf}=People.cast,cast=[{who:scarf,x:143,turn:0},{who:quiff,x:392,turn:0},{who:bun,x:636,turn:0},{who:long,x:872,turn:28},{who:bun,x:1112,turn:80},{who:quiff,x:1330,turn:-28}];
+const go=Rig.ready.then(()=>cast.forEach((a,i)=>a.go=Act.play({size:1,style:"calm",walk:{face:a.turn},look:[],act:[],mood:[[0,{smile:.45}]],tune:{seed:i+2}},4)));
+// the people are made ready first, then everything is painted in one go
+async function show(t){await go;const now=cast.map(a=>a.go.at(t)),q=cast.map((a,i)=>Flat.person(a.who,{x:a.x+now[i].x*425*a.who.tall,y:788,size:425*a.who.tall,turn:now[i].turn,eye:{y:788-1.2*425,far:7},pose:now[i].pose,face:now[i].face,id:"f"+i})).join("");
+ const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1688" viewBox="0 0 1500 844"><path d="M0 0H1500V844H0Z" fill="#fff" opacity=".002"/>${q}</svg>`);
+ x.fillStyle="#e9efe9";x.fillRect(0,0,1500,844);x.fillStyle="#d5e0d6";x.fillRect(0,742,1500,102);x.fillStyle="rgba(90,110,100,.25)";for(const a of cast){x.beginPath();x.ellipse(a.x+8,792,84,15,0,0,7);x.fill();}x.drawImage(p,0,0,1500,844);}
+async function frame(i){cv.width=3000;cv.height=1688;x.setTransform(2,0,0,2,0,0);await show(i/24);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+const live=async()=>{await show(performance.now()/1000%4);};live();
+</script>

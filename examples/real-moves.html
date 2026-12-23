@@ -1,0 +1,76 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Real movements</title><style>body{margin:0;background:#efe6d6}canvas{display:block;width:100%;max-width:1920px;margin:auto;cursor:pointer;touch-action:pan-y;user-select:none}</style><canvas id=c width=1920 height=1200></canvas>
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/skeleton/moves-data.js></script><script src=../src/skeleton/moves.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script>
+// Every recorded movement, each with another person. Tap one to see it big, then drag left or right to turn the person. Tap again to go back.
+//   node tools/render.js examples/real-moves.html --stills 0,20,40,60 --out look.jpg --columns 2 --width 800
+//   node tools/render.js examples/real-moves.html --frames 264 --out moves.mp4
+//   node tools/render.js examples/real-moves.html --eval "one('twist', 30, 40)" --out twist.jpg      # one move big: name, turn, picture number
+const cv=document.getElementById("c"),x=cv.getContext("2d"),W=1920,H=1200,F=24,N=264,SECONDS=N/F,FONT="Nunito,Quicksand,'Segoe UI',system-ui,sans-serif";let sharp=1.5;
+// 1. who? the cast, and some new people: change what you like, the rest is filled in
+const {bun,quiff,long,scarf}=People.cast,make=(hair,skin,colours,more)=>People.make({skin,shoes:"#f3f1ee",...more,portrait:{hair,...more.portrait,colours:{...colours,...more.portrait?.colours}}});
+const curly=make("curly","#8f5a3a",{hair:"#2a1d18",iris:"#3a2314",lips:"#9c5548"},{top:"#e08b6d",trousers:"#3f5568",legs:"jeans",knit:"hoodie",tall:.98}),
+ glasses=make("short","#c98d62",{hair:"#2d211d",iris:"#4a2e1e",lips:"#ab6151"},{top:"#4f7f78",trousers:"#c2a679",legs:"chinos",knit:"none",tall:1.03,broad:.6,portrait:{glasses:"round"}}),
+ runner=make("short","#f6cdb6",{hair:"#b8763a",iris:"#5d8a94",lips:"#cf7f74"},{top:"#d9a441",trousers:"#46526b",legs:"smart",knit:"hoodie",tall:1.02,broad:.4,portrait:{freckles:1}}),
+ rose=make("hijab","#e8bd96",{hair:"#4a3024",iris:"#6e4a2c",lips:"#c8696a",cloth:"#cf8f86"},{top:"#7a6699",trousers:"#46526b",legs:"smart",tall:.97}),
+ dark=make("bun","#a8693f",{hair:"#241a17",iris:"#38221a",lips:"#a1584d"},{top:"#cf6a5a",trousers:"#51657c",legs:"jeans",knit:"aran",tall:.99}),
+ fair=make("long","#f5cdb4",{hair:"#c99a56",iris:"#5f86a0",lips:"#cf7a72"},{top:"#5b83a6",trousers:"#8b6f56",legs:"chinos",knit:"none"}),
+ amber=make("long","#b97a50",{hair:"#2b1c17",iris:"#40281a",lips:"#a95f54"},{top:"#d9a441",trousers:"#51657c",legs:"jeans",knit:"none",tall:.98}),
+ hope=make("hijab","#8a5638",{hair:"#241a17",iris:"#38221a",lips:"#93504a",cloth:"#e3c9a4"},{top:"#5f8f7c",trousers:"#46526b",legs:"smart",tall:1});
+// 2. what do they do? the name of the move, who, which way they stand (0 = to us, 90 = to the right), and for a dance that travels: where it begins, metres
+const cast=[["wave hello",bun,0],["walk",quiff,52],["shrug",rose,-12],["laugh",long,14],["stretch and yawn",curly,-18],
+ ["run",runner,-58],["bow",scarf,34],["twist",dark,-16],["high five",glasses,-24],["jump",fair,18],
+ ["pick up",bun,-42],["salsa",scarf,-12,[.2,-.3]],["curtsey",long,-20],["sit down",quiff,-34],
+ ["kick a ball",runner,62,[-.42,0]],["jumping jacks",glasses,14],["peek-a-boo",rose,-10],["clap",curly,-22],["show the way",dark,6],["talk",fair,-24],["happy dance",amber,18],["hooray",hope,-10]].map(([name,who,face,spot=[0,0]],i)=>({name,who,face,spot,i,...Moves.list.find(m=>m.name===name)}));
+const WALL=["#e3ebe2","#f3e3cd","#dfe7ec","#f2dcd2","#ece6d3"],FLOOR=["#ccdbcd","#e6cfae","#c6d5de","#e5c4b5","#dbd2b4"],COLUMNS=6,tone=i=>(i%COLUMNS+2*Math.floor(i/COLUMNS))%5;
+// how often a move fits in the film, each person a little later than the one before. The last one stops before the film ends, so it can start again.
+// The bag is picked up once; after that she waves with the other hand: recorded moves and the gestures of Act.play can follow each other
+const TAKEN=2.08,picks=m=>m.name==="pick up",kicks=m=>m.name==="kick a ball";
+const times=m=>{const n=picks(m)?1:Math.max(1,Math.floor(SECONDS/(m.seconds+(m.seconds<2.6?1.6:.9)))),room=(SECONDS-.4)/n;return Array.from({length:n},(_,k)=>[.3+k*room+(picks(m)?.3:(room-m.seconds-.5)*(m.i*.37%1)),m.name]);};
+const act=(m,face)=>Moves.play({...(m.loop?{move:m.name,stay:true}:{moves:times(m)}),...(picks(m)?{act:[[5.6,"wave",{arm:"L",times:4}]],mood:[[0,{smile:.35}],[5.4,{smile:.85,cheek:.55,brow:.3}],[9,{smile:.5}]]}:{}),face,at:m.spot,size:m.who.tall,tune:{seed:m.i+3}},SECONDS+1);
+const go=Rig.ready.then(()=>cast.forEach(m=>m.go=act(m,m.face)));
+// 3. draw one corner. B = its place on the page { x, y, w, h, m: pixels in one metre, floor }. The camera is 7 metres away and 1.3 m high
+const FAR=7,TALL=1.3;
+function corner(m,t,B,big){const s=m.go.at(t),X=B.x+B.w/2,Y=B.y+B.floor,up=Y-TALL*B.m,see=(a,b)=>{const k=B.m*FAR/(FAR-b);return[X+a*k,up+TALL*k,k];},c=tone(m.i),out=[];
+ out.push(`<path d="M${B.x} ${B.y}h${B.w}v${B.h}h${-B.w}z" fill="${WALL[c]}"/><path d="M${B.x} ${Y-.16*B.m}H${B.x+B.w}V${B.y+B.h}H${B.x}z" fill="${FLOOR[c]}"/>`);
+ // a walk or a run on the spot: marks on the floor go by below the feet
+ if(m.loop){const a=m.face*Math.PI/180,step=.62,d=m.go.pace*t%step;for(let i=-7;i<7;i++)for(const e of[-.42,.42]){const q=i*step-d,px=Math.sin(a)*q+Math.cos(a)*e,pz=Math.cos(a)*q-Math.sin(a)*e;const[u,v,k]=see(px,pz),side=1-Math.abs(u-X)/Math.min(B.w/2,1.5*B.m);if(side>0&&v>Y-.12*B.m&&v<Y+.12*B.m)out.push(`<ellipse cx="${u}" cy="${v}" rx="${.075*k}" ry="${.022*k}" fill="#6b5640" opacity="${Math.min(.32,side*1.2)}"/>`);}}
+ // soft shadows: a wide one, and a small one below each foot that gets lighter when the foot is in the air
+ const spot=(a,b,w,o)=>{const[u,v,k]=see(a,b);out.push(`<ellipse cx="${u}" cy="${v}" rx="${w*k}" ry="${w*k*.24}" fill="#5f4c38" opacity="${o}"/>`);},f=s.feet;spot((f.L.x+f.R.x)/2,(f.L.y+f.R.y)/2,.34,.13);
+ for(const n of["L","R"]){const g=f[n],r=g.yaw*Math.PI/180;spot(g.x-Math.sin(r)*.03,g.y-Math.cos(r)*.03,.13,.2*Math.max(.1,1-Math.max(0,g.z-.1)*5));}
+ const eye={y:up,far:FAR};const seat=m.seat?Moves.stool(m.name,{x:X,y:Y,size:B.m,tall:m.who.tall,turn:m.face,eye}):"";
+ let bag="";if(picks(m))bag=carry(m,t,see);if(kicks(m))bag=`<clipPath id="corner${m.i}"><path d="M${B.x} ${B.y}h${B.w}v${B.h}h${-B.w}z"/></clipPath><g clip-path="url(#corner${m.i})">${ball(m,t,see)}</g>`;if(m.face<=10&&!kicks(m))out.push(bag);
+ const[u,v,k]=see(s.x,s.z);out.push(Flat.person(m.who,{...s,seat,x:u,y:v,size:k*s.size,eye:{x:X,y:up,far:(FAR-s.z)/s.size},id:(big?"big":"p")+m.i,sharp:big?2.2:sharp}));if(m.face>10||kicks(m))out.push(bag);
+ out.push(`<text x="${X}" y="${B.y+B.h-(big?34:12)}" text-anchor="middle" font-family="${FONT}" font-size="${big?34:15}" fill="#5b4a3c">${m.title}</text>`);return out.join("");}
+// the bag: it stands on the floor until the hand has the handle, then it hangs from the hand and swings a little behind it
+function carry(m,t,see){const hand=t=>{const s=m.go.at(t),a=s.turn*Math.PI/180,c=Math.cos(a),q=Math.sin(a),[b,e]=Rig.where(s.pose,"Hand.R","Middle2.R").map(b=>b.at),p=b.map((v,i)=>v+(e[i]-v)*.42),g=s.size;return[(c*p[0]-q*p[1])*g+s.x,(-q*p[0]-c*p[1])*g+s.z,p[2]*g];};
+ const t0=times(m)[0][0]+TAKEN,got=hand(t0),h=t<t0?got:hand(t),old=t<t0?h:hand(Math.max(t0,t-.16)),[u,v,k]=see(h[0],h[1]),L=got[2]*k,w=.115*k,y=.085*k,d=n=>n.toFixed(1),I="#4a2d2a";
+ return`<g transform="translate(${d(u)} ${d(v-h[2]*k)}) rotate(${d((h[0]-old[0])*70)})" stroke="${I}" stroke-width="${d(.0085*k)}" stroke-linejoin="round" stroke-linecap="round"><path d="M${d(-w*.45)} ${d(y)}C${d(-w*.4)} ${d(y*.2)} ${d(-w*.2)} 0 0 0S${d(w*.4)} ${d(y*.2)} ${d(w*.45)} ${d(y)}" fill="none" stroke="#b5503f" stroke-width="${d(.013*k)}"/><path d="M${d(-w)} ${d(y)}Q0 ${d(y*1.06)} ${d(w)} ${d(y)}L${d(w*.9)} ${d(L)}Q0 ${d(L*1.02)} ${d(-w*.9)} ${d(L)}Z" fill="#e07f63"/><path d="M${d(-w*.97)} ${d(y+(L-y)*.3)}Q0 ${d(y+(L-y)*.34)} ${d(w*.97)} ${d(y+(L-y)*.3)}" fill="none" stroke="#fbe3c4" stroke-width="${d(.016*k)}"/></g>`;}
+// the ball: it lies in front of the right foot until the foot is there (KICK seconds after the start of the move), flies off, and somebody we do not see rolls it back in time for the next kick
+const KICK=28/24,OFF=.9,HOME=1.4;
+function ball(m,t,see){const a=m.face*Math.PI/180,g=m.who.tall,r=.11,d=t-(times(m).map(q=>q[0]+KICK).filter(q=>q<=t).pop()??-99),back=(d-OFF)/HOME,go=d<OFF?4.2*d:back<1?4.2*OFF*(1-back)**2:0,h=d<OFF?Math.max(0,1.9*d-4.9*d*d):0,p=(-.15+go*.2)*g,q=(.8+go)*g;
+ const X=m.spot[0]+Math.cos(a)*p+Math.sin(a)*q,Z=m.spot[1]-Math.sin(a)*p+Math.cos(a)*q,[u,v,k]=see(X,Z),R=r*k,n=v=>v.toFixed(1),at=(w,l)=>`${n(R*l*Math.sin(w))} ${n(-R*l*Math.cos(w))}`,five=[0,1,2,3,4].map(i=>i*Math.PI*.4),I="#4a2d2a";if(k<=0)return"";
+ return`<ellipse cx="${n(u)}" cy="${n(v)}" rx="${n(R)}" ry="${n(R*.26)}" fill="#5f4c38" opacity="${(.26*(1-Math.min(.7,h*2))).toFixed(2)}"/><g transform="translate(${n(u)} ${n(v-h*k-R)}) rotate(${n(go/r*57.3*Math.sin(a))})" stroke="${I}" stroke-width="${n(.0085*k)}" stroke-linejoin="round" stroke-linecap="round"><circle r="${n(R)}" fill="#fdf5e6"/><g fill="#5d7f8c" stroke-width="${n(.005*k)}"><path d="M${five.map(w=>at(w,.36)).join("L")}Z"/>${five.map(w=>`<path d="M${at(w-.34,.985)}L${at(w-.2,.78)}L${at(w+.2,.78)}L${at(w+.34,.985)}A${n(R)} ${n(R)} 0 0 0 ${at(w-.34,.985)}Z"/><path d="M${at(w,.36)}L${at(w,.78)}" fill="none"/>`).join("")}</g><circle r="${n(R)}" fill="none"/></g>`;}
+async function paint(svg){const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*sharp}" height="${H*sharp}" viewBox="0 0 ${W} ${H}">${svg}</svg>`);x.drawImage(p,0,0,W,H);}
+const box=i=>({x:i%COLUMNS*320,y:Math.floor(i/COLUMNS)*300,w:320,h:300,floor:258,m:120}),BIG={x:0,y:0,w:W,h:H,floor:1070,m:440};
+const last=()=>{const B=box(cast.length),wide=W-B.x,X=B.x+wide/2,line=(y,s,t,o=1)=>`<text x="${X}" y="${B.y+y}" text-anchor="middle" font-family="${FONT}" font-size="${s}" fill="#5b4a3c" opacity="${o}">${t}</text>`;return`<path d="M${B.x} ${B.y}h${wide}v300h${-wide}z" fill="${WALL[tone(cast.length)]}"/>`+line(128,34,cast.length+" real movements")+line(160,15,"tap one, then drag to turn")+line(252,11,"The data used in this project was obtained from",.75)+line(267,11,"mocap.cs.cmu.edu. The database was created with",.75)+line(282,11,"funding from NSF EIA-0196217.",.75);};
+let open=null;
+async function show(t){await go;await paint(open?corner(open,t,BIG,true):cast.map(m=>corner(m,t,box(m.i))).join("")+last());}
+const picture=()=>cv.toDataURL("image/jpeg",.95).split(",")[1],large=()=>{cv.width=W*sharp;cv.height=H*sharp;x.setTransform(sharp,0,0,sharp,0,0);};
+async function frame(i){large();open=null;await show(i/F%SECONDS);return picture();} // for tools/render.js
+async function one(name,turn,i){large();await go;const m=cast.find(q=>q.name===name);open={...m,face:turn??m.face};open.go=act(open,open.face);await show(i/F);return picture();}
+// tap and drag
+let down=null;const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
+cv.onpointerdown=e=>{down={p:at(e),face:open?.face,moved:false};cv.setPointerCapture(e.pointerId);};
+cv.onpointermove=e=>{if(!down||!open)return;const d=at(e)[0]-down.p[0];if(Math.abs(d)>8)down.moved=true;if(down.moved){open.face=Math.max(-88,Math.min(88,down.face+d*.18));open.go=act(open,open.face);}};
+cv.onpointerup=()=>{if(!down||down.moved)return down=null;const[a,b]=down.p;down=null;if(open)open=null;else{const m=cast[Math.floor(a/320)+COLUMNS*Math.floor(b/300)];if(m)open={...m};}};cv.onpointercancel=()=>down=null;
+// alive on a screen: all these people at once are too much work for a small computer, so in every two columns one person moves while the others wait for their turn.
+// Point at somebody and that person moves. The film (frame) shows everybody at the same time
+let point=-1;cv.addEventListener("pointermove",e=>{const[a,b]=at(e);point=open?-1:Math.floor(a/320)+COLUMNS*Math.floor(b/300);});cv.onpointerleave=()=>point=-1;
+const pairs=[0,1,2].map(r=>({now:r,m:null,t:0})),turnOf=m=>m.loop?m.seconds*3:picks(m)?9.5:times(m)[0][0]+(kicks(m)?KICK+OFF+HOME:m.seconds)+.7;
+async function step(now){for(const[r,q]of pairs.entries()){if(!q.m||now-q.t>turnOf(q.m)){const L=cast.filter(m=>Math.floor(m.i%COLUMNS/2)===r),want=L.find(m=>m.i===point&&m!==q.m);q.now=want?L.indexOf(want):(q.now+1)%L.length;q.m=L[q.now];q.t=now;}
+  const m=q.m,B=box(m.i),p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${B.w*sharp}" height="${B.h*sharp}" viewBox="${B.x} ${B.y} ${B.w} ${B.h}">${corner(m,now-q.t,B)}</svg>`);if(open)return;x.drawImage(p,B.x,B.y,B.w,B.h);}}
+let shown=null;
+const live=async()=>{await go;const now=performance.now()/1000,s=Math.min(2,Math.max(1,(cv.clientWidth||W)/W*(window.devicePixelRatio||1)));if(s!==sharp||cv.width!==W*s){sharp=s;cv.width=W*s;cv.height=H*s;x.setTransform(s,0,0,s,0,0);shown=null;}
+ if(open){await show(now%SECONDS);shown="one";}else{if(shown!=="all"){await show(0);shown="all";}else await step(now);}requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
+</script>

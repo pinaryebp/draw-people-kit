@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf-8><title>Joints: shoulders, elbows, hips and knees</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:1980px;margin:auto}</style><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/skeleton/moves-data.js></script><script src=../src/skeleton/moves.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script><script>
+// The joints of our four people. The page to look at when you change a shoulder, an elbow, a sleeve, the hips, a knee, trousers or a shoe.
+//   frame(0) to frame(3): one person each, five poses from four sides     frame(4): one arm goes up in 24 steps, to the side and to the front     frame(5): elbows
+//   frame(6): sitting, five poses from three sides     frame(7): jumping, six poses from two sides     frame(8): one knee bends in 24 steps
+// A new sheet = one more function in SHEETS. A row shows the heights low to high (metres), k = pixels per metre.
+const CAST=Object.values(People.cast).slice(0,4),SIDES=[[0,"front"],[45,"three quarter"],[90,"side"],[180,"back"]];
+const go=(upper,lower)=>pose=>({...pose,"UpperArm.R":{go:upper},"Forearm.R":{go:lower}});
+const POSES=[["hanging",p=>p],["to the side",go([-2,60,0],[-12,8,0])],["up",go([0,118,0],[-12,36,0]),2.20],["to the front",go([-6,60,-90],[-13,11,0])],["hand on hip","hip"]];
+// to the front the arm turns round its own length on the way up: a table with a row for every tenth of the way
+const FRONT=[[4,-21,0],[19,-15,-20],[26,2,-40],[20,25,-60],[4,46,-80],[-6,63,-90],[-6,79,-90],[-6,96,-90],[-5,112,-90],[-5,129,-90],[-5,145,-90]];
+const front=q=>{const i=Math.min(9,Math.floor(q*10)),u=q*10-i;return go(FRONT[i].map((v,j)=>v+(FRONT[i+1][j]-v)*u),[-10,9,0]);},side=q=>go([-1,-17+163*q,0],[-10,6,0]);
+// Sitting: the feet stay on the floor and the knees follow. hips = their height, back = how far they are behind the feet (metres), lean = degrees forward for hips, belly, chest, neck and head, out = how far the knees point outwards, feet = half the gap, arms = forward, elbow
+const SIT=[["sitting down",{hips:.655,back:.20,lean:[22,7,7,-6,-14],out:30,feet:.15}],["upright",{hips:.50,back:.325,lean:[-3,4,6,0,-4],out:24,feet:.17,arms:[14,30]}],["leaning forward",{hips:.50,back:.325,lean:[14,13,14,-6,-14],out:24,feet:.17,arms:[30,34]}],["knees together",{hips:.50,back:.325,lean:[-3,4,6,0,-4],out:7,feet:.105,arms:[14,30]}],["standing up",{hips:.755,back:.09,lean:[13,5,5,-4,-8],out:22,feet:.13}]];
+const BODY=["Hips","Spine","Chest","Neck","Head"],calm=()=>structuredClone(Act.play({look:[[0,0]],mood:[[0,{smile:.35}]]},1).at(.2));
+const sits=(who,{hips,back,lean,out,feet,arms=[12,14]},turn)=>(id,X,Y,k)=>{const s=calm(),p=s.pose,size=k*who.tall,a=turn*Math.PI/180;delete p.Sway;BODY.forEach((b,i)=>p[b]={...p[b],go:[lean[i],0,0]});p.Hips.move=[0,hips-.82,0];p.Legs={};
+  for(const[b,m]of[["L",1],["R",-1]]){p.Legs[b]={ankle:[m*feet,-back,.099],pitch:0,yaw:m*out,bend:0};p["UpperArm."+b]={go:[arms[0],-16,0]};p["Forearm."+b]={go:[arms[1],-4,0]};}
+  const x=X-Math.sin(a)*.16*k,[sx,sy]=MOVES_DATA.moves["sit down"].seat,stool=Moves.stool("sit down",{x:x-(Math.cos(a)*sx+Math.sin(a)*sy)*size,y:Y,size:k,tall:who.tall,turn,above:4});
+  return Flat.person(who,{x,y:Y,size,turn,pose:p,face:s.face,id,tuck:true,seat:stool,sharp:2,eye:{x,y:Y-1.05*k,far:6/who.tall}});};
+// Jumping. legs = [right, left], each [thigh forward, shin backward, heel up, toes bent back] in degrees. arms = [forward, out, elbow, turned]. air = metres above the floor
+const JUMP=[["crouch",{lean:32,head:4,legs:[[46,34],[56,30]],arms:[[-55,18,14],[-55,18,14]]}],["push off",{lean:18,legs:[[-14,36,52,52],[-6,34,48,48]],arms:[[40,18,40],[50,18,30]]}],["in the air",{lean:12,air:.24,legs:[[27,52,62],[50,30,50]],arms:[[-35,26,25],[55,22,18]]}],["landing",{lean:34,head:4,legs:[[46,31],[54,28]],arms:[[52,16,30],[58,16,26]]}],["knee up",{legs:[[88,2],[2,3]]}],["heel back",{legs:[[-8,82],[2,3]]}]];
+const jumps=(who,{lean=0,head=0,air=0,legs,arms=[]},turn)=>(id,X,Y,k)=>{const p={},size=k*who.tall;BODY.forEach((b,i)=>p[b]={go:[lean*[.45,.25,.30,-.20,-.35][i]+(i>2?head:0),0,0]});
+  ["R","L"].forEach((b,i)=>{const[thigh,shin,heel=0,toes=0]=legs[i],[ahead,out,elbow]=arms[i]||[3,16,10];p["Thigh."+b]={go:[thigh+lean*.45,2,0]};p["Shin."+b]={go:[-thigh-shin,0,0]};p["Foot."+b]={go:[shin-heel,0,0]};p["Toe."+b]={go:[toes,0,0]};p["UpperArm."+b]={go:[ahead,-out,0]};p["Forearm."+b]={go:[elbow,-9,0]};});
+  const pose=Rig.blend(Rig.stand(0),p,1),feet=["Foot.L","Foot.R","Toe.L","Toe.R"],low=Math.min(...Rig.where(pose,...feet).map(b=>b.at[2]-b.rest[14])),a=turn*Math.PI/180,
+    // the middle of what sticks out most on both sides goes to the middle of the cell
+    xs=Rig.where(pose,"Head","Hand.L","Hand.R",...feet).map(b=>Math.cos(a)*b.at[0]-Math.sin(a)*b.at[1]);
+  return Flat.person(who,{x:X-(Math.min(...xs)+Math.max(...xs))/2*size,y:Y+(low-air)*size,size,turn,pose,id,tuck:true,sharp:2});};
+// a sheet with the poses next to each other and the sides under each other, everybody has a turn
+const grid=(poses,draw,sides)=>sides.map(([turn,left],j)=>({left,cells:poses.map(([top,pose],i)=>({top:j?"":top,draw:draw(CAST[i%4],pose,turn)}))}));
+const SHEETS=[
+  ...CAST.map(who=>()=>({title:"Shoulders",k:430,w:490,rows:POSES.map(([left,pose,high=1.80],j)=>({left,low:.93,high,cells:SIDES.map(([turn,label])=>({who,pose,turn,top:j?"":label}))}))})),
+  ()=>({title:"One arm goes up",k:152,w:164,rows:[[side,0],[side,12],[front,0],[front,12]].map(([f,from])=>({left:from?"":f===side?"to the side":"to the front",low:.95,high:2.25,cells:Array.from({length:12},(_,i)=>({who:CAST[f===side?0:2],pose:f((from+i)/23),turn:f===side?0:40}))}))}),
+  ()=>({title:"Elbows",k:420,w:281,rows:CAST.map((who,j)=>({low:.93,high:1.60,cells:[0,25,50,75,100,125,150].map(a=>({who,pose:go([-2,31,0],[-12-a/25,4+a,0]),turn:0,top:j?"":a+"°"}))}))}),
+  ()=>({title:"Sitting",k:360,w:372,big:1.4,rows:grid(SIT,sits,SIDES.slice(0,3)).map(r=>({low:-.17,high:1.70,...r}))}),
+  ()=>({title:"Jumping",k:285,w:326,big:1.4,rows:grid(JUMP,jumps,[SIDES[2],SIDES[1]]).map(r=>({low:-.10,high:2.02,...r}))}),
+  ()=>({title:"One knee bends",k:215,w:160,big:1.4,rows:[[90,0,"side"],[90,12],[0,0,"front"],[0,12]].map(([turn,from,left])=>({left,low:-.06,high:.98,cells:Array.from({length:12},(_,i)=>{const a=(from+i)/23;return{draw:jumps(CAST[turn?1:0],{legs:[[88*a,36*a],[2,3]]},turn)};})}))})];
+async function sheet(n){await Rig.ready;const{title,k,w,rows,big=1}=SHEETS[n](),W=1980,text=(t,x,y,size,more="")=>`<text x="${x}" y="${y}" font-family="Inter,sans-serif" font-weight="400" font-size="${size}" fill="#5b6f6a" ${more}>${t}</text>`;
+  let q=text(title,16,38,26),y=84;
+  rows.forEach(({left,low,high,cells},j)=>{const h=Math.round((high-low)*k),X0=(W-cells.length*w)/2;
+    cells.forEach(({who,pose,turn,top,draw},i)=>{const x=X0+i*w,id=`j${n}-${j}-${i}`,put=g=>q+=`<clipPath id="${id}c"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id}c)">${g}</g>`+(top?text(top,x+w/2,68,17,'text-anchor="middle"'):"");
+      if(draw)return put(draw(id,x+w/2,y+h+low*k,k));
+      const size=who.tall,acts=typeof pose==="string",s=Act.play({size,style:"calm",walk:{face:0},look:[[0,0]],...(acts?{act:[[.3,pose]]}:{})},4).at(acts?1.8:3),P=acts?s.pose:pose(s.pose);
+      // the middle of the cell is halfway between the body and the hand
+      const c=Math.cos(turn*Math.PI/180),z=Math.sin(turn*Math.PI/180),[hand,hips]=Rig.where(P,"Hand.R","Hips").map(b=>c*b.at[0]-z*b.at[1]),X=x+w/2-(hand-hips)*k*.5;
+      put(Flat.person(who,{x:X,y:y+h+low*k,size:k*size,turn:s.turn+turn,pose:P,face:s.face,id,sharp:2}));});
+    if(left)q+=text(left,16,y+24,17);y+=h+14;});const H=y;
+  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*big}" height="${H*big}" viewBox="0 0 ${W} ${H}">${q}</svg>`);await new Promise(r=>setTimeout(r,300));
+  const cv=document.createElement("canvas");cv.width=W*big;cv.height=H*big;const g=cv.getContext("2d");g.fillStyle="#e9efe9";g.fillRect(0,0,cv.width,cv.height);g.drawImage(p,0,0);return cv;}
+let asked=false;async function frame(n){asked=true;return(await sheet(n)).toDataURL("image/jpeg",.95).split(",")[1];}
+(async()=>{for(let n=0;n<SHEETS.length&&!asked;n++)document.body.append(await sheet(n));})();
+</script>

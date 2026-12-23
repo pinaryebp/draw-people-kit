@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>Hands at rest</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:1800px;margin:auto}</style><canvas id=c width=1800 height=760></canvas><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script>
+// the five resting hands of Hand.POSES. x right, y up, z towards us
+const c=document.getElementById("c"),x=c.getContext("2d");
+const ROW=[
+ ["idle",      230,190,{arm:[-1,.10,0],f:[.98,-.06,.18],d:[.06,.93,-.34],side:"L"}],
+ ["hanging",   830,170,{arm:[.02,1,0],f:[.06,-1,.05],d:[-.80,-.05,.60],side:"R"}],
+ ["palmUp",    1250,230,{arm:[-1,-.12,0],f:[.98,.06,.16],d:[.05,-.72,-.68],side:"L"}],
+ ["looseCurl", 640,590,{arm:[1,-.06,0],f:[-.97,.12,.20],d:[.05,-.50,-.86],side:"R"}],
+ ["onTable",   1130,560,{arm:[-1,.02,0],f:[.99,-.04,.10],d:[.04,.97,.22],side:"L"}]];
+// the arm ends in a clean slanted cut, like on a parts sheet
+const cut=(X,Y,[ax,ay],n)=>{const L=95,W=900,px=X+ax*L,py=Y-ay*L,ux=ay,uy=ax,s=.12;const a=[px+ux*W+ax*W*s,py+uy*W-ay*W*s],b=[px-ux*W-ax*W*s,py-uy*W+ay*W*s];return `<clipPath id="cut${n}"><path d="M${a}L${b}L${[b[0]-ax*2000,b[1]+ay*2000]}L${[a[0]-ax*2000,a[1]+ay*2000]}Z"/></clipPath>`};
+async function show(t){let q="";ROW.forEach(([name,X,Y,v],n)=>{q+=cut(X,Y,v.arm,n)+`<g clip-path="url(#cut${n})">`+Hand.image(Hand.POSES[name],[X,Y],{...v,age:0,slim:.6,unit:190,half:2.1,px:2200,fine:2,armLength:.95,line:2.4,arm:v.arm,colours:{skin:"#f3c3a0",dark:"#d58c68",light:"#fbdcc4",red:"#e07a5c",ink:"#7a4130",line:"#7a4130"}})+"</g>"});
+x.fillStyle="#e9efe9";x.fillRect(0,0,1800,760);const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="760">${q}</svg>`);x.drawImage(p,0,0);}
+async function frame(){await show(0);return c.toDataURL("image/jpeg",.95).split(",")[1];}show(0);
+</script>

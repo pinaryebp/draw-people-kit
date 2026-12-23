@@ -1,0 +1,11 @@
+{
+ "about": "Hand rules that the drawings break today. tools/check.js prints them at every run and sets the alarm off again when one gets worse or a new one appears. Written by: node tools/check.js --known. Take a case out when it is fixed.",
+ "cases": [
+  {
+   "key": "jump|move \"jump\"|L|fingers",
+   "where": "move \"jump\"",
+   "says": "left hand at 1.50 s: the direction of the fingers jumps 40.0 degrees from one picture to the next, the most is 35",
+   "worst": 40
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<title>A woman points at a plant</title>
+<body>
+<script src="../src/drawing/engine.js"></script>
+<script src="../src/drawing/hand.js"></script>
+<script src="../src/drawing/face.js"></script>
+<script src="../src/close-up/jumper.js"></script>
+<script src="../src/close-up/motion.js"></script>
+<script>
+  // Hands on a table: rest, lift, point at a thing, come back. 4 seconds, 96 frames, loops. Eyes go first, then the head, then the hand.
+  //   node tools/render.js examples/hands-on-a-table.html --frames 96 --out table.mp4
+  const W = 1000, H = 970, FPS = 24, M = Motion, C = 300, BACK = 700, FRONT = 916;
+  const canvas = Object.assign(document.createElement("canvas"), { width: W * 1.4, height: H * 1.4 }), ctx = canvas.getContext("2d");
+  const LINE = "#1f1830";
+  const SKIN = { skin: "#e0a882", dark: "#b57a56", light: "#f3cbaa", red: "#d9806a", ink: "#9a5f42", line: LINE };
+  const WOOL = { base: "#d9a02c", dark: "#a06f16", light: "#edbd55", stitch: "#f2cd78", cuff: "#c98f22", cuffDark: "#8f6212", cuffLight: "#e0ab45", seam: "#6b470c", crease: "#5c3d0c" };
+  const HIJAB = { base: "#2f7d5b", dark: "#1f5a41", light: "#4a9b77", under: "#1b4a37" };
+  const ink = (w = 3.2) => `stroke="${LINE}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+
+  // the cloth over neck, shoulders and chest stays with the body; the head comes from src/drawing/face.js, half a unit bigger than life
+  const LOOK = { hair: "hijab", colours: { skin: SKIN.skin, cloth: HIJAB.base, hair: "#3a2820", iris: "#4a3020", lips: "#c06a5c" } };
+  const head = (x, y, face) => { const h = Face.draw(face, LOOK, { x, y, unit: 1.45, line: 2.6, id: "head" }); return `<g>${h.back}</g><g transform="translate(${x} ${y})">
+    <path d="M-104 40 C-112 100 -128 150 -166 196 C-176 212 -168 224 -150 226 C-104 236 -70 262 -14 284 C6 290 24 286 42 274 C84 250 118 232 152 224 C170 218 174 206 162 192 C128 150 112 100 104 40Z" fill="${HIJAB.base}" ${ink(2.8)}/>
+    <path d="M60 128 C96 150 120 180 158 200 C166 208 164 216 150 222 C118 230 84 248 42 272 C28 280 14 286 0 284 C40 250 66 196 60 128Z" fill="${HIJAB.dark}" opacity=".6"/>
+    <path d="M-92 128 C-60 190 -10 222 62 246 M-108 150 C-90 196 -50 236 -4 262 M88 134 C70 176 30 206 -22 222" fill="none" stroke="${HIJAB.under}" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>${h.front}`; };
+
+  // small plant, foot of the pot at 0,0
+  const plant = (x, y, sway) => {
+    const leaf = (r, l, w, c) => `<g transform="rotate(${r + sway})"><path d="M0 0 C${-w} ${-l * 0.35} ${-w} ${-l * 0.75} 0 ${-l} C${w} ${-l * 0.75} ${w} ${-l * 0.35} 0 0Z" fill="${c}" ${ink(3)}/><path d="M0 -6 L0 ${-l * 0.82}" stroke="${LINE}" stroke-width="1.8" opacity=".5"/></g>`;
+    return `<g transform="translate(${x} ${y})"><ellipse cx="14" cy="-1" rx="62" ry="11" fill="#5b3414" opacity=".35"/>
+      <g transform="translate(0 -62)">${leaf(-56, 84, 17, "#3f7f4a")}${leaf(54, 88, 17, "#33693d")}${leaf(-27, 112, 19, "#5a9c58")}${leaf(28, 110, 19, "#3f7f4a")}${leaf(0, 126, 20, "#6bb067")}</g>
+      <path d="M-40 -62 L-30 0 Q0 8 30 0 L40 -62Z" fill="#c4623f" ${ink()}/><path d="M12 -60 L10 3 Q22 3 30 0 L40 -62Z" fill="#8f4029" opacity=".6"/>
+      <rect x="-46" y="-76" width="92" height="20" rx="5" fill="#d67a53" ${ink()}/></g>`;
+  };
+
+  // poses and views
+  const P = Hand.POSES, BODY = { unit: 80, slim: 0.65, colours: SKIN };
+  const restR = { f: [0.24, -0.68, 0.66], d: [0.05, 0.66, 0.75], side: "R", ...BODY };
+  const restL = { f: [-0.12, -0.7, 0.66], d: [0, 0.66, 0.75], side: "L", ...BODY };
+  const pointL = { f: [0.95, 0.1, 0.22], d: [-0.08, 0.88, 0.46], side: "L", ...BODY };
+  const TARGET = [836, 640];
+  const AIM = P.pointSide; // the finger tip stops just before the leaves
+  const tip = Hand.joint(AIM, 3, pointL);
+  const WP = [TARGET[0] - tip[0], TARGET[1] - tip[1]];
+  const L0 = { E: [C + 164, 722], W: [C + 120, 780] }, L1 = { E: [C + 222, 694], W: WP }; // pointing to the side: the elbow goes out with the hand, never in front of the belly
+
+  function pose(T) {
+    const breath = Math.sin((T * Math.PI * 2) / 4) * 2;
+    const go = M.during(T, 0.5, 1.25, 2.55, 3.35), fingers = M.during(T, 0.62, 1.4, 2.5, 3.2), aim = M.during(T, 0.55, 1.35, 2.5, 3.25);
+    const arch = Math.max(M.during(T, 0.25, 0.55, 0.7, 1.2), M.during(T, 2.9, 3.25, 3.3, 3.62));
+    const hold = M.during(T, 1.2, 1.5, 2.3, 2.6) * Math.sin((T - 1.2) * 5.5) * 4;
+    const Wr = M.curve(L0.W, [C + 240, 780], L1.W, go);
+    const left = { S: [C - 130, 552 + breath], E: [C - 166, 722], W: [C - 112, 782] };
+    const right = { S: [C + 130, 552 + breath], E: M.curve(L0.E, [C + 196, 676], L1.E, go), W: [Wr[0] + hold, Wr[1] - 13 * arch * (1 - go) - 15 * M.hump(go) + hold * 0.2] };
+    const hands = [{ pose: P.table, view: restR }, { pose: Hand.mix(M.arch(P.table, arch), AIM, fingers), view: M.turn(restL, pointL, aim) }];
+    return { breath, go, left, right, hands, aim };
+  }
+
+  async function frame(i) {
+    const T = (i % 96) / FPS, p = pose(T), look = M.during(T, 0.38, 1.0, 2.75, 3.4), eyes = M.during(T, 0.3, 0.42, 2.66, 2.8);
+    const body = Jumper.dress([p.left, p.right], p.hands, { origin: [C, 610], body: 0.86, arm: 0.88, pattern: "plain", colours: WOOL, bottom: FRONT });
+    const shade = (w, h) => `<ellipse cx="${w[0] + 12 + h * 30}" cy="${Math.max(BACK + 60, w[1]) + 62 - h * 10}" rx="${62 + h * 18}" ry="${20 - h * 6}" fill="#5b3414" opacity="${0.3 - h * 0.12}" filter="url(#soft)"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${canvas.width}" height="${canvas.height}">
+      <defs><filter id="soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+      <rect width="${W}" height="${H}" fill="#cfe0e6"/><circle cx="${C}" cy="360" r="320" fill="#e3eef0"/>
+      ${body.behind}${head(C, 330 + p.breath, { turn: look * 30, tilt: look * 3, nod: look * -5, gaze: [eyes * 14, eyes * 6], eyes: 1 - Math.max(M.during(T, 0.3, 0.38, 0.4, 0.55), M.during(T, 2.66, 2.74, 2.76, 2.92)), smile: 0.4 + look * 0.4 })}
+      <rect x="-10" y="${BACK}" width="${W + 20}" height="${FRONT - BACK}" fill="#d9a878" ${ink()}/><rect x="-10" y="${FRONT}" width="${W + 20}" height="60" fill="#a8754a" ${ink()}/>
+      <path d="M0 738 H310 M420 726 H1000 M0 846 H170 M600 858 H1000" stroke="#b98456" stroke-width="2.4" opacity=".6"/>
+      ${plant(918, 790, p.aim * 0.8)}
+      ${shade(p.left.W, 0)}${shade(p.right.W, p.go)}
+      ${body.front}</svg>`;
+    ctx.drawImage(await Engine.picture(svg), 0, 0);
+    return canvas.toDataURL("image/jpeg", 0.94).split(",")[1];
+  }
+</script>

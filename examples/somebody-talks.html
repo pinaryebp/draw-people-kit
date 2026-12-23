@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Somebody talks: the lips move with a voice</title><style>body{margin:0;background:#e9efe9}canvas{display:block;height:100vh;margin:auto}</style><canvas id=c width=900 height=1000></canvas>
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/skeleton/talk.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script src=somebody-talks-words.js></script>
+<script>
+// Somebody says a line and the lips move with the voice. The mouths are in somebody-talks-words.js; the voice itself is not in the repo.
+// A new line: make a voice (here a plain computer voice, never a recording or a copy of a real person), let tools/talk.js listen, load its file above.
+//   espeak-ng -v en-us+f3 -s 125 -w voice.wav "Hello! My name is Bun. I have five very fine plums for my best friend."
+//   node tools/talk.js voice.wav --text "Hello! My name is Bun. I have five very fine plums for my best friend." --name hello --out examples/somebody-talks-words.js
+//   node tools/render.js examples/somebody-talks.html --stills 12,31,49,66,85,104,125,141,180 --out look.jpg --width 300
+//   node tools/render.js examples/somebody-talks.html --frames 204 --audio voice.wav --audio-at 0.8 --out talks.mp4
+const W=900,H=1000,SECONDS=8.5,FLOOR=2650,METRE=1500,START=.8,cv=document.getElementById("c"),x=cv.getContext("2d");
+const who=People.cast.bun;
+// talk: [when the voice starts, which line]. Looks, blinks, gestures and moods are planned as always and go on while she speaks
+const go=Rig.ready.then(()=>Act.play({size:who.tall,style:"calm",talk:[[START,Talk.said.hello]],look:[[0,-25],[.5,0,3],[4.4,14,-4],[5.6,0,3]],
+ act:[[.75,"hi"],[2.4,"nod"],[4.6,"tilt"],[7.4,"nod"]],mood:[[0,{smile:.25}],[.6,{smile:.7,brow:.25}],[3.2,{smile:.4,brow:0}],[6.6,{smile:.85}]],tune:{seed:3}},SECONDS));
+async function show(t){const s=(await go).at(t),at=W/2+s.x*METRE;
+ const person=Flat.person(who,{x:at,y:FLOOR+s.z*60,size:METRE*who.tall,turn:s.turn,pose:s.pose,face:s.face,id:"me",eye:{x:W/2,y:FLOOR-1.5*METRE,far:6}});
+ const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*2}" height="${H*2}" viewBox="0 0 ${W} ${H}"><path d="M0 0H${W}V${H}H0Z" fill="#e9efe9"/><circle cx="${W/2}" cy="470" r="400" fill="#dbe6dc"/>${person}</svg>`);
+ x.drawImage(p,0,0,W,H);}
+async function frame(i){cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await show(i/24%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+const live=async()=>{await show(performance.now()/1000%SECONDS);requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
+</script>

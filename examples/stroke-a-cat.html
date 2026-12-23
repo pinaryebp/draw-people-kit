@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>A left hand strokes a sleeping cat</title><style>body{margin:0;background:#f3e6dc}canvas{display:block;height:100vh;margin:auto}</style><canvas id=c width=900 height=900></canvas>
+<script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script>
+<script>
+// One stroke, from a film of a real hand: the hand lands flat with the fingers together, slides along the fur, the finger tips close softly
+// to the thumb at the end, the hand lifts, opens and comes back in a small arc. The cat breathes, and its ear turns when the hand passes.
+//   node tools/render.js examples/stroke-a-cat.html --frames 192 --out cat.mp4
+const W=900,H=900,SECONDS=8,STROKE=4,cv=document.getElementById("c"),x=cv.getContext("2d"),mix=(a,b,t)=>a+(b-a)*t,soft=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t);};
+const INK="#4a3226",FUR="#c79a6b",DARK="#7d5a3e",CREAM="#efd9bf",line=(d,w=5,c=INK)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,fill=(d,c,w=5)=>`<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`;
+// the cat: curled up, head on the right, breathing once in 4 seconds
+function cat(t){const b=4*Math.sin(t*Math.PI/2),e=7*soft(1.2,1.5,t%STROKE)*(1-soft(1.9,2.4,t%STROKE)),back=`M150 700C95 ${560-b} 190 ${420-b} 400 ${412-b}C600 ${405-b} 770 480 800 610C825 715 760 762 640 765L260 768C200 768 165 745 150 700Z`;
+ const stripes=[[250,455,232,540],[320,428,308,530],[395,416,392,520],[470,414,478,500]].map(([a,c,d,f])=>`M${a} ${c-b}Q${(a+d)/2-12} ${(c+f)/2} ${d} ${f}`).join("");
+ const ear=(X,Y,m,q)=>`<g transform="translate(${X} ${Y}) rotate(${q})">${fill(`M${-42*m} 34C${-34*m} -10 ${-22*m} -48 ${-8*m} -66C${16*m} -46 ${36*m} -14 ${44*m} 22Z`,FUR)}<path d="M${-20*m} 18C${-16*m} -10 ${-12*m} -28 ${-6*m} -40C${8*m} -26 ${18*m} -8 ${22*m} 12Z" fill="#d99a80"/></g>`;
+ return`<ellipse cx="470" cy="775" rx="380" ry="30" fill="#b98f7a" opacity=".35"/>`+fill(back,FUR)+line(stripes,15,DARK)
+ +fill("M210 742C300 716 420 726 520 752C560 764 560 800 516 802C410 806 290 806 214 792C176 784 176 752 210 742Z",FUR)+line("M280 730Q290 760 282 796M350 728Q360 762 352 800M420 734Q430 766 422 801",13,DARK)+`<path d="M490 748C545 756 560 800 516 802L474 803Q500 776 490 748Z" fill="${DARK}"/>`
+ +ear(560,476,1,-14-e)+ear(724,474,-1,14)
+ +fill(`M522 590C518 512 572 470 642 470C712 470 768 512 764 592C760 668 712 712 642 712C574 712 526 668 522 590Z`,FUR)
+ +`<path d="M584 640C590 606 618 604 642 612C668 604 696 606 700 640C702 680 676 703 642 703C608 703 582 680 584 640Z" fill="${CREAM}"/>`+line("M642 482V526M612 486Q610 506 616 526M672 486Q674 506 668 526M534 580Q552 580 566 588M536 614Q552 612 564 616M752 580Q734 580 720 588M750 614Q734 612 722 616",10,DARK)
+ +line("M572 596Q594 614 616 598M668 598Q690 614 712 596",5.5)+`<path d="M630 628Q642 622 654 628Q650 641 642 643Q634 641 630 628Z" fill="#c9705f" stroke="${INK}" stroke-width="3"/>`+line("M642 643V656M642 656Q632 670 618 663M642 656Q652 670 666 663",4)+line("M590 650L540 642M590 662L544 668M694 650L744 642M694 662L740 668",2.5,"#fff8ef")
+ +fill("M560 742C560 716 596 706 624 716C648 726 648 758 622 764L580 765C564 762 560 754 560 742Z",CREAM)+line("M596 742V760M614 742V760",3.5);}
+// the hand: time u runs from 0 to 1 in every stroke. It slides along the arc of the back, from beside the head to the left
+const KEYS=[ // u, place of the wrist, how far the fingers point down, 0 = flat .. 1 = tips at the thumb
+ [0,430,226,.02,.15],[.10,408,262,-.10,0],[.42,196,300,-.02,.06],[.56,118,330,.10,.55],[.66,96,300,.16,1],[.76,150,214,.20,.8],[.90,340,182,.12,.3],[1,430,226,.02,.15]];
+const curve=(u,n)=>{let i=0;while(i<KEYS.length-2&&u>KEYS[i+1][0])i++;const v=j=>KEYS[(j+KEYS.length-1)%(KEYS.length-1)],at=j=>v(j)[0]+(j<0?-1:j>=KEYS.length-1?1:0),a=KEYS[i],b=KEYS[i+1],s=(u-a[0])/(b[0]-a[0]),m=j=>(v(j+1)[n]-v(j-1)[n])/(at(j+1)-at(j-1))*(b[0]-a[0]);return a[n]+(m(i)-0)*s*(1-s)*(1-s)+(b[n]-a[n])*s*s*(3-2*s)-m(i+1)*s*s*(1-s);};
+function hand(t){const u=t%STROKE/STROKE,X=curve(u,1),Y=curve(u,2),q=curve(u,3),shut=Math.max(0,Math.min(1,curve(u,4))),wrist=[X,Y],P=Hand.POSES,colours={skin:"#e9bd9c",dark:"#c28a69",light:"#e9bd9c",red:"#e08a72",ink:"#a9694e",line:INK};
+ const f=[Math.cos(.35+q),-Math.sin(.35+q),.22],arm=[-.99,-.10,.05],e=[X-560,Y+70-q*60];
+ return Hand.image(Hand.mix(P.stroke,P.gather,shut),wrist,{f,d:[.36,.80,.52],side:"L",slim:.7,age:0,unit:178,arm,armLength:.5,half:1.75,line:5,px:1100,colours})
+ +fill(`M${X-46} ${Y-62}Q${X-26} ${Y+6} ${X-46} ${Y+72}C${X-220} ${Y+112} ${e[0]} ${e[1]+130} ${e[0]} ${e[1]+130}L${e[0]} ${e[1]-130}C${e[0]} ${e[1]-130} ${X-230} ${Y-92} ${X-46} ${Y-62}Z`,"#2f5b50")+line(`M${X-92} ${Y-68}Q${X-72} ${Y+8} ${X-92} ${Y+82}`,3.5,"#1d3d35");}
+async function show(t){const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="M0 0H900V900H0Z" fill="#f3e6dc"/><path d="M0 690H900V900H0Z" fill="#c4574a"/>${cat(t)}${hand(t)}</svg>`);x.drawImage(p,0,0,W,H);}
+async function frame(i){await show(i/24%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+const live=async()=>{await show(performance.now()/1000%SECONDS);requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
+</script>

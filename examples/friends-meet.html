@@ -1,0 +1,84 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>They meet, flat</title><style>body{margin:0;background:#e9dcc6}canvas{display:block;width:100%;max-width:1280px;margin:auto;cursor:pointer}</style><canvas id=c width=1280 height=720></canvas><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script>
+// 13 seconds, 312 pictures. Every person is a FLAT drawing. The 3D skeleton only gives the movement.
+const cv=document.getElementById("c"),x=cv.getContext("2d"),F=24,N=312,S=Rig.soft,mix=Rig.mix;let sharp=2;
+// THE CAMERA, one for everything: people, paving, houses, trees, shadows and leaves. It stands 6 metres away, 1.15 m above the floor.
+// see(X, Z, Y): metres to the right, metres towards us, metres up -> pixels, and how many pixels one metre is there. The horizon is as high as the camera
+const FAR=6,TALL=1.15,ONE=296,FLOOR=648,MID=640,HORIZON=FLOOR-TALL*ONE,see=(X,Z,Y=0)=>{const k=ONE*FAR/(FAR-Z);return[MID+X*k,HORIZON+(TALL-Y)*k,k];};
+const US=[0,FAR,TALL+.25],between=(a,b,t0,t1)=>t=>[mix(a[0],b[0],Math.max(0,Math.min(1,(t-t0)/(t1-t0)))),mix(a[1],b[1],Math.max(0,Math.min(1,(t-t0)/(t1-t0))))];
+const spot={rowan:[-.42,.42],noor:[.52,.30],sam:[1.42,-.05],ana:[-1.36,.02]},way={noor:between([1.35,-5.2],spot.noor,-1.2,5.4),sam:between([4,-.5],spot.sam,4,7.2),ana:between([-3.9,-1.3],spot.ana,5.8,8.6),rowan:between([-3.2,.2],spot.rowan,0,3.2)};
+const cast=[
+ {name:"rowan",look:{portrait:{hair:"bun",freckles:1,colours:{skin:"#f6cdb6"}},skin:"#f6cdb6",top:"#3f7f8c",trousers:"#b79c74",shoes:"#8a5d42",legs:"chinos"},plan:{size:1,style:"bouncy",walk:{from:[-3.2,.2],to:spot.rowan,start:-.25,face:3},
+  look:[[-2,85],[1.95,US],[5.0,way.noor],[6.35,way.sam],[7.75,way.ana],[9.0,[-1.36,.02,1.45]],[10.7,US]],
+  act:[[2.3,"hi"],[3.0,"wave",{arm:"R",times:3}],[5.55,"nod",{size:.7}],[9.25,"laugh",{size:.8}]],
+  mood:[[0,{smile:.12,brow:0}],[2.0,{smile:.75,brow:.35}],[4.9,{smile:.45,brow:.1}],[5.3,{smile:.7}],[7.9,{smile:.6,brow:.3}],[9.2,{smile:.9,brow:.1}],[11,{smile:.72,brow:.05}]],tune:{seed:3}}},
+ {name:"noor",look:{portrait:{hair:"hijab",colours:{skin:"#e8bd96",hair:"#4a3024",iris:"#6e4a2c",lips:"#c8696a",cloth:"#cf8f86"}},skin:"#e8bd96",top:"#7a6699",trousers:"#46526b",shoes:"#f3f1ee",legs:"smart"},plan:{size:.95,style:"calm",walk:{from:[1.35,-5.2],to:spot.noor,start:-1.9,face:-6,pace:.9},
+  look:[[-2,-12],[2.9,[-.42,.42,1.55]],[6.55,way.sam],[8.05,way.ana],[10.35,US]],
+  act:[[5.75,"heart",{arm:"R",for:1.5}],[6.0,"nod",{size:.8,for:.7}],[9.4,"laugh",{size:.45}],[11.1,"tilt",{size:.6,for:3}]],
+  mood:[[0,{smile:.18}],[3.3,{smile:.4,brow:.15}],[5.4,{smile:.72,brow:.1}],[8.3,{smile:.6,brow:.35}],[9.3,{smile:.85,brow:.1}],[10.8,{smile:.68}]],tune:{seed:7}}},
+ {name:"sam",look:{portrait:{hair:"short",colours:{skin:"#8f5a3a",hair:"#2a1d18",iris:"#3a2314",lips:"#8c4a3c"}},skin:"#8f5a3a",top:"#dfa73c",trousers:"#3a4654",shoes:"#efe9dd",legs:"jeans",knit:"aran",broad:1},plan:{size:1.04,style:"relaxed",walk:{from:[4,-.5],to:spot.sam,start:3.3,face:-26},
+  look:[[-2,-88],[5.6,[.2,.3,1.6]],[8.2,way.ana],[10.95,US]],
+  act:[[7.0,"chin"],[7.7,"hip",{arm:"L",for:3}],[9.35,"laugh",{size:.5}],[11.3,"smallwave",{arm:"L",times:2,size:.8}]],
+  mood:[[0,{smile:.15}],[6.6,{smile:.6,brow:.1}],[8.6,{smile:.45,brow:.3}],[9.3,{smile:.8,brow:0}],[11,{smile:.66}]],tune:{seed:11}}},
+ {name:"ana",look:{portrait:{hair:"long",colours:{skin:"#f0c8a8",hair:"#4a2c1c",iris:"#4b6f8f",lips:"#cf6f6a"}},skin:"#f0c8a8",top:"#c85f49",trousers:"#4d6a8f",shoes:"#ece6da",legs:"jeans"},plan:{size:.97,style:"quick",walk:{from:[-3.9,-1.3],to:spot.ana,start:5.5,face:26},
+  look:[[-2,70],[6.9,[-.2,.4,1.6]],[10.55,US]],
+  act:[[8.55,"tiptoe"],[8.97,"tiptoe",{size:.75}],[8.5,"hi"],[8.55,"smallwave",{arm:"R",times:4,size:1.1}],[11.2,"tilt",{size:-1,for:3}]],
+  mood:[[0,{smile:.3}],[7.0,{smile:.7,brow:.4}],[8.4,{smile:.95,brow:.5}],[9.9,{smile:.75,brow:.1}],[11,{smile:.85,brow:.05}]],tune:{seed:5}}}];
+const ok=Rig.ready.then(()=>cast.forEach(a=>a.go=Act.play(a.plan,13.2)));
+// ---- the square: painted once, only the leaves move. The wind crosses the picture from left to right, so every branch gets it a little later
+// All lines that go away from us run to one point on the horizon, MID. The same step gets smaller further away, and colours get paler: AIR
+const room=document.createElement("canvas"),r=room.getContext("2d");room.width=2560;room.height=1440;r.scale(2,2);
+const hash=n=>{const v=Math.sin(n*127.1+3.7)*43758.5453;return v-Math.floor(v);},wind=(X,t)=>.5+.5*Math.sin(t*1.15-X*.0042)+.35*Math.sin(t*2.3-X*.009+1);
+const AIR=[246,233,211],pale=(c,Z,most=.86)=>{const t=most*(1-Math.exp(-(FAR-Z)/19)),q=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return`rgb(${q.map((v,i)=>Math.round(mix(v,AIR[i],t))).join(",")})`;};
+(()=>{let g=r.createLinearGradient(0,0,0,HORIZON);g.addColorStop(0,"#efdcbd");g.addColorStop(1,"#f8eedd");r.fillStyle=g;r.fillRect(0,0,1280,720);
+ const flat=(P,c)=>{r.fillStyle=c;r.beginPath();P.forEach((p,i)=>r[i?"lineTo":"moveTo"](p[0],p[1]));r.closePath();r.fill();};
+ const hill=(y,a,col,s)=>{r.fillStyle=col;r.beginPath();r.moveTo(0,HORIZON+2);for(let X=0;X<=1280;X+=16)r.lineTo(X,y-a*(Math.sin(X*.004+s)+.45*Math.sin(X*.011+s*3)));r.lineTo(1280,HORIZON+2);r.fill();};hill(HORIZON-34,20,"#ecdcc2",1);hill(HORIZON-12,10,"#e3d2b2",4);
+ // the floor
+ g=r.createLinearGradient(0,HORIZON,0,720);g.addColorStop(0,"#f1e3cb");g.addColorStop(.35,"#e9d8ba");g.addColorStop(1,"#e4d0ae");r.fillStyle=g;r.fillRect(0,HORIZON,1280,720-HORIZON);
+ // paving: stones of 80 cm, some a little darker. A stone is four corners sent through see()
+ const ST=.8,Z0=1.6,far=q=>Math.exp(-(FAR-q)/9);for(let j=0;j<44;j++)for(let i=-22;i<22;i++){const Z=Z0-j*ST,h=hash(i*13.7+j*5.3);if(h>.36)continue;const o=(j%2)*ST/2;r.globalAlpha=.5*far(Z)*(h<.12?1.5:1);flat([see(i*ST+o,Z),see(i*ST+ST+o,Z),see(i*ST+ST+o,Z-ST),see(i*ST+o,Z-ST)],h<.18?"#d3ba92":"#f3e7d2");}
+ r.strokeStyle="#a98a5f";for(let j=0;j<44;j++){const Z=Z0-j*ST,y=see(0,Z)[1];r.globalAlpha=.42*far(Z);r.lineWidth=Math.max(.35,.008*see(0,Z)[2]);r.beginPath();r.moveTo(0,y);r.lineTo(1280,y);r.stroke();
+  const o=(j%2)*ST/2;for(let i=-22;i<=22;i++){const a=see(i*ST+o,Z),b=see(i*ST+o,Z-ST);if(a[0]<-90||a[0]>1370)continue;r.beginPath();r.moveTo(a[0],a[1]);r.lineTo(b[0],b[1]);r.stroke();}}r.globalAlpha=1;
+ // two rows of houses along the square. A wall that goes away from us: its long lines run to MID. A wall that looks at us: its lines stay level
+ const wall=(X,Z,Y)=>see(X,Z,Y),W=(s,X,z0,z1,y0,y1,c)=>flat([wall(s*X,z0,y0),wall(s*X,z1,y0),wall(s*X,z1,y1),wall(s*X,z0,y1)],c);
+ const COL=["#d9a98a","#e3c79a","#c9b79c","#d8b4a0","#b9bfa6","#e0bd8c","#cfa58f","#d5c6a8"],ROOF=["#a8664a","#97705a","#b0724f"],SHUT=["#6f8c86","#8a6f86","#7d8a5f","#a2694f"];
+ for(const s of[-1,1]){const list=[];let z=-3.2;for(let i=0;i<8;i++){const w=4.2+hash(i*3+s*7)*2.4;list.push([z,z-w,4.3+hash(i*5+s*3)*2.2,i]);z-=w;}
+  for(const[a,b,h,i]of list.reverse()){const X=5.0,m=(a+b)/2,col=COL[(i*3+(s>0?4:0))%8],tone=c=>pale(c,m);
+   // the roof hangs over the wall a little, then the wall, then a darker foot along the floor
+   flat([wall(s*(X-.28),a+.1,h),wall(s*(X-.28),b,h),wall(s*(X+1.9),b,h+1.5),wall(s*(X+1.9),a+.1,h+1.5)],tone(ROOF[i%3]));
+   flat([wall(s*X,a,0),wall(s*(X+3.8),a,0),wall(s*(X+3.8),a,h),wall(s*X,a,h)],tone(s>0?"#c79f7c":"#e6cfae")); // the end of the house, looks at us
+   W(s,X,a,b,0,h,tone(col));W(s,X,a,b,0,.45,pale("#a98c74",m));W(s,X-.28,a+.1,b,h-.10,h+.02,pale("#8a5a44",m));
+   r.globalAlpha=.16;W(s,X,a,b,h-.55,h,"#5b3a30");r.globalAlpha=1;
+   const n=Math.max(2,Math.round((a-b)/1.5)),step=(a-b)/n,floors=h>5.4?2:1,door=i%n;
+   for(let q=0;q<n;q++){const z0=a-step*(q+.5)+.36,z1=z0-.72,sh=pale(SHUT[(i+(s>0?1:0))%4],m),glass=pale("#6d6a72",m),frame=pale("#f6ead6",m);
+    if(q===door){W(s,X,z0+.10,z1-.10,0,2.25,frame);W(s,X,z0,z1,0,2.15,pale("#7a5440",m));W(s,X,z0-.08,z1+.08,1.5,2.05,glass);
+     flat([wall(s*X,z0+.35,2.75),wall(s*X,z1-.35,2.75),wall(s*(X-.75),z1-.35,2.4),wall(s*(X-.75),z0+.35,2.4)],pale(["#c56b52","#6f9a90","#d79b47"][i%3],m));}
+    else{W(s,X,z0+.07,z1-.07,1.05,2.27,frame);W(s,X,z0,z1,1.12,2.2,glass);W(s,X,z0+.40,z0+.07,1.05,2.27,sh);W(s,X,z1-.07,z1-.40,1.05,2.27,sh);}
+    for(let f=0;f<floors;f++){const y=3.0+f*1.55;if(y+1.15>h-.15)continue;W(s,X,z0+.07,z1-.07,y-.06,y+1.12,frame);W(s,X,z0,z1,y,y+1.05,glass);W(s,X,z0+.40,z0+.07,y-.06,y+1.12,sh);W(s,X,z1-.07,z1-.40,y-.06,y+1.12,sh);}}
+   // the shade of the houses on the floor, at the side where the sun does not come
+   if(s<0){r.globalAlpha=.10*far(m)+.05;flat([wall(-X,a,0),wall(-X,b,0),wall(-X+1.7,b,0),wall(-X+1.7,a,0)],"#7a5638");r.globalAlpha=1;}}}
+ // the far end of the square: small pale houses that look at us
+ {const Z=-44;for(let i=-3;i<3;i++){const X=i*1.75,h=3.6+hash(i+31)*1.6,a=see(X,Z,0),b=see(X+1.75,Z,h);r.fillStyle=pale(COL[(i+8)%8],Z,.78);r.fillRect(a[0],b[1],b[0]-a[0],a[1]-b[1]);const t=see(X+.87,Z,h+.9);flat([[a[0]-1,b[1]],[b[0]+1,b[1]],[t[0],t[1]]],pale(ROOF[(i+3)%3],Z,.74));}}
+ })();
+// a tree: every leaf has its own depth, so near leaves are bigger. All trees are 3.4 m: the row gets smaller towards MID
+function tree(X,Z,h,t,seed){const[px,py,k]=see(X,Z),H=h*k,b=wind(px,t),lean=b*.012*H,n=k>90?330:k>60?200:130;x.lineCap="round";x.strokeStyle=pale("#7d5f43",Z);
+ x.save();x.translate(px+.35*k,py);x.scale(1,TALL/(FAR-Z)*1.5);x.fillStyle="rgba(110,80,48,.15)";x.beginPath();x.arc(0,0,1.05*k,0,7);x.fill();x.restore();
+ x.lineWidth=.10*k;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px,py-H*.35,px+lean*.5,py-H*.62);x.stroke();
+ for(let i=0;i<n;i++){const a=hash(seed+i)*6.283,q=Math.sqrt(hash(seed+i*3.1)),near=i/n,u=px+Math.cos(a)*q*H*.27,v=py-H*.80+Math.sin(a)*q*H*.23,w=wind(u,t-.10*q),s=(.021+.021*hash(seed+i*7))*H*(n>300?1:n>150?1.2:1.4)*(.85+.3*near);x.fillStyle=pale([["#a96a2e","#b5762f","#b97f37"],["#c98f3e","#d3993f","#c08434"],["#e2b768","#dca94f","#e8c27a"]][Math.min(2,Math.floor(near*2+hash(seed+i*5)*1.2))][i%3],Z);x.beginPath();x.ellipse(u+w*.034*H,v+w*.006*H+Math.sin(t*3.2+i)*.5,s,s*.7,.5*Math.sin(i*2)+w*.22,0,7);x.fill();}}
+function leaves(t,front){for(let i=0;i<20;i++){if((i%4===0)!==front)continue;const T=6.5+hash(i)*4,u=((t+hash(i+40)*T)/T)%1,Z=front?1.9:-4.5+hash(i+8)*4,X=-3.6+hash(i+20)*5+u*2.1,fall=1-u,[px,y,k]=see(X+.22*Math.sin(u*17+i),Z,fall*2.9),a=Math.sin(u*17+i+1.2);x.save();x.translate(px,y);x.rotate(a*.9+i);x.scale(1,.35+.5*Math.abs(Math.cos(u*13+i)));x.globalAlpha=Math.min(1,u*8,(1-u)*8);x.fillStyle=["#c98f3e","#b97a37","#dcae5c"][i%3];x.beginPath();x.ellipse(0,0,.035*k,.02*k,0,0,7);x.fill();x.restore();}}
+// the people are made ready first, then the whole picture is painted in one go: no empty street in between
+async function show(i){const t=i/F,all=cast.map(a=>({a,s:a.go.at(t)})).sort((p,q)=>p.s.z-q.s.z).filter(({s})=>{const u=see(s.x,s.z)[0];return u>-230&&u<1510;});
+ const people=all.map(({a,s})=>{const[px,py,k]=see(s.x,s.z);return Flat.person(a.look,{x:px,y:py,size:k*s.size,turn:s.turn,eye:{x:MID,y:HORIZON,far:(FAR-s.z)/s.size},pose:s.pose,face:s.face,id:a.name});}).join("");
+ const picture=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${1280*sharp}" height="${720*sharp}" viewBox="0 0 1280 720"><path d="M0 0H1280V720H0Z" fill="#fff" opacity=".002"/>${people}</svg>`);
+ x.drawImage(room,0,0,1280,720);for(const[X,Z,q]of[[-3.3,-19,900],[3.3,-19,800],[-3.3,-12.4,700],[3.3,-12.4,600],[-3.3,-7.4,1],[3.3,-7.4,300]])tree(X,Z,3.4,t,q);leaves(t,true);leaves(t,false);
+ for(const{s}of all){
+  // a shadow is a round spot that lies on the floor: w wide, h deep, and the camera makes it flat
+  const soft=(X,Z,w,h,o)=>{const[u,v,q]=see(X,Z);x.save();x.translate(u,v);x.scale(w*q,h*q*TALL/(FAR-Z));const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(92,66,40,${o})`);g.addColorStop(.55,`rgba(92,66,40,${o*.55})`);g.addColorStop(1,"rgba(92,66,40,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore();};
+  soft(s.x+.18,s.z-.05,.48,.46,.30);for(const n of["L","R"]){const f=s.feet[n],up=Math.max(0,f.z-.099);soft(f.x+Math.sin(f.yaw*Math.PI/180)*.06,f.y+Math.cos(f.yaw*Math.PI/180)*.06,.17,.25,.42*Math.max(.15,1-up*6));}}
+ x.drawImage(picture,0,0,1280,720);
+}
+async function frame(i){await first;await show(i);return cv.toDataURL("image/jpeg",.95).split(",")[1];} // for tools/render.js
+// tap = play, tap again = stop
+let from=0;const still=async()=>{sharp=2;await show(268);x.fillStyle="rgba(80,55,35,.7)";x.beginPath();x.arc(640,360,54,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.moveTo(622,330);x.lineTo(672,360);x.lineTo(622,390);x.fill();};
+const play=async()=>{if(!from)return;await show(Math.floor((performance.now()-from)/1000*F)%N);requestAnimationFrame(play);};
+cv.onclick=()=>{if(from){from=0;still();}else{from=performance.now();sharp=1;play();}};const first=ok.then(still);
+</script>

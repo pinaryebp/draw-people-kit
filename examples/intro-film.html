@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Draw people: the introduction</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:1920px;margin:auto}</style><canvas id=c width=1920 height=1080></canvas>
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/skeleton/talk.js></script><script src=intro-film-words.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script src=../src/ink/ink.js></script><script src=../src/ink/teyze.js></script><script src=../src/ink/nephew.js></script><script src=../src/ink/amca.js></script><script src=../src/ink/simitci.js></script><script src=../src/ink/abuelo.js></script><script src=../src/ink/genckiz.js></script><script src=../src/ink/granny.js></script><script src=../src/ink/kid.js></script><script src=../src/ink/dede.js></script><script src=../src/ink/cayci.js></script><script src=../src/ink/dondurmaci.js></script><script src=../src/ink/delikanli.js></script><script src=../src/ink/tintero.js></script><script src=../src/ink/redhead.js></script><script src=../src/ink/chef.js></script><script src=../src/ink/boss.js></script><script src=../src/ink/bigman.js></script><script src=../src/ink/jogger.js></script><script src=../src/ink/bluehair.js></script><script src=../src/ink/dona.js></script>
+<script>
+// Bun shows what this kit can do. Five scenes, each with its own clock: scene(name, seconds). The scene with many small people is an example of its own
+// (real-moves). The parts about Lupa are not in this repo.
+//   node tools/render.js examples/intro-film.html --eval "scene('bones', 3)" --out look.jpg
+const W=1920,H=1080,cv=document.getElementById("c"),x=cv.getContext("2d"),INK="#4d4038",FONT="Nunito,Quicksand,'Segoe UI',system-ui,sans-serif",mix=(a,b,t)=>a+(b-a)*t,ease=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t));
+const {bun,quiff,long,scarf,silver,broad,strong}=People.cast,say=(t,name)=>[[t,Talk.said[name]]];
+const text=(s,X,Y,size,o=1,at="start",fill=INK)=>o<=0?"":`<text x="${X}" y="${Y}" font-family="${FONT}" font-size="${size}" font-weight="400" fill="${fill}" opacity="${o}" text-anchor="${at}">${s}</text>`;
+// a four-pointed spark that opens and closes once
+const spark=(X,Y,r,t,at,c="#e0a63f")=>{const q=(t-at)/1.1;if(q<=0||q>=1)return"";const R=r*Math.sin(q*Math.PI),k=R*.16;return`<path d="M${X} ${Y-R}L${X+k} ${Y-k}L${X+R} ${Y}L${X+k} ${Y+k}L${X} ${Y+R}L${X-k} ${Y+k}L${X-R} ${Y}L${X-k} ${Y-k}Z" fill="${c}"/>`;};
+const room=(wall,floor,y)=>`<path d="M0 0H${W}V${H}H0Z" fill="${wall}"/><path d="M0 ${y}H${W}V${H}H0Z" fill="${floor}"/>`,shade=(X,Y,w)=>`<ellipse cx="${X}" cy="${Y}" rx="${w}" ry="${w*.17}" fill="#5a6e64" opacity=".22"/>`;
+const picture=async svg=>{const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`);x.drawImage(p,0,0,W,H);};
+const body=(who,s,X,Y,M,id,turn=s.turn)=>Flat.person(who,{x:X,y:Y,size:M*who.tall,turn,pose:s.pose,face:s.face,tuck:s.tuck,id,sharp:2,eye:{x:X,y:Y-1.35*M,far:7}});
+const plan={},FLOOR=960,TURN=[.5,3.35];
+const ready=Rig.ready.then(()=>{
+ plan.hi=Act.play({size:1,style:"bouncy",walk:{from:[2.6,-.3],to:[0,0],start:-.2,face:-8},talk:say(1.9,"hi"),look:[[0,-80],[1.7,0,3],[4.6,-10,0],[5.6,0,3]],act:[[1.75,"wave",{arm:"R",times:3}],[4.7,"tilt"],[5.5,"nod"]],mood:[[0,{smile:.4}],[1.6,{smile:.8,brow:.3}],[3.4,{smile:.5,brow:.1}],[5.2,{smile:.8}]],tune:{seed:3}},8);
+ plan.bones=Act.play({size:1,style:"calm",walk:{from:[-1,-1],to:[9,9],start:-1.5,face:45},talk:say(.4,"bones"),look:[[0,16]],act:[],mood:[[0,{smile:.5}],[4.6,{smile:.75}]],tune:{seed:4}},9);
+ plan.turn=Act.play({size:1,style:"calm",walk:{face:0},talk:say(.3,"turn"),look:[[0,0]],act:[],mood:[[0,{smile:.6}],[2.6,{smile:.9}]],tune:{seed:5}},5);
+ const stand=(seed,arm,when,more={})=>Act.play({size:1,style:"relaxed",walk:{face:0},look:[[0,0]],act:[[5.2+when,"wave",{arm,times:4}],[9.4+when,"wave",{arm,times:3}]],mood:[[0,{smile:.45}],[4.6,{smile:.85,brow:.2}]],tune:{seed},...more},17);
+ plan.end=[{who:broad,x:330,a:stand(11,"R",.5)},{who:scarf,x:640,a:stand(7,"R",.15)},
+  {who:bun,x:960,a:stand(3,"R",0,{style:"bouncy",talk:[...say(.6,"free"),...say(5.1,"thanks")],act:[[3.1,"nod"],[5.0,"heart",{arm:"R",for:2.2}],[9.6,"wave",{arm:"R",times:4}]],mood:[[0,{smile:.6}],[5,{smile:.85,brow:.2}]]})},
+  {who:long,x:1280,a:stand(5,"L",.3)},{who:silver,x:1590,a:stand(13,"L",.7)}];
+});
+const small={kid:.72,boss:.84,granny:.86,dona:.9,teyze:.92,amca:.92,bigman:.98,chef:.94},big={dondurmaci:1.06,delikanli:1.04,nephew:1.08,cayci:1.06,jogger:1.02,redhead:1.02};
+let crowd=null;
+function cousins(){const svg=Ink.el("svg",{viewBox:`0 0 ${W*1.9} ${H*1.9}`,width:W,height:H},document.body);svg.style.display="none";const w=W*1.9,h=H*1.9;Ink.el("rect",{width:w,height:h,fill:"#fbf0d9"},svg);
+ const rows=[["teyze","nephew","amca","simitci","cayci","genckiz"],["delikanli","granny","dondurmaci","dede","abuelo","dona","tintero"],["kid","bluehair","redhead","chef","bigman","jogger","boss"]],people=[];
+ rows.forEach((row,r)=>{const y=655+r*665,gap=row.length>6?510:590;Ink.line(svg,[[60,y-6],[1200,y-2],[2400,y-8],[w-60,y-4]],6);row.forEach((n,i)=>people.push(Ink.person(n,svg,{x:w/2+(i-(row.length-1)/2)*gap,y,tall:500*(small[n]||big[n]||1)})));});return{svg,people};}
+const SCENES={
+ async hi(t){const s=plan.hi.at(t),X=1330+s.x*430,o=ease((t-2.1)/.8);
+  await picture(room("#e9efe9","#d5e0d6",880)+`<circle cx="1330" cy="520" r="400" fill="#dbe6dc"/>`+shade(X,FLOOR+6,120)+text("Draw people",150,500,116,o)+text("cartoon people, made only of code",154,574,42,ease((t-3)/.8))+spark(110,370,46,t,2.5)+spark(790,370,30,t,2.9)+spark(860,650,24,t,3.4)+body(bun,s,X,FLOOR,430,"hi"));},
+ // the drawing on one side of the line, the hidden body on the other. The line goes over her and back
+ async bones(t){const s=plan.bones.at(t),X=960,M=500,Y=1010,go=(Math.hypot(s.x+1,s.z+1)),a=Math.PI/4;let marks="";
+  for(let i=-9;i<10;i++)for(const e of[-.45,.45]){const q=i*.62-go%.62,u=Math.sin(a)*q+Math.cos(a)*e,v=Math.cos(a)*q-Math.sin(a)*e,o=1-Math.abs(u)/2.6;if(o>0&&Math.abs(v)<.32)marks+=`<ellipse cx="${X+u*M}" cy="${Y+v*M*.2}" rx="34" ry="8" fill="#6b5640" opacity="${Math.min(.22,o*.4)}"/>`;}
+  const cut=t<1.2?-1:t<3?mix(-1,1,ease((t-1.2)/1.8)):t<4.9?1:mix(1,-1,ease((t-4.9)/1.5)),L=X+cut*980;
+  await picture(room("#f1e7d8","#e3d3ba",905)+marks+shade(X,Y+4,140)+body(bun,s,X,Y,M,"bones"));
+  if(cut>-1){x.save();x.beginPath();x.rect(0,0,L,H);x.clip();x.fillStyle="#39505a";x.fillRect(0,0,W,H);x.fillStyle="#31454e";x.fillRect(0,905,W,H);
+   Rig.draw(x,{x:X,y:Y,size:M,turn:s.turn,pose:s.pose,face:s.face,look:{hair:"bun",skin:"#c9dbe0",hairColour:"#8fb0ba",brows:"#6f919c",top:"#a9c5cc",trousers:"#86a7b1",shoes:"#6f919c",lips:"#9dbac2"}});x.restore();
+   if(cut<1){x.fillStyle="#e0a63f";x.fillRect(L-3,0,6,H);}}},
+ async turn(t){const s=plan.turn.at(t),r=360*ease((t-TURN[0])/(TURN[1]-TURN[0]));
+  await picture(room("#dfe7ec","#c6d5de",905)+`<circle cx="960" cy="560" r="430" fill="#d3dee5"/><ellipse cx="960" cy="1010" rx="250" ry="42" fill="#aebfca"/><ellipse cx="960" cy="1000" rx="250" ry="42" fill="#eef3f6"/>`+shade(960,1000,130)+body(bun,s,960,1000,500,"turn",((r+180)%360)-180));},
+ async ink(t){crowd??=cousins();crowd.people.forEach((p,i)=>p.at(t+i*.37));const p=await Engine.picture(new XMLSerializer().serializeToString(crowd.svg).replace(/style="[^"]*display:\s*none;?"/,""));x.drawImage(p,0,0,W,H);},
+ async end(t){await picture(room("#e9efe9","#d5e0d6",930)+text("Free for everyone",960,150,96,ease((t-1.8)/.8),"middle")+text("github.com/pinaryebp/draw-people-kit",960,226,42,ease((t-2.6)/.8),"middle")
+   +spark(530,120,44,t,2.2)+spark(1390,110,36,t,2.6)+spark(1450,200,22,t,3)+spark(480,200,22,t,9.8)+spark(1420,120,40,t,10.1)
+   +plan.end.map((p,i)=>{const s=p.a.at(t),X=p.x+s.x*380;return shade(X,1006,105)+body(p.who,s,X,1000,380,"e"+i);}).join("")
+   );}};
+async function scene(name,t){await ready;cv.width=W;cv.height=H;await SCENES[name](t);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+const LONG={hi:7,bones:7,turn:3.6,ink:6,end:15},ORDER=Object.keys(LONG);
+// all five scenes after each other, 24 pictures a second
+async function frame(i){let t=i/24;for(const n of ORDER){if(t<LONG[n]-1e-6)return scene(n,t);t-=LONG[n];}return scene("end",LONG.end-.01);}
+if(!navigator.webdriver&&location.hash!=="#still")(async()=>{const all=ORDER.reduce((a,n)=>a+LONG[n],0),from=performance.now();for(;;){await frame(Math.floor((performance.now()-from)/1000%all*24));await new Promise(requestAnimationFrame);}})();
+</script>

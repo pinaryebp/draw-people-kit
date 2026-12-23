@@ -1,0 +1,8 @@
+*.mp4
+!film/intro-film.mp4
+*.wav
+look*.jpg
+node_modules/
+/people-maker.html
+/film.html
+checks/changed/

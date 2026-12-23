@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>Talking mouths</title><style>body{margin:0;background:#e9efe9}canvas{display:block;width:100%;max-width:1890px;margin:auto}</style><canvas id=c width=1890 height=2790></canvas><script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script><script src=../src/skeleton/talk.js></script><script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script><script>
+// Every talking mouth of Face.MOUTHS on our people: front, half turned and side. The last rows speak with a feeling: the eyes and brows are of the feeling, the mouth is of the sound (the mouths of Talk.SHAPES).
+// The page to look at when you change a mouth.      frame(0) = the whole sheet, frame(1..4) = one person, frame(5) = with a feeling
+const cv=document.getElementById("c"),x=cv.getContext("2d"),W=210,H=190,TOP=102,CAST=Object.values(People.cast),MADE=Object.keys(Face.MOUTHS),SAID={A:"D",E:"B",O:"E",OO:"F",F:"G",L:"H",M:"A"};
+const ROWS=CAST.flatMap((who,j)=>[0,30,90].map(turn=>({who,turn:j%2?-turn:turn}))),MOODS=["happy","sad","surprised"].flatMap((mood,j)=>[0,35].map(turn=>({who:CAST[j],turn:j%2?-turn:turn,mood})));
+// one row of faces. Everybody faces us with the body turned along, as in the app
+async function row({who,turn,mood},Y,r){let q="";const a=turn*Math.PI/180;
+  MADE.forEach((name,i)=>{const size=who.tall,K=H/.2*size,s=Act.play({size,style:"calm",walk:{face:0},look:[[0,0]],...(mood?{mood:[[0,mood]]}:{})},4).at(3),X=i*W,id="m"+r+"-"+i,face=mood?{...s.face}:{...Face.MOUTHS[name]};
+    if(mood){const said=Talk.SHAPES[SAID[name]];if(said)Talk.onto(face,[[0,{cues:[[0,SAID[name]],[9,"X"]]}]],3);else if(name==="neutral")Object.assign(face,Face.feeling("neutral"));}
+    q+=`<clipPath id="${id}c"><rect x="${X}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id}c)">`+Flat.person(who,{x:X+W/2-Math.sin(a)*.065*K,y:H*.5+1.485*K,size:K,turn:s.turn+turn,pose:s.pose,face,id,sharp:2,hands:false})+"</g>";});
+  const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${cv.width}" height="${H}">${q}</svg>`);x.drawImage(p,0,Y);}
+async function show(rows=[...ROWS,...MOODS]){await Rig.ready;cv.height=TOP+rows.length*H;x.fillStyle="#e9efe9";x.fillRect(0,0,cv.width,cv.height);
+  x.fillStyle="#2c4541";x.textAlign="left";x.font="400 26px Inter,sans-serif";x.fillText("Talking mouths",24,42);
+  x.fillStyle="#5b6f6a";x.textAlign="center";x.font="400 18px Inter,sans-serif";MADE.forEach((n,i)=>x.fillText(n,(i+.5)*W,86));
+  for(let r=0;r<rows.length;r++)await row(rows[r],TOP+r*H,r);}
+let busy=show();
+async function frame(i=0){await busy;await(busy=show(i===5?MOODS:i?ROWS.slice(i*3-3,i*3):undefined));return cv.toDataURL("image/jpeg",.92).split(",")[1];}
+</script>

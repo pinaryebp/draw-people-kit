@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<title>Hand poses</title>
+<body>
+<script src="../src/drawing/engine.js"></script>
+<script src="../src/drawing/hand.js"></script>
+<script>
+  const { add, mul, dot, unit, cross } = Engine.vec, PHONE = { what: "phone", grip: "palm", size: [0.8, 0.055, 0.41] };
+  // The view in which a thing stands upright. turn: 0 = the palm to us, 90 = the thumb side, 180 = the back of the hand, -90 = the little finger. above = how many degrees we look down on it
+  function upright(pose, thing, turn, above, side, tall = Hand.hold(Hand.POSES[pose], thing).tall, elbow = [-0.17, -0.9, 0.36]) {
+    const a = turn * Math.PI / 180, b = above * Math.PI / 180, front = unit(add([0, 0, -1], tall, tall[2])), thumb = cross(front, tall), T = thumb[0] < 0 ? mul(thumb, -1) : thumb;
+    const near = add(mul(front, Math.cos(a)), T, Math.sin(a)), Z = add(mul(near, Math.cos(b)), tall, Math.sin(b)), Y = add(mul(tall, Math.cos(b)), near, -Math.sin(b)), X = mul(cross(Y, Z), side === "L" ? 1 : -1), see = (v) => [dot(X, v), dot(Y, v), dot(Z, v)];
+    return { f: see([0, 1, 0]), d: see([0, 0, 1]), arm: see(elbow), side };
+  }
+  // [name, view]. f = where the fingers point, d = where the back of the hand faces
+  const SHOW = [
+    ["open", { f: [0.1, 1, 0], d: [0, 0, 1], side: "L", arm: [-0.45, -1, 0], centre: [0.12, 0.72] }],
+    ["palm", { f: [0.2, 1, 0], d: [0, 0, -1], side: "L", arm: [-0.15, -1, 0], centre: [0.1, 0.68] }],
+    ["looseC", { f: [0.47, 0.88, 0], d: [-0.84, 0.45, -0.26], side: "L", arm: [-0.7, -1, 0], centre: [0.65, 0.5] }],
+    ["point", { f: [0.72, 0.7, 0], d: [-0.68, 0.7, -0.14], side: "L", arm: [-0.8, -0.75, 0], centre: [0.7, 0.45] }],
+    ["fistSlim", { f: [0.03, 1, -0.1], d: [-0.08, -0.1, -1], side: "L", arm: [0, -1, 0.1], centre: [-0.02, 0.4] }],
+    ["table", { f: [0.1, -0.74, 0.62], d: [0, 0.66, 0.74], side: "L", arm: [0, 1, -0.3], centre: [-0.03, -0.6] }],
+    ["press", { f: [0.94, -0.1, 0.3], d: [0.1, 0.9, 0.42], side: "L", arm: [-0.8, -0.3, -0.4], centre: [0.6, -0.2] }],
+    ["walk", { f: [0.78, -0.3, 0.36], d: [0.2, 0.9, 0.45], side: "L", arm: [-0.3, 0.9, -0.3], centre: [0.5, -0.45] }],
+    ["fright", { f: [-0.3, 1, 0.12], d: [-0.12, 0.1, -1], side: "R", arm: [0, -1, 0], centre: [-0.1, 0.68] }],
+    ["relax", { f: [0.9, -0.35, 0.2], d: [0.2, 0.9, 0.45], side: "L", arm: [-0.9, 0.4, 0], centre: [0.6, -0.3] }],
+    ["cup", { f: [-0.6, 0.6, 0.3], d: [0.5, 0.3, 0.7], side: "R", arm: [0.7, -0.7, 0], centre: [-0.5, 0.45] }],
+    ["peace", { f: [0, 1, 0], d: [0.1, 0, -1], side: "R", arm: [0, -1, 0], centre: [0, 0.72] }],
+    ["wave", { f: [0, 1, 0], d: [0, 0, -1], side: "R", arm: [0, -1, 0], centre: [0, 0.72] }],
+    ["stroke", { f: [0.94, -0.3, 0.2], d: [0.3, 0.8, 0.5], side: "L", arm: [-1, -0.1, 0], centre: [0.6, -0.25] }],
+    ["gather", { f: [0.94, -0.3, 0.2], d: [0.3, 0.8, 0.5], side: "L", arm: [-1, -0.1, 0], centre: [0.6, -0.25] }],
+    ["pinch", { thing: "card", f: [0.8, 0.5, 0.2], d: [-0.4, 0.8, 0.4], side: "L", arm: [-0.9, -0.6, 0], centre: [0.7, 0.4] }],
+    ["wrap", { thing: "cup", ...upright("wrap", "cup", 35, 12, "L"), centre: [0.5, 0.6] }],
+    ["type", { thing: "phone", f: [0.9, 0.3, 0.2], d: [-0.1, -0.5, -0.85], side: "L", arm: [-0.9, -0.5, 0], centre: [0.85, 0.85] }],
+    ["onePhone", { thing: PHONE, ...upright("onePhone", PHONE, 20, 0, "L"), centre: [0.4, 0.6] }],
+    ["thumbUp", { f: [-1, 0, 0.1], d: [0, 0.05, -1], side: "R", arm: [0.9, -0.5, 0], centre: [-0.45, 0.2] }],
+  ];
+  function grid(items, columns, W, draw) {
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    c.width = columns * W;
+    c.height = Math.ceil(items.length / columns) * W;
+    x.fillStyle = "#cfe3da";
+    x.fillRect(0, 0, c.width, c.height);
+    x.imageSmoothingQuality = "high";
+    items.forEach((item, i) => draw(x, item, (i % columns) * W, Math.floor(i / columns) * W));
+    return c.toDataURL("image/jpeg", 0.93).split(",")[1];
+  }
+  const LIGHT = { skin: "#e9bd9c", dark: "#bf8767", light: "#f8dcc6", red: "#e08a72", ink: "#a9694e", line: "#2a1c26" };
+  // node tools/render.js sheets/hand-poses.html --eval "sheet()" --out look.jpg
+  const sheet = (more = {}, W = 380) => grid([...SHOW, ["", null]].slice(0, 20), 5, W, (x, [name, view], px, py) => {
+    if (!view) return;
+    x.drawImage(Hand.draw(Hand.POSES[name], { px: 900, half: 1.35, unit: W / 2.7, line: W / 95, armLength: 2.4, slim: 1, colours: LIGHT, ...view, ...more }), px, py, W, W);
+    x.fillStyle = "#33514a"; x.font = "400 16px Inter, sans-serif"; x.fillText(name, px + 10, py + 26);
+  });
+  // Everything a hand can hold, from six sides: [pose, thing, what looks up, where the elbow is]
+  const HOLD = [["wrap", "mug"], ["wrap", "cup"], ["mugHandle", "mugByHandle", [1, 0, 0], [0.55, -0.8, -0.1]], ["onePhone", PHONE], ["book", "book"], ["openBook", "openBook"], ["pen", "pen", [0.5, 0.62, 0.6], [-0.1, -0.88, 0.45]], ["hook", "bag", [0, -1, 0], [0, -1, 0]], ["ball", "apple", [0.643, 0.766, 0]]];
+  const SIDES = [["palm", 0, 0, "L"], ["30 to the thumb", 30, 10, "L"], ["60, from above", 60, 30, "L"], ["thumb side", 90, 0, "L"], ["back, right hand", 180, 0, "R"], ["little finger side", -60, 0, "R"]];
+  // node tools/render.js sheets/hand-poses.html --eval "things()" --out look.jpg
+  const things = (more = {}, W = 260) => grid(HOLD.flatMap((h) => SIDES.map((v) => [h, v])), SIDES.length, W, (x, [[pose, thing, tall, elbow], [name, turn, above, side]], px, py) => {
+    const view = { slim: 0.65, age: 0, thing, ...upright(pose, thing, turn, above, side, tall, elbow) }, [X, Y] = Hand.spot(Hand.POSES[pose], thing, [0, 0, 0], { ...view, unit: 0.7 });
+    x.drawImage(Hand.draw(Hand.POSES[pose], { px: 620, half: 1.6, unit: W / 3.2, line: W / 110, armLength: 0.95, colours: LIGHT, centre: thing === "bag" ? [0, -1] : [X, -Y], ...view, ...more }), px, py, W, W);
+    x.fillStyle = "#33514a"; x.font = "400 13px Inter, sans-serif"; if (py < W) x.fillText(name, px + 8, py + 18);
+  });
+  // Do the fingers touch the thing? Measured with the numbers and the shapes of the shader itself, in thousandths of a palm (13 = 1 mm). 0 = the skin just touches it, less = it presses in, more = air between
+  // node tools/render.js sheets/hand-poses.html --eval "touch()" --out touch.txt
+  function touch() {
+    const n = 20, W = 90, c = Object.assign(document.createElement("canvas"), { width: W, height: W }), gl = c.getContext("webgl2"), prog = gl.createProgram();
+    gl.getExtension("EXT_color_buffer_float");
+    // every pixel is a point near the thing. It walks to the surface and asks how far each finger (red, green, blue, alpha), the thumb and the palm are from there
+    const look = `void main() {
+      ivec2 c=ivec2(gl_FragCoord.xy);
+      int i=c.y*${W}+c.x;
+      vec3 big=hk>6.5&&hk<7.5?vec3(hs.xy,.16):hk>5.5&&hk<6.5?vec3(.1,hs.y,.1):hk>4.5&&hk<5.5?vec3(hs.x,.3,hs.z*2.1):hk>2.5&&hk<3.5?hs*vec3(1,1,1.9):hs;
+      vec3 p=hc+hm*((vec3(i%${n},(i/${n})%${n},i/${n * n})/float(${n - 1})*2.-1.)*big*1.06);
+      vec2 e=vec2(.002,-.002);
+      oC=oG=vec4(9.);
+      if(i>=${n ** 3})return;
+      for(int k=0;k<7;k++)p-=normalize(e.xyy*thing(p+e.xyy)+e.yyx*thing(p+e.yyx)+e.yxy*thing(p+e.yxy)+e.xxx*thing(p+e.xxx)+1e-9)*thing(p);
+      if(abs(thing(p))>.004)return;
+      oC=vec4(fing(p,0,1e3),fing(p,1,1e3),fing(p,2,1e3),fing(p,3,1e3));
+      oG=vec4(fing(p,4,1e3),palm(p),9.,9.);
+    }`;
+    for (const [type, text] of [[gl.VERTEX_SHADER, "#version 300 es\nin vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a,0,1);}"], [gl.FRAGMENT_SHADER, Hand.shader.SURFACE.replace(/void main\(\)[\s\S]*$/, look)]]) {
+      const part = gl.createShader(type);
+      gl.shaderSource(part, text); gl.compileShader(part); gl.attachShader(prog, part);
+    }
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+    for (const i of [0, 1]) {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, W, W);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+    }
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.viewport(0, 0, W, W);
+    const rows = [["", "", "index", "middle", "ring", "little", "thumb", "palm"]], out = new Float32Array(W * W * 4);
+    for (const [pose, thing] of HOLD) for (const slim of [0.5, 0.65, 0.75]) {
+      for (const [k, [kind, v]] of Object.entries(Hand.shader.values(Hand.POSES[pose], { thing, slim, age: 0, ...(thing === "bag" ? { f: [0, -1, 0] } : { f: [0.6, 0.8, 0] }) }))) {
+        const at = gl.getUniformLocation(prog, k);
+        if (at) kind === "1f" ? gl.uniform1f(at, v) : kind === "mat3" ? gl.uniformMatrix3fv(at, false, v) : gl["uniform" + kind + "v"](at, v);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const far = [0, 1].flatMap((i) => {
+        gl.readBuffer(gl.COLOR_ATTACHMENT0 + i); gl.readPixels(0, 0, W, W, gl.RGBA, gl.FLOAT, out);
+        return [0, 1, 2, 3].map((k) => { let m = 9; for (let j = k; j < n ** 3 * 4; j += 4) m = Math.min(m, out[j]); return Math.round(m * 1000); });
+      }).slice(0, 6);
+      rows.push([thing.what || thing, "slim " + slim, ...far]);
+    }
+    return btoa(rows.map((r) => r.map((v, i) => String(v)[i < 2 ? "padEnd" : "padStart"](10)).join("")).join("\n"));
+  }
+  // the same hand at three ages
+  const ages = (W = 480) => grid([0.08, 0.5, 1].flatMap((age) => [age]).concat([0.08, 0.5, 1]), 3, W, (x, age, px, py) =>
+    x.drawImage(Hand.draw(Hand.POSES.open, { f: [0, 1, 0], d: [0, 0, py ? -1 : 1], side: "R", age, px: 1000, half: 1.4, unit: W / 2.8, line: W / 95, centre: [0, 0.62] }), px, py, W, W));
+</script>

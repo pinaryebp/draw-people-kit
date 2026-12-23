@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>People hold things</title><style>body{margin:0;background:#efe6d6}canvas{display:block;width:100%;max-width:1600px;margin:auto;cursor:pointer}</style><canvas id=c width=1600 height=900></canvas>
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script>
+// Four people, each with a thing in the hand. Tap somebody and that person takes the next thing.
+//   node tools/render.js examples/holding-things.html --stills 0,48,60,150 --out look.jpg --columns 2 --width 800
+//   node tools/render.js examples/holding-things.html --frames 192 --out holding.mp4
+const W=1600,H=900,F=24,SECONDS=8,FLOOR=812,METRE=398,PANEL=400,cv=document.getElementById("c"),x=cv.getContext("2d");
+// 1. the things. hold says what is in the hands: a name is the right hand, { L: "bag" } is the left hand. The grip, the wrist and the direction come by themselves.
+//    act says what the person does with it: drink, eat, read, look, write, show. No act: a mug is carried, an open book is read, a pen writes, a bag hangs down
+const DO=[
+ {name:"mug",hold:{L:"mug by handle"},act:[[.7,"drink"],[5,"look",{for:1.6}]]},
+ {name:"open book",hold:"open book",look:[[0,"own"],[4.6,"own",-24],[4.9,"own",-30]]},
+ {name:"bag",hold:"bag",walk:true},
+ {name:"pen and pad",hold:{L:"pad",R:"pen"},look:[[0,"own"],[3.4,"own",2],[4.8,"own"]]},
+ {name:"apple",hold:{L:"apple"},act:[[.6,"eat"],[4,"look",{for:1.4}]]},
+ {name:"phone",hold:{R:"phone"},act:[[.4,"read",{for:2.8}],[4.6,"read",{for:2}]]},
+ {name:"book",hold:{L:"book"},act:[[.8,"read",{for:3.4}]]}];
+// 2. who, and which way they stand (0 = to us, 90 = to the right)
+const {bun,quiff,long,scarf}=People.cast,cast=[{who:quiff,face:28},{who:scarf,face:-14},{who:bun,face:62},{who:long,face:-32}].map((a,i)=>({...a,i,n:i}));
+const WALL=["#e3ebe2","#f3e3cd","#dfe7ec","#f2dcd2"],GROUND=["#ccdbcd","#e6cfae","#c6d5de","#e5c4b5"];
+const plan=a=>{const d=DO[a.n],r=a.face*Math.PI/180;a.go=Act.play({size:a.who.tall,style:"calm",hold:d.hold,act:d.act||[],look:d.walk?[]:(d.look||[]).map(([t,to,h])=>[t,to==="own"?a.face:to,h]),walk:d.walk?{from:[0,0],to:[7*Math.sin(r),7*Math.cos(r)],face:a.face}:{face:a.face},mood:[[0,{smile:.4}]],tune:{seed:a.i+3}},SECONDS+2);};
+const go=Rig.ready.then(()=>cast.forEach(plan));
+// 3. draw one of them. Who walks stays on the spot, and the marks on the floor go by. Two calm steps take 1.14 seconds and .9 metre; seven times two steps fill the film
+const STEPS=1.14,WAY=.9,walked=t=>t/SECONDS*7*STEPS%STEPS;
+function one(a,t,sharp){const d=DO[a.n],s=a.go.at(d.walk?2.2+walked(t):t),X=a.i*PANEL+PANEL/2,k=METRE*a.who.tall,r=a.face*Math.PI/180;let marks="";
+ if(d.walk)for(let i=-6;i<7;i++)for(const e of[-.30,.34]){const q=(i/2-walked(t)/STEPS)*WAY,u=Math.sin(r)*q+Math.cos(r)*e,v=Math.cos(r)*q-Math.sin(r)*e,o=1-Math.abs(u)/.48;if(o>0&&Math.abs(v)<.5)marks+=`<ellipse cx="${X+u*METRE}" cy="${FLOOR+v*METRE*.2}" rx="${.045*METRE}" ry="${.011*METRE}" fill="#6b5640" opacity="${Math.min(.3,o)}"/>`;}
+ return`<svg x="${a.i*PANEL}" width="${PANEL}" height="${H}" viewBox="${a.i*PANEL} 0 ${PANEL} ${H}"><path d="M${a.i*PANEL} 0h${PANEL}v${H}h${-PANEL}z" fill="${WALL[a.i]}"/><path d="M${a.i*PANEL} ${FLOOR-62}h${PANEL}V${H}h${-PANEL}z" fill="${GROUND[a.i]}"/>${marks}<ellipse cx="${X}" cy="${FLOOR+4}" rx="96" ry="17" fill="#5f4c38" opacity=".18"/>`+
+  Flat.person(a.who,{x:X+(d.walk?0:s.x*METRE),y:FLOOR,size:k,turn:s.turn,pose:s.pose,face:s.face,id:"p"+a.i,sharp,eye:{x:X,y:FLOOR-1.3*METRE,far:7}})+
+  `<text x="${X}" y="${H-22}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="19" font-weight="400" fill="#5b4a3c">${d.name}</text></svg>`;}
+async function paint(svg,big){const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*big}" height="${H*big}" viewBox="0 0 ${W} ${H}">${svg}</svg>`);x.drawImage(p,0,0,W,H);}
+async function frame(i){await go;cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await paint(cast.map(a=>one(a,i/F%SECONDS,2.2)).join(""),2);return cv.toDataURL("image/jpeg",.95).split(",")[1];} // for tools/render.js
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),a=cast[Math.min(3,Math.floor((e.clientX-r.left)/r.width*4))];a.n=(a.n+1)%DO.length;plan(a);};
+// alive on a screen: one person after the other gets the next picture, so it also runs on a small computer
+let turn=0;const live=async()=>{await paint(one(cast[turn++%4],performance.now()/1000%SECONDS,1.2),1);requestAnimationFrame(live);};
+go.then(async()=>{await paint(cast.map(a=>one(a,1.9,2.2)).join(""),1);if(!navigator.webdriver&&location.hash!=="#still")live();});
+</script>

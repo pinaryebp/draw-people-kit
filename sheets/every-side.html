@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<title>Every side: one pose from the 12 sides of the app, to look for mistakes</title>
+<body>
+<script src="../src/skeleton/rig-data.js"></script><script src="../src/skeleton/rig.js"></script><script src="../src/skeleton/acting.js"></script><script src="../src/skeleton/moves-data.js"></script><script src="../src/skeleton/moves.js"></script>
+<script src="../src/drawing/face.js"></script><script src="../src/drawing/engine.js"></script><script src="../src/drawing/hand.js"></script><script src="../src/drawing/flat.js"></script><script src="../src/drawing/people.js"></script>
+<script>
+  // The poses are cut at the knees, so arms and hands are big; "standing" and the movements show the whole person.
+  // node tools/render.js sheets/every-side.html --eval "side(3)" --out look.jpg     pose 3 from all 12 sides. list() gives the names
+  const cast = People.cast, WHO = Object.keys(cast), W = 400, H = 500, SIDES = [0, 30, 60, 90, 120, 150, 180, -150, -120, -90, -60, -30];
+  const two = (what) => ({ act: [[0, what, { for: 9 }]] });
+  const POSES = [
+    ["standing", {}, 1], ["waves with the right hand", { act: [[.5, "wave", { arm: "R" }]] }, 1.55], ["small wave with the left hand", { act: [[.5, "smallwave", { arm: "L" }]] }, 1.3],
+    ["right hand on the heart", { act: [[.5, "heart", { arm: "R" }]] }, 1.4], ["left hand on the hip", { act: [[.5, "hip", { arm: "L" }]] }, 1.6], ["shows a card in the right hand", { hold: { R: "card" }, act: [[.5, "show", { arm: "R" }]] }, 1.5],
+    ["a cup in the left hand", { hold: { L: "cup" } }, 1], ["types on a phone with both hands", { hold: "phone" }, 1.2], ["shows a phone in the left hand", { hold: { L: "phone" }, act: [[.5, "show", { arm: "L" }]] }, 1.5],
+    ["drinks from a mug, right hand on the handle", { hold: "mug by handle", act: [[.3, "drink"]] }, 1.7], ["eats an apple, right hand", { hold: "apple", act: [[.3, "eat"]] }, 1.3], ["reads an open book, both hands", { hold: "open book", act: [[.3, "read"]] }, 1.6],
+    ["writes with a pen, right hand", { hold: "pen", act: [[.3, "write"]] }, 1.6], ["carries a bag in the right hand", { hold: "bag" }, 1], ["a mug in the right hand", { hold: "mug" }, 1],
+    ["arms crossed", two("cross"), 2], ["hands folded low", two("fold"), 2], ["palms together", two("pray"), 2], ["both hands on the heart", two("hearts"), 2], ["both hands on the cheeks", two("cheeks"), 2], ["both hands over the eyes", two("peek"), 2], ["claps", { act: [[.3, "clap", { times: 4 }]] }, 1.2],
+  ].map(([name, plan, t]) => ({ name, at: (who, turn) => Act.play({ size: who.tall, style: "calm", look: [], act: [], mood: [[0, { smile: .45 }]], walk: { face: turn }, ...plan }, 4).at(t) }));
+  const WHEN = { walk: .8, run: .5, jump: .62, laugh: .4, "high five": .4, salsa: .4, twist: .4 };
+  const MOVES = Moves.list.map((m) => ({ name: 'the movement "' + m.name + '"', seat: m.seat && m.name, at: (who, turn) => { const start = m.loop ? 0 : .6; return Moves.play({ move: m.name, size: who.tall, face: turn, stay: !m.seat, start }, m.seconds + 3).at(m.loop ? WHEN[m.name] ?? .8 : start + m.seconds * (WHEN[m.name] ?? .5)); } }));
+  const ALL = [...POSES, ...MOVES], list = () => JSON.stringify(ALL.map((p) => p.name));
+  async function side(i) {
+    const p = ALL[i], who = cast[WHO[i % WHO.length]], near = i > 0 && i < POSES.length, M = near ? 345 / who.tall : 226, FLOOR = near ? 652 : 478, k = M * who.tall, c = Object.assign(document.createElement("canvas"), { width: W * 4, height: 40 + H * 3 }), x = c.getContext("2d", { willReadFrequently: true });
+    const people = SIDES.map((turn, j) => { const s = p.at(who, turn), X = W * (j % 4 + .5), off = p.seat ? s.x * M : 0, Y = 40 + H * Math.floor(j / 4) + FLOOR;
+      return `<svg x="${X - W / 2}" y="${Y - FLOOR}" width="${W}" height="${H}" viewBox="${X - W / 2} ${Y - FLOOR} ${W} ${H}">` + Flat.person(who, { seat: p.seat ? Moves.stool(p.seat, { x: X, y: Y, size: M, tall: who.tall, turn, eye: { x: X, y: Y - 1.2 * k, far: 7 } }) : "", x: X + off, y: Y, size: k, turn: s.turn, pose: s.pose, face: s.face, tuck: s.tuck, id: "e" + j, sharp: 2 }) + "</svg>"; }).join("");
+    const img=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}">${people}</svg>`);
+    x.fillStyle = "#e9efe9"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0);
+    x.fillStyle = "#223"; x.font = "24px sans-serif"; x.fillText(p.name, 12, 28); x.font = "20px sans-serif";
+    SIDES.forEach((t, j) => { const X = W * (j % 4), Y = 40 + H * Math.floor(j / 4); x.fillText(String.fromCharCode(65 + j) + "  " + t + "\u00b0", X + 12, Y + 24); x.strokeStyle = "#c2ccc4"; x.strokeRect(X, Y, W, H); });
+    return c.toDataURL("image/jpeg", .93).split(",")[1];
+  }
+  // big([[3, 90], [40, -90]]) = these poses from these sides, big, from the top of the head down to the hips, to look at a small thing
+  async function big(L, M = 900) {
+    const B = 900, c = Object.assign(document.createElement("canvas"), { width: B * Math.min(4, L.length), height: B * Math.ceil(L.length / 4) }), x = c.getContext("2d", { willReadFrequently: true });
+    const people = L.map(([i, turn], j) => { const p = ALL[i], who = cast[WHO[i % WHO.length]], s = { ...p.at(who, turn), x: 0, z: 0 }, X = B * (j % 4 + .5), Y = B * Math.floor(j / 4);
+      return `<svg x="${X - B / 2}" y="${Y}" width="${B}" height="${B}" viewBox="${X - B / 2} ${Y} ${B} ${B}">${Flat.person(who, { x: X, y: Y + M * 1.84, size: M, turn: s.turn, pose: s.pose, face: s.face, tuck: s.tuck, id: "b" + j, sharp: 2 })}</svg>`; }).join("");
+    const img = await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}">${people}</svg>`);
+    x.fillStyle = "#e9efe9"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0); x.fillStyle = "#223"; x.font = "30px sans-serif"; L.forEach(([i, t], j) => x.fillText(i + ", " + t + "\u00b0", B * (j % 4) + 14, B * Math.floor(j / 4) + 36));
+    return c.toDataURL("image/jpeg", .93).split(",")[1];
+  }
+</script>

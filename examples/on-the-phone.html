@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Somebody types on a phone</title><style>body{margin:0;background:#efe6dc}canvas{display:block;height:100vh;margin:auto}</style><canvas id=c width=900 height=900></canvas>
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script>
+// Both hands hold the phone (hold: "phone"), the thumbs type and the eyes are on the screen. A look with a place or a height lifts the head.
+//   node tools/render.js examples/on-the-phone.html --frames 192 --out phone.mp4
+const W=900,H=900,SECONDS=8,FLOOR=1390,METRE=760,cv=document.getElementById("c"),x=cv.getContext("2d");
+const who=People.cast.quiff;
+const go=Rig.ready.then(()=>Act.play({size:who.tall,style:"calm",hold:"phone",walk:{from:[0,0],to:[0,0],face:-24},look:[[0,-24],[3.6,4,2],[5.6,-24]],mood:[[0,{smile:.15}],[3.7,{smile:.85}],[6,{smile:.45}]],tune:{seed:4}},SECONDS+1));
+async function show(t){const s=(await go).at(t),k=METRE*who.tall,at=W*.52+s.x*METRE;
+ const person=Flat.person(who,{x:at,y:FLOOR,size:k,turn:s.turn,pose:s.pose,face:s.face,id:"me",eye:{x:W/2,y:FLOOR-1.35*METRE,far:7}});
+ const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*2}" height="${H*2}" viewBox="0 0 ${W} ${H}"><path d="M0 0H${W}V${H}H0Z" fill="#efe6dc"/><circle cx="450" cy="470" r="380" fill="#e3d3c3"/>${person}</svg>`);
+ x.drawImage(p,0,0,W,H);}
+async function frame(i){cv.width=W*2;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await show(i/24%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+const live=async()=>{await show(performance.now()/1000%SECONDS);requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
+</script>
