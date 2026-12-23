@@ -4,7 +4,7 @@ Cartoon people drawn fully in code. They walk, point, talk, blink and laugh. No 
 
 [![Watch the introduction film (2 minutes)](images/intro-film.jpg)](film/intro-film.mp4)
 
-**[Watch the introduction film](film/intro-film.mp4)** (2 minutes, with sound): Claude could draw everything except people. How they looked before, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it were drawn by Claude Opus 5.6 and Claude Fable for [Lupa](https://lupa-lu.app), our app, and are not in this repo.
+**[Watch the introduction film](film/intro-film.mp4)** (2 minutes, with sound): people are the hardest thing to draw. How ours looked at first, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it were drawn by Claude Opus 5.6 and Claude Fable for [Lupa](https://lupa-lu.app), our app, and are not in this repo.
 
 We made this with Claude, and it taught us a lot: how a wrist turns, why a headscarf is hard from behind, what a hand does with a mug.
 So here is all of it, free for everyone: the code, the recipe, and every mistake we made on the way. Thank you, Claude. Thank you, Anthropic, also for the extra usage and the reset: all of it went into getting this right.
