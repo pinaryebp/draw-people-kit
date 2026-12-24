@@ -1,0 +1,12 @@
+name,what,held,width,height,depth,colour
+card,Card,thumb and two fingers,5.3,0.5,7.6,#f6f1e4
+phone,Phone,"two hands, thumbs over it",15.1,0.8,7.9,#2f323a
+cup,Cup,round it,6.6,8.2,6.6,#f3ecdd
+mug,Mug,round it,6.6,8.2,6.6,#86b3ad
+mugByHandle,Mug by its handle,through the handle,7.6,8.2,7.6,#86b3ad
+book,Book,thumb on top,11.6,1.3,8.3,#c0654a
+openBook,Open book,open on the hand,13,0.8,8.6,#c0654a
+pen,Pen,as a pen,0.9,11.9,0.9,#3b4f73
+bag,Bag,hangs on the fingers,10,22.7,1.7,#e6d3ac
+apple,Apple,"round it, from below",7.4,6.8,7.4,#d5473a
+pad,Pad,thumb on top,14.3,0.7,10,#7d8f86

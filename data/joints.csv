@@ -1,0 +1,52 @@
+joint,what,side,hangs_on,sideways,behind,height,to_next
+Root,the floor between the feet,,,0,0,0.2,
+Hips,pelvis,,Root,0,0,81.6,14.3
+Spine,lower back,,Hips,-0.1,-0.2,95.9,17
+Chest,ribs,,Spine,-0.1,-0.4,112.9,19.3
+Neck,low neck,,Chest,-0.1,-0.5,132.2,11.4
+Head,head,,Neck,0,-1.9,143.5,
+FACE,the face,,Head,21.2,-8,149.7,
+Clavicle.R,shoulder end,right,Chest,-4.1,-0.4,129.8,13.6
+UpperArm.R,upper arm,right,Clavicle.R,-17.7,-0.3,128.6,28.3
+Forearm.R,forearm,right,UpperArm.R,-22.3,-1.8,100.7,24.5
+Hand.R,hand,right,Forearm.R,-21,-6.1,76.6,7.9
+Index1.R,index finger 1,right,Hand.R,-19.3,-10,69.8,3.3
+Index2.R,index finger 2,right,Index1.R,-18,-10.9,67,2.4
+Index3.R,index finger 3,right,Index2.R,-16.3,-11.7,65.5,
+Middle1.R,middle finger 1,right,Hand.R,-19.5,-8,69.1,3.5
+Middle2.R,middle finger 2,right,Middle1.R,-18,-8.8,66.1,2.5
+Middle3.R,middle finger 3,right,Middle2.R,-16.1,-9.6,64.7,
+Ring1.R,ring finger 1,right,Hand.R,-19.9,-5.9,69,3.2
+Ring2.R,ring finger 2,right,Ring1.R,-18.3,-6.5,66.3,2.3
+Ring3.R,ring finger 3,right,Ring2.R,-16.4,-7.1,65.1,
+Little1.R,little finger 1,right,Hand.R,-20.3,-4,69.8,2.6
+Little2.R,little finger 2,right,Little1.R,-18.9,-4.2,67.6,1.9
+Little3.R,little finger 3,right,Little2.R,-17.1,-4.5,66.8,
+Thumb1.R,thumb 1,right,Hand.R,-19.4,-8.4,75,4.7
+Thumb2.R,thumb 2,right,Thumb1.R,-17.8,-10.9,71.4,
+Clavicle.L,shoulder end,left,Chest,4,-0.4,129.8,13.6
+UpperArm.L,upper arm,left,Clavicle.L,17.6,-0.3,128.5,28.3
+Forearm.L,forearm,left,UpperArm.L,22,-1.8,100.6,24.5
+Hand.L,hand,left,Forearm.L,20.7,-6.1,76.5,7.9
+Index1.L,index finger 1,left,Hand.L,18.9,-10,69.8,3.3
+Index2.L,index finger 2,left,Index1.L,17.6,-10.9,66.9,2.4
+Index3.L,index finger 3,left,Index2.L,16,-11.7,65.5,
+Middle1.L,middle finger 1,left,Hand.L,19.2,-8,69,3.5
+Middle2.L,middle finger 2,left,Middle1.L,17.7,-8.8,66,2.5
+Middle3.L,middle finger 3,left,Middle2.L,15.7,-9.6,64.6,
+Ring1.L,ring finger 1,left,Hand.L,19.5,-5.9,69,3.2
+Ring2.L,ring finger 2,left,Ring1.L,18,-6.5,66.2,2.3
+Ring3.L,ring finger 3,left,Ring2.L,16,-7.1,65.1,
+Little1.L,little finger 1,left,Hand.L,19.9,-4,69.7,2.6
+Little2.L,little finger 2,left,Little1.L,18.5,-4.2,67.5,1.9
+Little3.L,little finger 3,left,Little2.L,16.8,-4.5,66.8,
+Thumb1.L,thumb 1,left,Hand.L,19.1,-8.4,74.9,4.7
+Thumb2.L,thumb 2,left,Thumb1.L,17.4,-10.9,71.3,
+Thigh.R,thigh,right,Hips,-8.5,0,81.3,35.4
+Shin.R,shin,right,Thigh.R,-9,-4.9,46.2,36.6
+Foot.R,foot,right,Shin.R,-8.8,0,9.9,14
+Toe.R,toes,right,Foot.R,-11.6,-12.4,4,
+Thigh.L,thigh,left,Hips,8.5,0,81.3,35.4
+Shin.L,shin,left,Thigh.L,8.6,-4.6,46.2,36.6
+Foot.L,foot,left,Shin.L,8.2,0,9.9,14
+Toe.L,toes,left,Foot.L,10.9,-12.4,4,

@@ -1,0 +1,23 @@
+name,from,to,what
+turn,-90,90,"head turns, + is to the right of the picture (degrees)"
+nod,,,"chin down +, up - (degrees)"
+tilt,,,"head tilts, + is its top to the right of the picture (degrees)"
+gaze,,,"where the eyes look [sideways, up or down] (degrees)"
+eyes,0,1.4,"0 closed, 1 open, more is wide"
+smile,-1,1,"- is sad, + is glad"
+cheek,,,cheeks come up
+brows,,,"brows up +, down -"
+jaw,0,1,chin goes down
+frown,,,brows come together
+wide,,,mouth gets wider
+crook,,,a crooked mouth
+part,0,1,"lips apart, for speech"
+round,0,1,lips forward: an O
+press,0,1,lips tight: mm
+bite,0,1,teeth on the lower lip: ff
+tongue,0,1,tongue up: ll
+inner,,,inner end of the brows
+tail,,,outer end of the brows
+squint,0,1,"happy eyes, the lower lid comes up"
+droop,0,1,outer corner of the lid hangs
+open,0,1,mouth open in a laugh

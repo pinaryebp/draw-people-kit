@@ -1,0 +1,49 @@
+line,say,what,of,points,inwards,outwards,up,down,views,more_points
+eye,Eye,round the eye,head,9,3.1,3.1,3.1,3.1,all,yes
+iris,Iris,the coloured ring,head,2,1.2,1.2,1.2,1.2,all,
+lid,Line above the eye,the line above the eye,head,4,2.8,2.8,2.8,2.8,all,yes
+brow,Brow,eyebrow,head,5,4.7,4.7,4.7,4.7,all,yes
+nose,Bridge,bridge of the nose,head,6,4.2,4.2,4.2,4.2,all,yes
+wing,Sides,sides of the nose,head,3,2.8,2.8,2.8,2.8,all,yes
+nostril,Nostrils,nostril,head,1,1.6,1.6,1.6,1.6,all,
+undernose,Under the nose,under the nose,head,2,2.1,2.1,2.1,2.1,all,
+mouth,Mouth line,between the lips,head,3,3.5,3.5,3.5,3.5,all,yes
+lipTop,Upper lip,upper lip,head,3,2.8,2.8,2.8,2.8,all,yes
+lipLow,Lower lip,lower lip,head,2,3.1,3.1,3.1,3.1,all,yes
+ear,Ear,ear,head,8,7.1,7.1,7.1,7.1,all,yes
+cheek,Cheeks,red of the cheeks,head,2,2.8,2.8,2.8,2.8,all,
+lens,Glasses,glasses,head,8,3.1,3.1,3.1,3.1,all,yes
+face,Face,outline of the face,head,22,8.8,8.8,8.8,8.8,each view,yes
+beard,Beard,outline of the beard,head,22,12.9,12.9,12.9,12.9,each view,yes
+beardTop,Edge on the cheek,edge of the beard on the cheek,head,9,2.8,2.8,2.8,2.8,all,yes
+bun,Hair,hair of a bun,head,27,12.9,12.9,12.9,12.9,each view,yes
+knot,Knot,the bun itself,head,5,8.2,8.2,8.2,8.2,all,yes
+lock,Loose hair,loose strand,head,6,4.7,4.7,4.7,4.7,all,yes
+short,Hair,short hair,head,53,12.9,12.9,12.9,12.9,each view,yes
+long,Hair,"long hair, our side",head,18,12.9,12.9,12.9,12.9,each view,yes
+longFar,Hair,"long hair, far side",head,18,12.9,12.9,12.9,12.9,each view,yes
+curly,Hair,"curls, our side",head,18,12.9,12.9,12.9,12.9,each view,yes
+curlyFar,Hair,"curls, far side",head,18,12.9,12.9,12.9,12.9,each view,yes
+scarf,Scarf,"headscarf, our side",head,18,12.9,12.9,12.9,12.9,each view,yes
+scarfFar,Scarf,"headscarf, far side",head,18,12.9,12.9,12.9,12.9,each view,yes
+neck,Neck,"neck, our side",head,6,5.3,5.3,5.3,5.3,each view,yes
+nape,Neck,"neck, far side",head,6,5.3,5.3,5.3,5.3,each view,yes
+collar,Collar,collar,clothes,5,1.5,11.1,2,10,all,yes
+neckline,Neck opening,opening of the neck,clothes,5,0.9,3.1,2,3.5,all,yes
+wrap,Round the neck,scarf round the neck,clothes,5,2.5,9.1,2.9,9.1,all,yes
+shoulder,Shoulders,shoulder,clothes,1,2.9,4,4,3.1,all,
+topSide,Sides,sides of the top,clothes,4,4.9,16,4.9,5.1,all,yes
+topFront,Chest and belly,"chest and belly, from the side",clothes,5,4.9,18,4.9,5.1,all,yes
+topBack,Back,"back, from the side",clothes,5,4.9,14,4.9,5.1,all,yes
+hem,Lower edge,lower edge of the top,clothes,5,2,20,4,40,all,yes
+sleeve,Upper edge,upper edge of the sleeve,clothes,5,2,11.1,6,6,all,yes
+sleeveIn,Lower edge,lower edge of the sleeve,clothes,5,2,13.1,6,6,all,yes
+cuff,Cuff,cuff,clothes,2,0.4,8,4.9,3.5,all,
+hips,Hips,hips,clothes,3,2.9,8,2.9,3.1,all,
+legOut,Outside,"leg, outside",clothes,6,2.9,16,6,6,all,yes
+legIn,Inside,"leg, inside",clothes,6,2.9,10,6,6,all,yes
+legFront,Front,"leg, front",clothes,6,2.9,13.1,6,6,all,yes
+legBack,Behind,"leg, behind",clothes,6,2.9,13.1,6,6,all,yes
+turnup,Turn-up,turn-up of the trousers,clothes,2,0.4,7.1,10,3.2,all,
+shoe,Heel to toe,"shoe, heel to toe",clothes,4,2,12,8,1.5,all,
+shoeSide,Width,"shoe, how wide",clothes,2,0.9,3.5,0,0,all,

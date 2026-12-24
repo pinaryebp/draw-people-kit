@@ -1,0 +1,5 @@
+style,step,time,speed,bounce,arms
+bouncy,56,0.5,1.12,1.35,1
+calm,46,0.57,0.81,0.75,0.7
+relaxed,60,0.63,0.95,1.05,1.1
+quick,47,0.43,1.09,0.95,1.05

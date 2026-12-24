@@ -1,0 +1,261 @@
+{
+ "bun": {
+  "tall": 1,
+  "top": "#438396",
+  "trousers": "#b89a6c",
+  "shoes": "#8a5d42",
+  "legs": "chinos",
+  "knit": "cable",
+  "broad": 0,
+  "shoulders": 1,
+  "waist": 1,
+  "hips": 1,
+  "legLength": 1,
+  "detail": 1,
+  "name": "Bun",
+  "portrait": {
+   "hair": "bun",
+   "glasses": "none",
+   "beard": "none",
+   "freckles": 1,
+   "knot": 1.05,
+   "loose": 1,
+   "age": 0,
+   "grey": 0,
+   "size": {},
+   "colours": {
+    "hair": "#b9592f",
+    "iris": "#5d8a94",
+    "lips": "#cf7f74",
+    "cloth": "#3a9088",
+    "glasses": "#4a3a3c",
+    "skin": "#f8d3bf"
+   }
+  },
+  "skin": "#f8d3bf",
+  "turnup": true
+ },
+ "quiff": {
+  "tall": 1.045,
+  "top": "#80547c",
+  "trousers": "#4b6f8d",
+  "shoes": "#f3f1ee",
+  "legs": "jeans",
+  "knit": "aran",
+  "broad": 1,
+  "shoulders": 1,
+  "waist": 1,
+  "hips": 1,
+  "legLength": 1,
+  "detail": 1,
+  "name": "Quiff",
+  "portrait": {
+   "hair": "short",
+   "glasses": "none",
+   "beard": "none",
+   "freckles": 0,
+   "knot": 1,
+   "loose": 1,
+   "age": 0,
+   "grey": 0,
+   "colours": {
+    "hair": "#5a3d2b",
+    "iris": "#5a3a24",
+    "lips": "#c97f6c",
+    "cloth": "#3a9088",
+    "glasses": "#4a3a3c",
+    "skin": "#f3c3a0"
+   },
+   "size": {}
+  },
+  "skin": "#f3c3a0"
+ },
+ "long": {
+  "tall": 1,
+  "top": "#d5604f",
+  "trousers": "#344c69",
+  "shoes": "#f3f1ee",
+  "legs": "jeans",
+  "knit": "cable",
+  "broad": 0,
+  "shoulders": 1,
+  "waist": 1,
+  "hips": 1,
+  "legLength": 1,
+  "detail": 1,
+  "name": "Long hair",
+  "portrait": {
+   "hair": "long",
+   "glasses": "none",
+   "beard": "none",
+   "freckles": 0,
+   "knot": 1,
+   "loose": 1,
+   "age": 0,
+   "grey": 0,
+   "colours": {
+    "hair": "#54382a",
+    "iris": "#5a3a26",
+    "lips": "#c4705f",
+    "cloth": "#3a9088",
+    "glasses": "#4a3a3c",
+    "skin": "#e6b088"
+   },
+   "size": {}
+  },
+  "skin": "#e6b088"
+ },
+ "scarf": {
+  "tall": 1,
+  "top": "#dcab4a",
+  "trousers": "#323547",
+  "shoes": "#f3f1ee",
+  "legs": "smart",
+  "knit": "cable",
+  "broad": 0,
+  "shoulders": 1,
+  "waist": 1,
+  "hips": 1,
+  "legLength": 1,
+  "detail": 1,
+  "name": "Headscarf",
+  "portrait": {
+   "hair": "hijab",
+   "glasses": "none",
+   "beard": "none",
+   "freckles": 0,
+   "knot": 1,
+   "loose": 1,
+   "age": 0,
+   "grey": 0,
+   "colours": {
+    "hair": "#3a2820",
+    "iris": "#4a3020",
+    "lips": "#c06a5c",
+    "cloth": "#3a9088",
+    "glasses": "#4a3a3c",
+    "skin": "#d99c6c"
+   },
+   "size": {}
+  },
+  "skin": "#d99c6c"
+ },
+ "silver": {
+  "tall": 0.98,
+  "top": "#4f6fa3",
+  "trousers": "#d9d2c5",
+  "shoes": "#8a5d42",
+  "legs": "smart",
+  "knit": "cable",
+  "broad": 0,
+  "shoulders": 0.95,
+  "waist": 1.2,
+  "hips": 1.05,
+  "legLength": 0.98,
+  "detail": 1,
+  "name": "Silver hair",
+  "portrait": {
+   "hair": "long",
+   "glasses": "round",
+   "beard": "none",
+   "freckles": 0,
+   "knot": 1,
+   "loose": 1,
+   "age": 0.85,
+   "grey": 0.95,
+   "size": {
+    "brows": 0.85,
+    "jawShape": 0.9
+   },
+   "colours": {
+    "hair": "#7d5233",
+    "iris": "#5d8a94",
+    "lips": "#c4705f",
+    "cloth": "#3a9088",
+    "glasses": "#8e3f46",
+    "skin": "#f3c3a0"
+   }
+  },
+  "skin": "#f3c3a0"
+ },
+ "broad": {
+  "tall": 1.05,
+  "top": "#7d9a5b",
+  "trousers": "#323547",
+  "shoes": "#f3f1ee",
+  "legs": "chinos",
+  "knit": "hoodie",
+  "broad": 1,
+  "shoulders": 1.05,
+  "waist": 0.6,
+  "hips": 1.08,
+  "legLength": 1,
+  "detail": 1,
+  "name": "Broad",
+  "headSize": 1.03,
+  "portrait": {
+   "hair": "short",
+   "glasses": "none",
+   "beard": "none",
+   "freckles": 0,
+   "knot": 1,
+   "loose": 1,
+   "age": 0,
+   "grey": 0,
+   "size": {
+    "jawShape": 1.35,
+    "chin": 1.12,
+    "brows": 1.15,
+    "nose": 1.05
+   },
+   "colours": {
+    "hair": "#2b2022",
+    "iris": "#3a2618",
+    "lips": "#a3605a",
+    "cloth": "#3a9088",
+    "glasses": "#4a3a3c",
+    "skin": "#a06a45"
+   }
+  },
+  "skin": "#a06a45",
+  "turnup": false
+ },
+ "strong": {
+  "tall": 1.07,
+  "top": "#dcab4a",
+  "trousers": "#344c69",
+  "shoes": "#f3f1ee",
+  "legs": "jeans",
+  "knit": "none",
+  "broad": 0.1,
+  "shoulders": 1.07,
+  "waist": 2,
+  "hips": 1.12,
+  "legLength": 1.04,
+  "detail": 1,
+  "name": "Strong",
+  "portrait": {
+   "hair": "curly",
+   "glasses": "none",
+   "beard": "none",
+   "freckles": 0,
+   "knot": 1,
+   "loose": 1,
+   "age": 0,
+   "grey": 0,
+   "size": {
+    "jawShape": 1.2,
+    "cheeks": 1.04
+   },
+   "colours": {
+    "hair": "#2b2022",
+    "iris": "#5a3a26",
+    "lips": "#a3484e",
+    "cloth": "#3a9088",
+    "glasses": "#4a3a3c",
+    "skin": "#7f5236"
+   }
+  },
+  "skin": "#7f5236"
+ }
+}

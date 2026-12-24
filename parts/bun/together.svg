@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="950" viewBox="0 0 1200 1900">
+<image href="upperarm-left.svg" x="668" y="567" width="131" height="310"/>
+<image href="forearm-left.svg" x="709" y="797" width="94" height="229"/>
+<image href="hand-left.svg" x="688" y="984" width="91" height="177"/>
+<image href="upperarm-right.svg" x="399" y="567" width="132" height="310"/>
+<image href="forearm-right.svg" x="394" y="797" width="95" height="228"/>
+<image href="hand-right.svg" x="419" y="983" width="91" height="178"/>
+<image href="thigh-left.svg" x="593" y="1002" width="145" height="416"/>
+<image href="shin-left.svg" x="608" y="1319" width="109" height="337"/>
+<image href="shoe-left.svg" x="618" y="1614" width="122" height="217"/>
+<image href="thigh-right.svg" x="462" y="1003" width="144" height="415"/>
+<image href="shin-right.svg" x="479" y="1319" width="110" height="337"/>
+<image href="shoe-right.svg" x="454" y="1614" width="122" height="217"/>
+<image href="hips.svg" x="460" y="921" width="280" height="164"/>
+<image href="torso.svg" x="454" y="519" width="291" height="463"/>
+<image href="neck.svg" x="530" y="476" width="139" height="101"/>
+<image href="head.svg" x="508" y="232" width="184" height="265"/>
+<image href="hair.svg" x="509" y="232" width="183" height="251"/>
+<image href="hair-blank.svg" x="508" y="232" width="184" height="265"/>
+</svg>

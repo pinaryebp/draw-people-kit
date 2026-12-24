@@ -1,0 +1,20 @@
+name,what,hand,arms,counted_from,to_its_side,to_the_front,up
+hello,waves hello,wave,one,shoulders,30,20,14
+stop,"stop, the palm to us",wave,one,shoulders,17,40,2
+point,over there,point,one,shoulders,62,18,4
+pointUp,"one thing, or up there",point,one,shoulders,26,24,8
+thisWay,"this way, please",offer,one,shoulders,52,24,-5
+offer,"shows, gives or asks",offer,one,shoulders,27,33,-14
+shrug,I do not know,offer,both,shoulders,38,20,-16
+thumbUp,good!,thumbUp,one,shoulders,22,32,-8
+ok,just right,ok,one,shoulders,27,26,6
+peace,two fingers up,peace,one,shoulders,27,26,6
+love,I love you,love,one,shoulders,27,26,6
+beckon,come here,beckon,one,shoulders,22,32,0
+call,call me,call,one,head,19,4.5,-5
+listen,the hand behind the ear,wave,one,head,18,3.5,-3
+think,the hand at the chin,looseFist,one,head,6,7,-11.5
+high,"up high: a shelf, or hurray",open,one,shoulders,22,8,56
+reachOut,to a thing in front,offer,one,shoulders,15,50,0
+shake,nice to meet you,offer,one,shoulders,12,40,-17
+guard,fists up,fist,both,shoulders,15,27,4

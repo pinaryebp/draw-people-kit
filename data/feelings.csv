@@ -1,0 +1,10 @@
+name,smile,cheek,mouth_wide,squint,brow,inner_brow,mouth_open,brow_tail,blink,lip_round,lid_droop,look_z,smile.L,smile.R,cheek.L,cheek.R,brow.L,inner_brow.L,brow_tail.L,brow.R,inner_brow.R,brow_tail.R,blink.R,look_x
+neutral,0.1,,,,,,,,,,,,,,,,,,,,,,,
+calm,0.2,,,,,,,,,,,,,,,,,,,,,,,
+soft smile,0.75,0.4,0.5,,,,,,,,,,,,,,,,,,,,,
+happy,0.9,0.55,,0.05,0.2,0.2,,,,,,,,,,,,,,,,,,
+laugh,0.95,0.9,0.5,1,0.4,,0.85,-0.2,,,,,,,,,,,,,,,,
+surprised,0,,,,1.35,0.1,0.9,-0.65,-0.24,0.6,,,,,,,,,,,,,,
+sad,-0.85,,-0.5,,-0.3,1.65,,-0.2,0.05,,0.6,-0.12,,,,,,,,,,,,
+doubt,,,-0.6,,,,,,,,,,0.05,-0.7,0.1,0,1.25,-0.5,-0.15,-0.65,0.5,0.4,0.15,-0.8
+sleepy,0.15,,,,,,,,0.6,,,,,,,,,,,,,,,

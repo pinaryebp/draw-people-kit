@@ -1,0 +1,16 @@
+finger,bone,length,half_width
+index,1,0.47,0.123
+index,2,0.28,0.106
+index,3,0.215,0.088
+middle,1,0.52,0.126
+middle,2,0.32,0.108
+middle,3,0.22,0.09
+ring,1,0.48,0.121
+ring,2,0.3,0.104
+ring,3,0.22,0.087
+little,1,0.37,0.104
+little,2,0.215,0.091
+little,3,0.2,0.077
+thumb,1,0.43,0.15
+thumb,2,0.39,0.134
+thumb,3,0.32,0.112

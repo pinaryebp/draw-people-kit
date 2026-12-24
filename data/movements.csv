@@ -1,0 +1,48 @@
+name,what,kind,seconds,goes_on,arms,with
+wave,Wave,gesture,3.4,,one,
+smallwave,Small wave,gesture,3.4,,one,
+hi,Quick hello,gesture,0.5,,one,
+nod,Nod,gesture,0.5,,none,
+tilt,Tilt the head,gesture,2.2,,none,
+chin,Chin up,gesture,0.8,,none,
+tiptoe,On tiptoe,gesture,0.3,,none,
+laugh,Laugh,gesture,1.1,,none,
+heart,Hand on heart,gesture,3.3,,one,
+hip,Hand on the hip,gesture,5.6,,one,
+front,Hand in front,gesture,5.5,,one,
+show,Show something,gesture,3.9,,one,mug
+carry,Carry,gesture,,with the thing,one,mug
+drink,Drink,gesture,2.7,,one,mug
+eat,Eat,gesture,3.7,,one,apple
+read,Read,gesture,,with the thing,one,openBook
+look,Look at it,gesture,4.6,,one,phone
+write,Write,gesture,,with the thing,one,pen + pad
+clap,Clap,gesture,3.2,,both,
+pray,Palms together,gesture,4.5,,both,
+cross,Crossed arms,gesture,6.6,,both,
+fold,Hands folded,gesture,6.4,,both,
+hearts,Hands on heart,gesture,4.5,,both,
+peek,Hide the eyes,gesture,3,,both,
+cheeks,Hands on cheeks,gesture,3.8,,both,
+walk,Walk,recorded,1.08,yes,,
+run,Run,recorded,0.75,yes,,
+wave hello,Wave hello,recorded,2.25,,,
+shrug,Shrug,recorded,2.46,,,
+bow,Bow,recorded,2.83,,,
+stretch and yawn,Stretch and yawn,recorded,2.17,,,
+jump,Jump up,recorded,1.79,,,
+high five,High five,recorded,1.29,,,
+laugh,Laugh out loud,recorded,2.83,,,
+pick up,Pick something up,recorded,3.58,,,
+salsa,Salsa,recorded,4.71,,,
+twist,Dance the twist,recorded,4.46,,,
+curtsey,Curtsey,recorded,2.21,,,
+sit down,Sit down and stand up,recorded,2.67,,,stool
+kick a ball,Kick a ball,recorded,2.71,,,
+jumping jacks,Jumping jacks,recorded,4,,,
+peek-a-boo,Peek-a-boo,recorded,4.33,,,
+clap,Clap,recorded,3.92,,,
+show the way,Show the way,recorded,2,,,
+talk,Talk with the hands,recorded,4.08,,,
+happy dance,Happy dance,recorded,4.5,,,
+hooray,Hooray,recorded,2.17,,,

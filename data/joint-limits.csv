@@ -1,0 +1,45 @@
+joint,movement,what,easy_from,easy_to,most_from,most_to
+collar,up,shoulder end up (+) and down (-),-3,15,-10,35
+collar,forward,shoulder end to the front (+) and back (-),-10,10,-20,15
+shoulder,back,arm behind the body,-180,30,-180,50
+shoulder,across,arm across the chest,-180,25,-180,45
+shoulder,twist,arm turned outward (+) and inward (-),-70,60,-75,70
+elbow,bend,elbow bends,0,135,0,147
+forearm,palmUp,palm turns up (+) and down (-),-60,60,-80,88
+wrist,back,wrist to the back of the hand (+) and to the palm (-),-35,45,-74,66
+wrist,thumb,wrist to the thumb (+) and to the little finger (-),-25,12,-35,20
+fingers,knuckle,finger root bends,-10,85,-25,90
+fingers,middle,middle joint bends,0,100,-5,105
+fingers,tip,end joint bends,0,70,-7,80
+fingers,spread,fingers spread,-15,15,-25,25
+fingers,sideways,outer joints go sideways,-8,8,-10,10
+fingers,turn,a finger turns round itself,-15,15,-20,20
+thumb,side,thumb to the side,-5,45,-10,60
+thumb,front,thumb in front of the palm,-5,45,-15,60
+thumb,middle,outer thumb joints bend,0,45,0,60
+hip,forward,thigh forward (+) and back (-),-12,100,-17,125
+hip,out,thigh out (+) and across (-),-10,25,-28,40
+hip,twist,leg turned out (+) and in (-),-15,25,-35,40
+knee,bend,knee bends,0,120,-2,140
+ankle,up,foot up (+) and down (-),-25,15,-55,20
+ankle,soleIn,sole in (+) and out (-),-8,15,-20,32
+ankle,turn,foot turned out (+) and in (-),-10,25,-15,35
+toes,up,toes up (+) and down (-),-10,50,-40,65
+toes,side,toes sideways,-10,10,-15,15
+pelvis,side,pelvis slanted,-6,6,-20,20
+lowerBack,forward,lower back forward (+) and back (-),-12,40,-25,55
+lowerBack,side,lower back sideways,-12,12,-25,25
+lowerBack,turn,lower back turns,-6,6,-8,8
+ribs,forward,ribs forward (+) and back (-),-8,18,-13,28
+ribs,side,ribs sideways,-10,10,-20,20
+ribs,turn,ribs turn,-20,20,-35,35
+back,turn,the whole back turns,-25,25,-42,42
+neck,forward,chin down (+) and up (-),-30,40,-65,55
+neck,turn,head turns,-60,60,-75,75
+neck,side,head tilts,-20,20,-42,42
+neckTop,forward,"top of the neck, down (+) and up (-)",-20,15,-27,20
+neckTop,side,top of the neck tilts,-8,8,-14,14
+neckTop,turn,top of the neck turns,-41,41,-45,45
+neckLow,forward,"low neck, down (+) and up (-)",-30,30,-42,43
+neckLow,side,low neck tilts,-20,20,-35,35
+neckLow,turn,low neck turns,-25,25,-34,34
