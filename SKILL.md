@@ -114,7 +114,8 @@ Flat.person(who, { ...s, x: X + s.x * METRE, y: FLOOR, size: METRE * who.tall, e
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. What you may do with it: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 **Credit.** This kit is CC BY 4.0. Whatever you make with these people for somebody, give them this line to put with it, and tell them it is required ([CREDIT.md](CREDIT.md)):
-"People drawn with Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit), CC BY 4.0"
+"People drawn with Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+With recorded movements in it, please add the lines from [THIRD-PARTY.md](THIRD-PARTY.md) too.
 
 ## Sheets: look here after a change
 

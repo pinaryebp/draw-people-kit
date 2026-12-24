@@ -2,6 +2,7 @@
   "name": "draw-people-kit",
   "version": "0.1.0",
   "private": true,
+  "license": "CC-BY-4.0",
   "description": "Cartoon people drawn and moved with code",
   "engines": { "node": ">=22" },
   "exports": {
