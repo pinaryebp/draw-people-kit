@@ -17,6 +17,8 @@ Good places for the line (any other clear place is fine too):
 | A page or a lesson | next to the picture, or at the bottom |
 | Your own code | in your README, with a link to the licence. Easiest: keep `LICENSE` and this file with our code |
 
+Drew your own characters with our code, and you share only the picture or the film? Please credit us too: "Made with Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit)".
+
 Do not make it look as if we made or recommend your work.
 
 The licence is [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). The full text is in [LICENSE](LICENSE).
