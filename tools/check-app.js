@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Does Toonbox still work? Makes both pages with tools/one-file.js, opens them in Chrome on three screens and tries them:
-//   node tools/check-app.js              a few minutes. Exit 0 = everything works, 1 = something does not, 2 = it could not check (no Chrome)
+//   node tools/check-app.js              it takes its time: about half an hour on a laptop. Exit 0 = everything works, 1 = something does not, 2 = it could not check (no Chrome)
 //   node tools/check-app.js film.html 390    only one page and one screen, when you are in the middle of something
 //   node tools/check-app.js film.html 390 --only "two fingers"    only the tries with these words in their name
 //   node tools/check-app.js --pictures out/     also keeps a picture of every screen, to look at
