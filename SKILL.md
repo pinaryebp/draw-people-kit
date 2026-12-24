@@ -46,13 +46,14 @@ Two groups of people. Choose one for a scene, never both.
    | what a story says: tired, says no, waits, gives a thing | `docs/movement-for-a-story.md` |
    | a film with close-ups and words, a see-through film, sounds | `docs/film.md` |
    | somebody who speaks | `docs/talking.md` |
+   | a number or a name you need: joints, sizes, hands, movements, face controls, settings | the tables in `data/` (start with `data/README.md`) |
    | something that looks wrong | `docs/mistakes.md`, sorted by what it looks like |
 
 4. **Look at it.** You only see stills, so make them often, and zoom in on every hand and face:
    `node tools/render.js page.html --stills 0,10,20,30 --out look.jpg --crop w:h:x:y --width 480`
    Before you judge a hand, say which arm it is, back or palm, and on which side the thumb must be. Left hand, back seen, fingers up: thumb on OUR right.
 5. **Film:** `node tools/render.js page.html --frames 144 --out film.mp4`. A person must judge the movement: say that you only saw stills.
-6. **Before you commit a change in `src/`:** `node tools/check-joints.js` after a movement of The Friends (no browser; an error means a joint does what no person can, or a standing foot slides), `node tools/check-ink.js` after a change in The Neighbours, `node tools/check-app.js` after a change in `app/` or `People.CHOICES`. Then always `node tools/check.js`, the drawing alarm: 104 pictures and the hands against the saved good ones ([checks/README.md](checks/README.md)).
+6. **Before you commit a change in `src/`:** `node tools/check-joints.js` after a movement of The Friends (no browser; an error means a joint does what no person can, or a standing foot slides), `node tools/check-ink.js` after a change in The Neighbours, `node tools/check-app.js` after a change in `app/` or `People.CHOICES`. Then always `node tools/check.js`, the drawing alarm: 110 pictures and the hands against the saved good ones ([checks/README.md](checks/README.md)).
 
 ## Rules that cost us a mistake
 
@@ -137,6 +138,8 @@ Draw one with `node tools/render.js sheets/heads.html --eval "frame(0)" --out lo
 | --- | --- |
 | `render.js` | stills, sheets and films. Node 22+, ffmpeg, Chrome; `--software` without a graphics card, `--audio voice.wav` for sound (more than one: `--audio ding.wav@0.9`), `--alpha` for a see-through webm, `--fps 30`: the page reads `window.FILM.fps`. Stops with an error when ffmpeg or Chrome fails |
 | `check-joints.js` | every joint of every movement, 24 pictures a second. A word after it = only names with that word, `--prove` = first the poses whose answer we know, `--all` = every single place, `--in ../other-copy` = another copy |
+| `check-film.js` | a whole film without drawing it: hands that jump, forearms that are a stub, palms that flip, heads that turn too fast or rest at a bad angle. A page with `frame(i)` or a plan in a `.json` file. Tells the time, who, and the repair |
+| `check-arms.js`, `make-elbows.js` | stubs and false arms in the acts, seen from seven sides (`check-joints.js` runs it too); makes the table that turns an elbow out of the way |
 | `check.js` | the drawing alarm: 0 = no drawing changed, 1 = something changed, 2 = it could not check, which is not a pass. `--save` = the new look is right |
 | `check-ink.js` | The Neighbours: arms and hands no body can do, missing parts, a film that jumps, the lists. No browser. A name after it = one person |
 | `look.js`, `new-ink.js` | a quick picture of an ink person without a browser, only for looking while you draw; a new ink person as a copy of a ready one |

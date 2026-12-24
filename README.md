@@ -4,14 +4,23 @@ Cartoon people drawn fully in code. They walk, point, talk, blink and laugh. No 
 
 [![Watch the introduction film (2 minutes)](images/intro-film.jpg)](film/intro-film.mp4)
 
-**[Watch the introduction film](film/intro-film.mp4)** (2 minutes, with sound): people are the hardest thing to draw. How ours looked at first, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it were drawn by Claude Opus 5.6 and Claude Fable for [Lupa](https://lupa-lu.app), our app, and are not in this repo.
+**[Watch the introduction film](film/intro-film.mp4)** (2 minutes, with sound): people are the hardest thing to draw. How ours looked at first, and how they look now. Bun, her friends and the twenty funny characters in it are drawn by the code in this repo. The other little films in it were drawn by Claude Opus 5.6 and Claude Fable for [Lupa](https://lupa-lu.app), our app, and are not in this repo. The film and the [posts](posts/README.md) show how our people looked when we made them; some faces and hands are newer now.
 
 We made this with Claude, and it taught us a lot: how a wrist turns, why a headscarf is hard from behind, what a hand does with a mug.
 So here is all of it, free for everyone: the code, the recipe, and every mistake we made on the way. Thank you, Claude. Thank you, Anthropic, also for the extra usage and the reset: all of it went into getting this right.
 
-| I do not code | I code | I am an AI agent |
+## Start here
+
+| Who you are | Open | Try this first |
 | --- | --- | --- |
-| Open **Toonbox**: tap a part of a person and change it, pull the lines, and make a film with up to four of them. [How to open it](#toonbox) | Copy [`examples/start-here.html`](examples/start-here.html), then see [Make something](#make-something) and [what is in `src/`](src/README.md) | Read [AGENTS.md](AGENTS.md): which style, which example, which page, which check |
+| I do not code | Toonbox, the app: [how to open it](#toonbox) | Tap the hair of somebody, then a colour. Then "Surprise me" |
+| | [`examples/story-flat.js`](examples/story-flat.js), a film as a list of words | Change "Is that my mug?", save, open `examples/story-film-flat.html`, press "Play or stop" |
+| | the field guide: every part, hand, face and movement as a picture with its name ([make it](#the-field-guide)) | Find a hand you like and note its name |
+| I code | [`examples/small/`](examples/small), five pages of about ten lines: [a person](examples/small/one-person.html), [a feeling](examples/small/one-feeling.html), [a recorded movement](examples/small/one-move.html), [a hand](examples/small/one-hand.html), [a Neighbour](examples/small/one-neighbour.html) | Change `People.cast.bun` to `People.cast.scarf` |
+| | [`examples/start-here.html`](examples/start-here.html), somebody walks in and waves. Then [Make something](#make-something) and [what is in `src/`](src/README.md) | Change `"wave"` to `"clap"` |
+| | [`parts/bun/`](parts/README.md), every body part as its own drawing | Open `together.svg`, then move one part |
+| I am an AI agent | [AGENTS.md](AGENTS.md): which style, which example, which page, which check | Draw `examples/small/one-person.html` and look at the picture |
+| | [`data/`](data/README.md): every name, number, limit and setting as a table | Take a name from `data/movements.csv`, never invent one |
 
 There are two groups of people. Choose one for a scene, never both.
 
@@ -32,11 +41,33 @@ node tools/one-file.js app/toonbox.html toonbox.html app/film.html film.html
 Open `toonbox.html` with a double click and pick somebody. Both groups are in it.
 
 - **Tap a part** and its colours, kinds and sizes come up. "Surprise me" makes somebody new.
-- **Pull the lines** (The Friends): red dots sit on the lines of the face, the hair or the scarf. Pull one and the line follows.
+- **Pull the lines** (The Friends): red dots sit on the lines of the face, the hair, the scarf and the clothes, and on the hands. Pull one and the line follows.
+- **Zoom:** two fingers, the wheel, or the round buttons.
 - **The red pen:** draw on what looks wrong and write why. The note remembers who, which movement and which second.
 - **Take it with you:** a picture, or a drawing for Figma and Inkscape. "Settings for Claude" copies the person as text, to paste to an AI or to somebody who codes.
 
 What you save stays in that browser. The film page, and how the app is made: [app/README.md](app/README.md).
+
+## What is new
+
+Since 24 December 2026:
+
+- New faces and new hairlines, softer hands, and cuffs and sleeves that sit well on the wrist.
+- Arms that reach: say where the hand must go (to the ear, to the chin, pointing, giving), and the elbow follows. [How](docs/hands-and-arms.md#10-the-hand-goes-where-you-want-it-srcskeletonreachjs)
+- In Toonbox you can pull almost every line, and zoom.
+- A field guide with every part as a picture, [the tables](data/README.md) with every name and number, [one person in loose parts](parts/README.md), and [five small examples](examples/small).
+- More checks: `check-film.js` looks at the hands and heads of a whole film, `check-arms.js` finds arms that look too short or wrong.
+
+## The field guide
+
+About sixty pages: the body and its measures, faces, hair and headscarf, hands, clothes, every movement as a strip of pictures, feelings, mouths, things, The Neighbours, films, the rules, and what it cannot do yet. A tool makes it from the code, so it says what the code does today.
+
+```
+node tools/guide.js            # everything: tables, body parts, pictures, page and PDF (a big drawing job, about 15 minutes)
+node tools/guide.js check      # are the tables still true, does every link and every line of code work, is no page too full
+```
+
+The page (`guide/made/field-guide.html`, works without internet) and the PDF (`guide/made/field-guide.pdf`) are too big for this repo, so they are not in it. The tables are: [data/](data/README.md).
 
 ## Make something
 
@@ -63,6 +94,7 @@ node tools/render.js examples/intro-film.html --frames 927 --parts 4 --out intro
 node tools/render.js ideas/styles/styles.html --eval "frame(0)" --out styles.jpg          # one woman in six styles
 node tools/one-file.js examples/friends-meet.html friends-meet.html                      # all the code in one page
 node tools/check-joints.js                                                               # does a joint do what no person can, does a foot slide? (no browser)
+node tools/check-film.js examples/start-here.html                                        # does a hand jump, is a forearm a stub, does a head turn too fast? (no browser)
 node tools/check-ink.js                                                                  # the same for The Neighbours (no browser)
 node tools/check-app.js                                                                  # does Toonbox still work?
 node tools/check.js                                                                      # did a drawing change by accident?
@@ -97,12 +129,15 @@ node tools/render.js examples/somebody-talks.html --frames 204 --audio voice.wav
 | Folder | What is in it |
 | --- | --- |
 | `src/` | [the code](src/README.md): `skeleton/` moves, `drawing/` draws, `close-up/` hands behind a table, `ink/` The Neighbours, `film/` a film from a story file |
-| `examples/` | pages to copy, and two story files to change without code |
+| `examples/` | pages to copy, and two story files to change without code. `small/`: five tiny ones |
+| `data/` | [the tables](data/README.md): joints, sizes, hands, movements, faces, settings. Made by `tools/guide.js data` |
+| `parts/` | [one person in loose parts](parts/README.md), an SVG each. Made by `tools/guide.js parts` |
+| `guide/` | the words, the pictures and the look of the field guide |
 | `sheets/` | pages to check with: every piece, every formula, heads, hands, mouths, feelings, joints, every side |
 | `app/` | Toonbox |
 | `docs/` | everything we learned, see above |
 | `film/`, `posts/` | the introduction film, and [the pictures and the reel](posts/README.md) for Instagram |
-| `tools/` | pictures and films, mouths from a voice, one-page copies, Blender import, the four checks |
+| `tools/` | pictures and films, mouths from a voice, one-page copies, the field guide and its tables, Blender import, the checks |
 | `checks/` | the good pictures and hand numbers that `tools/check.js` compares with |
 | `ideas/` | first tries that are not rigs yet: [one woman in six styles](ideas/README.md) |
 
@@ -121,11 +156,11 @@ Our code and drawings are free to use, change and share, also in paid work. **Yo
 
 > People drawn with Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
-Drew your own characters with our code, and you share only the picture or the film? Please credit us too: "Made with Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit)".
+Drew your own characters with our code, and you share only the picture or the film? Please credit us too: "Made with Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit)". Changed one of ours? Then the line above is required.
 
 Where to put it: [CREDIT.md](CREDIT.md). If your film shows the recorded movements, please add their lines too: [THIRD-PARTY.md](THIRD-PARTY.md).
 
-**Not in that licence:** the recorded movements, the Lupa parts, and other people's texts in `licences/`. The recorded movements (`src/skeleton/moves-data.js`): you may use them in films, apps and games, but not sell them as movement data. The name Lupa, its logo, its voice and the clips from its films in the introduction film and the [posts](posts/README.md): you may share them and use parts of them, but not the parts from Lupa on their own. The rules: [THIRD-PARTY.md](THIRD-PARTY.md).
+**Not in that licence:** the recorded movements, the Lupa parts, the font of the field guide (`guide/font/`, it has its own), and other people's texts in `licences/`. The recorded movements (`src/skeleton/moves-data.js`): you may use them in films, apps and games, but not sell them as movement data. The name Lupa, its logo, its voice and the clips from its films in the introduction film and the [posts](posts/README.md): you may share them and use parts of them, but not the parts from Lupa on their own. The rules: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 - Movements: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne (cgspeed.com). Clips were trimmed and changed to fit our own characters.
 - The bones (`src/skeleton/rig-data.js`) come from "Rowan", made by ChatGPT in Blender for us.

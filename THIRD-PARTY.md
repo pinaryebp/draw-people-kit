@@ -30,3 +30,10 @@ The name Lupa, its logo, its voice and the clips from its films belong to the ma
 ## The skeleton
 
 The bones (`src/skeleton/rig-data.js`) come from "Rowan", made by ChatGPT in Blender for the makers of this repo.
+
+Ideas from the "Rowan Motion Kit" (editions 1 to 3, made by ChatGPT for the same skeleton): asking for a place of the wrist with a direction for the elbow, eight hand shapes,
+and the long arm that points or reaches. `src/skeleton/reach.js` and the shapes in `src/drawing/hand-rig.js` are our own code and our own numbers. No file, picture or movement of the kit is in this repo.
+
+## The letters of the field guide
+
+Grandstander, copyright 2020 The Grandstander Project Authors, SIL Open Font License 1.1: `guide/font/`, with its licence in [guide/font/OFL.txt](guide/font/OFL.txt). It may be used and shared, also in paid work, but not sold by itself.

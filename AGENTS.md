@@ -10,7 +10,9 @@ Cartoon people in code: plain script tags, no build step, nothing to install. Fu
 | A film with shots and words | `examples/story-film-flat.html` + `story-flat.js`. Write only the story, it is data: [docs/film.md](docs/film.md). `Shots.check(STORY)` lists the mistakes | `examples/story-film.html` + `story.js`, the same |
 | Read | `docs/recipe.md`; a hand: `docs/hands-and-arms.md` (a pose by name, from any side, a child's hand: `HandRig`, part 9); a movement: `docs/joints.md` and `docs/movement-for-a-story.md` | `docs/ink-people.md` and one character file, not all of `ink.js` |
 | Look at | `sheets/every-side.html`, `heads.html`, `hand-poses.html`, `hand-rig.html`, `joints.html` | `node tools/look.js dona --out dona.jpg` while you draw, `sheets/ink-people.html` at the end |
-| Check | `node tools/check-joints.js`, then `node tools/check.js` | `node tools/check-ink.js`, then `node tools/check.js` |
+| Check | `node tools/check-joints.js`, then `node tools/check.js`. A film: `node tools/check-film.js page.html` | `node tools/check-ink.js`, then `node tools/check.js` |
+
+A number or a name (every joint, size, hand, movement, face control, setting): the tables in [data/](data/README.md). One person in loose parts: [parts/](parts/README.md). All of it as pictures: `node tools/guide.js` makes the field guide. Changed `src/`: `node tools/guide.js data`, then `check`.
 
 Changed `app/` (Toonbox) or `People.CHOICES`: `node tools/check-app.js` too. How the app is made: [app/README.md](app/README.md).
 
