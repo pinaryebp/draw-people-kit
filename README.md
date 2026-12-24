@@ -63,7 +63,7 @@ Since 24 December 2026:
 About sixty pages: the body and its measures, faces, hair and headscarf, hands, clothes, every movement as a strip of pictures, feelings, mouths, things, The Neighbours, films, the rules, and what it cannot do yet. A tool makes it from the code, so it says what the code does today.
 
 ```
-node tools/guide.js            # everything: tables, body parts, pictures, page and PDF (a big drawing job, about 15 minutes)
+node tools/guide.js            # everything: tables, body parts, pictures, page and PDF (a big drawing job, 3 to 15 minutes)
 node tools/guide.js check      # are the tables still true, does every link and every line of code work, is no page too full
 ```
 

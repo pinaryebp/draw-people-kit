@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Makes the field guide, the tables and the loose body parts from the code itself, so they always say what the code does.
 //
-//   node tools/guide.js                  everything below, one after the other (about 15 minutes, a big drawing job)
+//   node tools/guide.js                  everything below, one after the other (3 to 15 minutes, a big drawing job)
 //   node tools/guide.js data             data/       the tables (CSV) and their README. No browser, 5 seconds
 //   node tools/guide.js parts [name]     parts/      every body part of a person as its own SVG, with an order file (usual: bun)
 //   node tools/guide.js pictures [parts] guide/made/pictures/   the pictures of the guide, all or some parts (hands, moves, ink ...)
