@@ -13,6 +13,6 @@ Made for Instagram: 11 pictures to swipe through, and a short film.
 
 People from this kit, and little films that Claude Opus 5.6 and Claude Fable drew with code for our app [Lupa](https://lupa-lu.app) (@lupa_lu_app).
 
-You may share the posts as they are. The parts from Lupa are not covered by the [licence of this repo](../LICENSE): please do not use them on their own.
+You may share the posts and use parts of them, with [our credit](../CREDIT.md), but not the parts from Lupa on their own.
 Voice, music and movements: the same as in the introduction film, see [THIRD-PARTY.md](../THIRD-PARTY.md).
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

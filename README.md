@@ -117,7 +117,12 @@ Link this folder into your skills: `ln -s "$PWD" ~/.claude/skills/draw-people`
 
 ## Licence and thanks
 
-Our code and drawings are free to use, change and share, also in paid work: [MIT](LICENSE).
+Our code and drawings are free to use, change and share, also in paid work. **You must credit us** ([CC BY 4.0](LICENSE)). Copy this line:
+
+> People drawn with Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit), CC BY 4.0
+
+Where to put it: [CREDIT.md](CREDIT.md).
+
 **Two things are not in that licence.** The recorded movements (`src/skeleton/moves-data.js`): you may use them in films, apps and games, but not sell them as movement data. And the name Lupa, its logo and the clips from its films in the introduction film and the [posts](posts/README.md): you may share them and use parts of them, but not the parts from Lupa on their own. The rules: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 - Movements: the data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne (cgspeed.com). Clips were trimmed and changed to fit our own characters.
