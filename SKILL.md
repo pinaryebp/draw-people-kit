@@ -138,7 +138,7 @@ Draw one with `node tools/render.js sheets/heads.html --eval "frame(0)" --out lo
 | --- | --- |
 | `render.js` | stills, sheets and films. Node 22+, ffmpeg, Chrome; `--software` without a graphics card, `--audio voice.wav` for sound (more than one: `--audio ding.wav@0.9`), `--alpha` for a see-through webm, `--fps 30`: the page reads `window.FILM.fps`. Stops with an error when ffmpeg or Chrome fails |
 | `check-joints.js` | every joint of every movement, 24 pictures a second. A word after it = only names with that word, `--prove` = first the poses whose answer we know, `--all` = every single place, `--in ../other-copy` = another copy |
-| `check-film.js` | a whole film without drawing it: hands that jump, forearms that are a stub, palms that flip, heads that turn too fast or rest at a bad angle. A page with `frame(i)` or a plan in a `.json` file. Tells the time, who, and the repair |
+| `check-film.js` | a whole film without drawing it: hands that jump, forearms that are a stub, palms that flip, heads that turn too fast or rest at a bad angle. A page with `frame(i)` or a plan in a `.json` file. Tells the time, who, and the repair. It runs the scripts of the page on your computer, so only check pages you made or trust. |
 | `check-arms.js`, `make-elbows.js` | stubs and false arms in the acts, seen from seven sides (`check-joints.js` runs it too); makes the table that turns an elbow out of the way |
 | `check.js` | the drawing alarm: 0 = no drawing changed, 1 = something changed, 2 = it could not check, which is not a pass. `--save` = the new look is right |
 | `check-ink.js` | The Neighbours: arms and hands no body can do, missing parts, a film that jumps, the lists. No browser. A name after it = one person |

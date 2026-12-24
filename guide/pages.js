@@ -40,7 +40,7 @@ function make({ list, it, pics, order, file, exists }) {
     ["play a recorded movement", kit("examples/small/one-move.html"), `Change ${code("hooray")} to ${code("salsa")}.`],
     ["draw one hand", kit("examples/small/one-hand.html"), `Change ${code("peace")} to ${code("fist")}.`],
     ["draw a funny ink person", kit("examples/small/one-neighbour.html"), `Change ${code("shout")} to ${code("tea")}.`],
-    ["make a first film, with code", kit("examples/start-here.html"), `Change ${code('"wave"')} to ${code('"clap"')}, then make the film with the line in ${kit("README.md")}.`],
+    ["make a first film, with code", kit("examples/start-here.html"), `Change ${code('"wave"')} to ${code('"laugh"')}, then make the film with the line in ${kit("README.md")}.`],
     ["cut a person in loose parts", kit("parts/bun/together.svg"), `Every part is a file of its own beside it. ${kit("parts/bun/order.json")} says what lies on top.`],
     ["look up a number", kit("data/README.md"), "Open a table in any sheet program."],
     ["know how it all works", kit("SKILL.md"), "Read only the part you need."],
@@ -191,7 +191,7 @@ function make({ list, it, pics, order, file, exists }) {
     ["The Neighbours", `<ul><li>One view only: half turned, or its mirror. They do not walk, turn or sit.</li><li>No crossed arms, no two hands on one thing.</li><li>No lips that follow a voice, and no dots to pull.</li></ul>`, "mint"],
     ["Known weak spots", `<ul><li>Long hair does not hang when somebody bends deep.</li><li>A small dark slit at the root of the thumb in the hand ${code("book")}.</li><li>An arm that stops at 62 degrees to the side: a soft double edge.</li></ul>`],
     ["Checks", `<ul><li>The checks measure joints, feet and speed. They do not see if a drawing is nice.</li><li>A person must look at the film. An AI sees only still pictures.</li></ul>`, "moon"],
-  ]), tip(`Mistakes we know, with the cause and the repair: ${kit("docs/mistakes.md")}.`));
+  ]), tip(`Mistakes we know, with the cause and the repair: ${kit("docs/mistakes.md")}.<br>Credit: Draw People by Pınar and Lupa (https://github.com/pinaryebp/draw-people-kit), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). More: ${kit("CREDIT.md")}.`));
   if (has.children) warnings.push("children are in the code now (People.CHOICES.years): give them a page after The Friends");
   if (has.baby) warnings.push("the baby is in the code now: give it a page after The Friends");
 

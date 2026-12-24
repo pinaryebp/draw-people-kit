@@ -250,7 +250,7 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 
 - Look at the **whole movement**, every second frame, not only the poses at the ends. Most faults hide in between.
 - Run `node tools/check-joints.js`. It finds the joints a person does not have, also between the pictures you looked at. It also finds a hand in the body and arms or legs that go through each other. A standing foot that slides more than 2 cm is an error too. It does not see tables, chairs or balance: that you must look at.
-- Run `node tools/check-film.js my-page.html` on every film, before you look and after every repair. It reads the whole film without drawing it: hands that jump, stubs, palms that flip, heads that turn too fast or rest at a bad angle.
+- Run `node tools/check-film.js my-page.html` on every film, before you look and after every repair. It reads the whole film without drawing it: hands that jump, stubs, palms that flip, heads that turn too fast or rest at a bad angle. It runs the scripts of the page on your computer, so only check pages you made or trust.
 - Zoom in on every hand, elbow and shoulder. At full size a wrong thumb is easy to miss.
 - When a change does not show, first check that the change was really saved. A patch that failed half way fooled us four times.
 - **Run the drawing alarm** after every change: `node tools/check.js` ([checks/README.md](../checks/README.md)). Hands and faces must never change at random.

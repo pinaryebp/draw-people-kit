@@ -17,7 +17,7 @@ So here is all of it, free for everyone: the code, the recipe, and every mistake
 | | [`examples/story-flat.js`](examples/story-flat.js), a film as a list of words | Change "Is that my mug?", save, open `examples/story-film-flat.html`, press "Play or stop" |
 | | the field guide: every part, hand, face and movement as a picture with its name ([make it](#the-field-guide)) | Find a hand you like and note its name |
 | I code | [`examples/small/`](examples/small), five pages of about ten lines: [a person](examples/small/one-person.html), [a feeling](examples/small/one-feeling.html), [a recorded movement](examples/small/one-move.html), [a hand](examples/small/one-hand.html), [a Neighbour](examples/small/one-neighbour.html) | Change `People.cast.bun` to `People.cast.scarf` |
-| | [`examples/start-here.html`](examples/start-here.html), somebody walks in and waves. Then [Make something](#make-something) and [what is in `src/`](src/README.md) | Change `"wave"` to `"clap"` |
+| | [`examples/start-here.html`](examples/start-here.html), somebody walks in and waves. Then [Make something](#make-something) and [what is in `src/`](src/README.md) | Change `"wave"` to `"laugh"` |
 | | [`parts/bun/`](parts/README.md), every body part as its own drawing | Open `together.svg`, then move one part |
 | I am an AI agent | [AGENTS.md](AGENTS.md): which style, which example, which page, which check | Draw `examples/small/one-person.html` and look at the picture |
 | | [`data/`](data/README.md): every name, number, limit and setting as a table | Take a name from `data/movements.csv`, never invent one |
@@ -71,7 +71,7 @@ The page (`guide/made/field-guide.html`, works without internet) and the PDF (`g
 
 ## Make something
 
-You need Node 22 or newer, ffmpeg, and Chrome or Chromium (somewhere unusual? Set `CHROME=/path/to/it`). Nothing to install. No graphics card? Add `--software`: slower, but it works. Only draw pages you trust: the tool lets a page read files on your computer.
+You need Node 22 or newer, ffmpeg, and Chrome or Chromium (somewhere unusual? Set `CHROME=/path/to/it`). Nothing to install. No graphics card? Add `--software`: slower, but it works. Only draw or check pages you trust: `render.js` lets a page read files on your computer, and `check-film.js` runs its scripts there.
 
 ```
 node tools/render.js examples/start-here.html --frames 144 --out hello.mp4               # one person walks in and waves
