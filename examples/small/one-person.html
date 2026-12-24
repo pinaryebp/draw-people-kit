@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>One person</title>
+<canvas id=c width=600 height=800></canvas>
+<script src=../../src/skeleton/rig-data.js></script>
+<script src=../../src/skeleton/rig.js></script>
+<script src=../../src/skeleton/acting.js></script>
+<script src=../../src/drawing/face.js></script>
+<script src=../../src/drawing/engine.js></script>
+<script src=../../src/drawing/hand.js></script>
+<script src=../../src/drawing/flat.js></script>
+<script src=../../src/drawing/people.js></script>
+<script>
+const done = (async () => {
+  await Rig.ready;
+  const who = People.cast.bun;                                          // or: scarf, quiff, long, silver, broad, strong
+  const play = Act.play({ size: who.tall, walk: { face: 0 }, look: [[0, 0]], act: [[1, "wave", { arm: "R" }]], mood: [[0, "happy"]] }, 4);
+  const s = play.at(2);                                                 // second 2 of 4
+  const svg = Flat.person(who, { x: 300, y: 760, size: 400 * who.tall, turn: s.turn, pose: s.pose, face: s.face, id: "me", eye: { x: 300, y: 280, far: 7 } });
+  c.getContext("2d").drawImage(await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="#e9f3f1"/>${svg}</svg>`), 0, 0);
+})();
+const frame = async () => { await done; return c.toDataURL("image/jpeg", .9).split(",")[1]; }; // for tools/render.js: --eval "frame()"
+</script>

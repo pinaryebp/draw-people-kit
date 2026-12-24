@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>One Neighbour</title>
+<canvas id=c width=600 height=800></canvas>
+<script src=../../src/drawing/engine.js></script>
+<script src=../../src/ink/ink.js></script>
+<script src=../../src/ink/teyze.js></script>
+<script>
+const svg = Ink.el("svg", { viewBox: "0 0 600 800", width: 600, height: 800 }); svg.innerHTML = '<rect width="600" height="800" fill="#fbf6ea"/>';
+Ink.person("teyze", svg, { x: 360, y: 700, tall: 440 }).pose("shout"); // the other names: one file each in src/ink/
+const done = Engine.picture(new XMLSerializer().serializeToString(svg)).then((p) => c.getContext("2d").drawImage(p, 0, 0));
+const frame = async () => { await done; return c.toDataURL("image/jpeg", .9).split(",")[1]; }; // for tools/render.js: --eval "frame()"
+</script>

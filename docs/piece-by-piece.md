@@ -72,7 +72,7 @@ Sizes that fit the twenty we have: `ink-people.md`, [Make a new character](ink-p
 
 **What works.**
 - Only three heads and a back are drawn: front, half turned, side. More of them gave odd faces in between.
-- The drawing cheats, as film drawings do. It stays a little behind up to 40 degrees and then hurries to the side: a head at 50 is drawn as 66, at 60 as 85. At 45 it is a half face. Nobody should stand still between 42 and 56.
+- The drawing cheats, as film drawings do. It keeps its three-quarter look up to 55 degrees (a head at 40 is drawn as 34, at 55 as 36) and then hurries to the side: at 58 it is drawn as 85. A head never rests between 40 and 58.
 - The head keeps its size. Measure from the back of the hair to the tip of the nose in every view.
 - Slim, not chubby: narrow under the mouth, but a chin that is too narrow becomes a point.
 - Nothing may blink out. What goes away slides behind the edge of the face.

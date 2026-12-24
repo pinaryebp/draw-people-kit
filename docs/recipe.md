@@ -46,12 +46,23 @@ the spot for any moment. Copy `examples/start-here.html` or `examples/friends-me
 - Let people come towards us too, not only from the side. Soft shadows under each foot hold them on the floor.
 - The world has its own time: the wind crosses the picture and reaches every branch a little later. Leaves pass behind people, never over a face.
 
-**Joints have limits.** Read [joints.md](joints.md) before you write a movement and run `node tools/check-joints.js` after it. Four mistakes come back again and again:
+**Joints have limits.** Read [joints.md](joints.md) before you write a movement and run `node tools/check-joints.js` after it. Five mistakes come back again and again:
 
 - A foot in the air that stays level while the shin is slanted: the ankle folds up twice as far as it can. Right after the toes leave, the foot points down. The leg solver no longer lets the ankle fold that far, but a good plan does not need it.
 - A body that turns over a foot that stands: the leg becomes a corkscrew. Step first, 30 to 60 degrees at a time.
 - A wave or a hand on the hip that comes only from the wrist. To the thumb side it goes 20 degrees, no more. The forearm swings, the hand follows.
 - A step that is too long for the leg: the knee snaps straight in one picture. Lower the hips or step shorter.
+- A forearm that points straight at us: only a stub is left, and the hand grows out of the elbow. At least a third of the forearm must show, from the side you film it, also on the way up and down. The elbow goes out, or the body turns 15 to 30 degrees. The acts turn the elbow by themselves, as far as a real arm can (`Act.ELBOW`, made by `tools/make-elbows.js`; `tools/check-arms.js` guards them). Some stay short from some sides, as showing a phone at 30 degrees: `node tools/check-arms.js "show phone" --table` tells which side is best.
+
+**One rule for speed**, at 24 pictures a second:
+
+| What | How long |
+| --- | --- |
+| a half turn of the body | at least .6 s, with small steps |
+| a head that turns | at most 8 degrees a picture: 50 degrees in .4 s, 90 degrees in .7 s |
+| a big gesture: an arm up, both hands together or to the face | .6 to 1 s |
+
+`look` keeps to this by itself: a long look takes longer. A look *and* a body that turn the same way at the same moment add up: let the look start .3 s earlier or later. A head rests in front (0 to 40 degrees) or from the side (58 and more), not between. A whole film: `node tools/check-film.js my-page.html` says when somebody breaks these rules, who it is, and how to repair it.
 
 Measured on the four styles: a planted foot moves less than 0.2 mm from one picture to the next, the hips never jump.
 
@@ -101,8 +112,8 @@ Flat looked better than shaded 3D. The 3D person stays, but only as bones: it de
 - **A head is a turnaround, not a formula.** Draw the outline by hand from the front, at 28, 40, 48 and 60 degrees and from the side,
   always with the same number of points in the same order. In between, the points travel. Only eyes, brows, nose and mouth are placed on a round face.
 - **Three heads are enough:** front, half turned, side. The numbers in between only correct the outline; do not add more. The back is its own drawing.
-- **Twelve sides, one every 30 degrees,** are what people see. The head turns faster than the body between 42 and 56 degrees and is a full side view at 60:
-  a face between "three quarters" and "side" looks odd, so nobody stops there.
+- **Twelve sides, one every 30 degrees,** are what people see. The head keeps its three-quarter look up to 55 degrees and is drawn from the side
+  from 58 on. A face between those two looks odd, so a head never rests between 40 and 58: it stops at 40 or at 58.
 - **A hand only changes through a named pose** (`Hand.POSES`). How far an arm swings never changes the fingers, and no joint goes past `LIMITS` in `hand.js`.
 - **Slim, not chubby:** the face gets narrow under the mouth. Half widths from the front, in drawing units: 60 at the cheekbone (22), 53 at the
   mouth corner (45), 41 at 64, 33 at 73, 17 at 84, chin at 88. A full, round jaw and big pink cheeks that sit low make everybody look chubby;
@@ -113,8 +124,8 @@ Flat looked better than shaded 3D. The 3D person stays, but only as bones: it de
   smaller there (and the line of the bridge starts at the eyes, not above them); the front and the side keep their own nose.
 - To copy the proportions of a reference sheet: lay a grid in drawing units over it (eyes on 0, chin at 96) and read the points. Guessing never matched.
 - **The 3/4 head (30 to 60 degrees) is drawn less turned than it is.** Artists keep both eyes open there. So `shown()` in `face.js` draws a real
-  40 as 37 and a real 45 as 45. After that it hurries to the side view: a real 50 is drawn as 66 and a real 60 as 85. Drawn as a true 50, the far eye was squeezed against the edge.
-  Between 45 and 55 the drawing changes quickly, so let a head pass there and stop it before or after.
+  40 as 34 and a real 55 as 36. Then it hurries to the side view: a real 58 is drawn as 85. Drawn as a true 50, the far eye was squeezed against the edge.
+  Between 55 and 58 the drawing changes quickly, so let a head pass there and stop it before or after.
   `Act` does both by itself: a head never rests between 40 and 58, and `s.face.turning` (how the head moves just before and after now) lets `Face.calm` spread
   the quick part over about a third of a second. So give the drawing the whole `s.face`. A film that builds its own face from single channels must copy `turning` too, or the head jumps.
   Right means: far eye round and about 2/3 as wide as the near one, a strip of cheek beside it, tip of the nose inside the face, round jaw.
@@ -222,7 +233,7 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 | like tights | trousers as wide as the leg | loose tubes, the same width at knee and hem, soft rolls on the shoe |
 
 - Heads are easily too big: a real one is 1/7 of the person, a friendly drawing about 1/6. Shoulders about 2.3 heads wide, a hand as long as the face.
-- A blink shuts in about 0.08 s, stays shut for a moment and is all over after 0.24 s. Heads turn about 55 degrees a second; the eyes go 0.15 s earlier. About 1 degree of tilt for every 6 of turn.
+- A blink shuts in about 0.08 s, stays shut for a moment and is all over after 0.24 s. A calm head turns about 55 degrees a second and never more than 8 degrees a picture ("One rule for speed" in part 1); the eyes go 0.15 s earlier. About 1 degree of tilt for every 6 of turn.
 - Talking: mouths run into each other, the lips make the shape before the jaw drops, and between words they close. M, B, P, F and V are seen for at least one whole frame, however short ([talking.md](talking.md)).
 - **A hijab** covers hair, ears and neck completely, from every side. Check it from the side and with the chin up. One slanted edge: low over
   the forehead, past the temples, to the corner of the jaw, then under the chin. The ends turn with the body, not with the head.
@@ -239,6 +250,7 @@ Everything glides into everything, also from and to your own numbers (`[4, { smi
 
 - Look at the **whole movement**, every second frame, not only the poses at the ends. Most faults hide in between.
 - Run `node tools/check-joints.js`. It finds the joints a person does not have, also between the pictures you looked at. It also finds a hand in the body and arms or legs that go through each other. A standing foot that slides more than 2 cm is an error too. It does not see tables, chairs or balance: that you must look at.
+- Run `node tools/check-film.js my-page.html` on every film, before you look and after every repair. It reads the whole film without drawing it: hands that jump, stubs, palms that flip, heads that turn too fast or rest at a bad angle.
 - Zoom in on every hand, elbow and shoulder. At full size a wrong thumb is easy to miss.
 - When a change does not show, first check that the change was really saved. A patch that failed half way fooled us four times.
 - **Run the drawing alarm** after every change: `node tools/check.js` ([checks/README.md](../checks/README.md)). Hands and faces must never change at random.

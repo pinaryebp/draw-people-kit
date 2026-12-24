@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Looks at every movement we have, 24 pictures a second, and says where a joint does what no person can, and where a standing foot slides over the floor. No browser needed.
+// Looks at every movement we have, 24 pictures a second, and says where a joint does what no person can, where a standing foot slides over the floor, and (tools/check-arms.js) where a forearm of an act is only a stub. No browser needed.
 //
 //   node tools/check-joints.js                     everything: the walks, the gestures and holds of Act, all of Moves.list
 //   node tools/check-joints.js wave "pick up"      only movements with these words in their name
@@ -7,16 +7,17 @@
 //   node tools/check-joints.js --prove             poses of which we know the answer: does Joints.measure see it? And is every word of People.CHOICES a word the drawing knows?
 //   node tools/check-joints.js --in ../other-copy  the same check on another copy of this project (its acting.js, moves.js ...)
 //
-// It ends with an error when something is impossible, too fast or slides, so it can stand in front of a push. What the words and numbers mean: docs/joints.md
+// The ready targets of Reach (point, thumbUp ...) are in it too: each arm goes there and back.
+// It ends with an error when something is impossible, too fast, slides or is a stub, so it can stand in front of a push. What the words and numbers mean: docs/joints.md
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const args = require.main === module ? process.argv.slice(2) : [], take = (n, value) => { const i = args.indexOf(n); return i < 0 ? undefined : value ? args.splice(i, 2)[1] : !!args.splice(i, 1); };
 const all = take("--all"), prove = take("--prove"), other = take("--in", true), words = args.map(w => w.toLowerCase()), here = path.join(__dirname, ".."), root = other ? path.resolve(other) : here, FPS = 24;
 
 // the skeleton runs without a page: rig.js only needs a name for its canvas
 const box = { console, Response, Blob, DecompressionStream, atob, URL, OffscreenCanvas: class {} }; vm.createContext(box);
-const files = ["rig-data.js", "rig.js", "acting.js", "moves-data.js", "moves.js"].map(f => path.join(root, "src/skeleton", f)).concat(["keys.js", "joints.js"].map(f => path.join(here, "src/skeleton", f)));
-vm.runInContext(files.map(f => fs.readFileSync(f, "utf8")).join("\n") + "\n;Object.assign(globalThis, { Rig, Act, Moves, Keys, Joints });", box);
-const { Rig, Act, Moves, Keys, Joints } = box;
+const files = ["rig-data.js", "rig.js", "acting.js", "moves-data.js", "moves.js"].map(f => path.join(root, "src/skeleton", f)).concat(["keys.js", "joints.js", "reach.js"].map(f => path.join(here, "src/skeleton", f)));
+vm.runInContext(files.map(f => fs.readFileSync(f, "utf8")).join("\n") + "\n;Object.assign(globalThis, { Rig, Act, Moves, Keys, Joints, Reach });", box);
+const { Rig, Act, Moves, Keys, Joints, Reach } = box;
 
 // ---- everything that moves: [name, how it is played, seconds, first second to look at]
 function movements() {
@@ -45,6 +46,9 @@ function movements() {
   for (const from of [[-2, -.6], [2.4, 0], [0, -3]]) add("walk in, then shrug, from " + from, { walk: { from, to: [0, 0], start: 0, face: 0 }, moves: [[0, "shrug"]] }, 8, { play: (p, seconds) => Keys.walkThen({ tall: 1 }, p.walk, p.moves, seconds) });
   const box = (front, up) => ({ L: [.17, front, up], R: [-.17, front, up] });
   add("own key poses: lift a box", { keys: [[.8, {}], [1.7, { hips: [0, -.13, -.40], back: [50, 0, 0], hands: box(.38, .32) }], [2.9, { hips: [0, -.02, -.05], back: [4, 0, 0], hands: box(.31, .86) }, "out"], [3.4, { hips: [0, .03, 0], back: [-8, 0, 0], hands: box(.29, .98) }], [4.6, { free: true }]] }, 5.5, { play: (p, seconds) => Keys.over(Act.play({ ...base, rest: 0 }, seconds), p.keys) });
+  // the ready targets of Reach: up in .7 s, held, and back down
+  const there = t => { const v = Math.max(0, Math.min(1, t < 1.5 ? (t - .2) / .7 : (2.6 - t) / .7)); return v * v * v * (10 - 15 * v + 6 * v * v); };
+  for (const name of Object.keys(Reach.TARGETS)) for (const arm of ["L", "R"]) add(`reach: ${name} ${arm}`, { ...base, look: [[0, 0]] }, 2.8, { play: (p, seconds) => { const go = Act.play(p, seconds), to = Reach.arm(go.at(1).pose, arm, name).target; return { at: t => { const s = go.at(t); return { ...s, pose: Reach.arm(s.pose, arm, to, there(t)).pose }; } }; } });
   return list.filter(m => !words.length || words.some(w => m.name.toLowerCase().includes(w)));
 }
 
@@ -93,7 +97,9 @@ function check() {
   console.log(show("ONLY IN THE 3D BODY (the flat drawing does not show it, so it is no error here)", body, k => ""));
   console.log(show("POSSIBLE, BUT NOT COMFORTABLE", soft, k => ""));
   console.log(all && haste.length ? `QUICK FOR A CALM MOVEMENT: ${haste.length}\n${table(haste.map(pace), PACE)}` : `Quick for a calm movement: ${haste.length}` + (haste[0] ? `, the quickest: ${haste[0].m.name} at ${haste[0].t.toFixed(2)}, ${joint(haste[0].r)} ${haste[0].r.movement} ${haste[0].r.speed} degrees a second.` : "."));
-  return bad.length + over.length + glides;
+  // the drawn arms of the acts, from seven sides (tools/check-arms.js). Another copy of the project has its own
+  const arms = other ? [] : require("./check-arms.js").check(words); if (!other) console.log(arms.length ? `\nSTUBS AND FALSE ARMS IN THE DRAWING: ${arms.length}\n  ${arms.join("\n  ")}` : "\nSTUBS AND FALSE ARMS IN THE DRAWING: nothing.");
+  return bad.length + over.length + glides + arms.length;
 }
 
 // ---- poses with a known answer. A pose is written in directions a person can check in front of a mirror: [out, front, up], the same words for left and right.

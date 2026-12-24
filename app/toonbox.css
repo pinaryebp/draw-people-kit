@@ -43,7 +43,11 @@ main{height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);o
 #knobs .tiles{margin:-4px -16px;padding:4px 16px}
 @media(max-width:480px){#name{font-size:21px}#top{gap:7px}}
 @media(min-width:861px),(max-height:520px) and (min-width:600px){main{grid-template:minmax(0,1fr)/minmax(0,1fr) min(410px,46vw)}#tray{margin:14px 14px 14px 0;max-height:none}#knobs .tiles:not(.step){flex-wrap:wrap}}
-#who{position:relative;min-height:0;min-width:0;touch-action:none}
+#who{position:relative;min-height:0;min-width:0;touch-action:none}#who.grab{cursor:grabbing}
+/* zoom: round buttons in the corner of the picture */
+.zoom{position:absolute;right:12px;bottom:6px;z-index:2;display:grid;gap:7px}.zoom .round{width:44px;height:44px;cursor:pointer}.zoom .round:disabled{opacity:1;color:#21161a55}
+/* one row of buttons that slides sideways */
+.strip{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}.strip .pill{flex:none}
 /* a sheet lies over the whole page: the people, the files, the help */
 .sheet{position:fixed;inset:0;background:var(--sun);z-index:6;overflow-y:auto;padding:16px var(--gap) 40px}.sheet>div{max-width:760px;margin:0 auto;display:grid;gap:22px}
 .sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px}.sheet header h1{font-size:27px}

@@ -35,7 +35,8 @@ const place=s=>{const[u,v,k]=see([s.x,s.z,0]);return{...s,x:u,y:v,size:k*s.size,
 function draw({sam,ada},t,sharp){const s=sam.at(t),a=ada.at(t),shadow=(q,w)=>{const[u,v,k]=see([(q.feet.L.x+q.feet.R.x)/2,(q.feet.L.y+q.feet.R.y)/2,0]);return`<ellipse cx="${u}" cy="${v}" rx="${w*k}" ry="${w*k*.2}" fill="#5f4c38" opacity=".16"/>`;};
  const spot=held(t<GOT?ada.at(GOT):t>LEFT?ada.at(LEFT):a),b=box(spot),[bx,by,bk]=see([spot[0],spot[1],0]),near=t>GOT-.25&&t<LEFT+.25;
  // her right arm is on our side of the box, so it is drawn once more on top of it
- let top="";if(near){const p=Flat.parts(bun,{...place(a),id:"arm",sharp});top=`<defs>${p.defs||""}</defs>${p.pieces["forearm-right"].svg}${p.pieces["hand-right"].svg}`;}
+ let top="";if(near){const p=Flat.parts(bun,{...place(a),id:"arm",sharp}),[e,h]=[p.joints["elbow-right"],p.joints["wrist-right"]],u=[h[0]-e[0],h[1]-e[1]],q=(l,w)=>`${e[0]+u[0]*l-u[1]*w} ${e[1]+u[1]*l+u[0]*w}`; // from the elbow on: the rest of her arm is already there
+  top=`${p.defs}<clipPath id="near-arm"><path d="M${q(.1,-.6)}L${q(3,-.6)}L${q(3,.6)}L${q(.1,.6)}Z"/></clipPath><g clip-path="url(#near-arm)">${p.arms.right.svg}</g>`;}
  return`<path d="M0 0H${W}V${H}H0z" fill="#e3ebe2"/><path d="M0 ${FLOOR-70}H${W}V${H}H0z" fill="#ccdbcd"/>`+shadow(s,.3)+shadow(a,.34)+`<ellipse cx="${bx}" cy="${by}" rx="${.26*bk}" ry="${.05*bk}" fill="#5f4c38" opacity="${.2-.12*Math.min(1,spot[2])}"/>`+
   Flat.person(quiff,{...place(s),id:"sam",sharp})+Flat.person(bun,{...place(a),id:"ada",sharp})+b+top;}
 async function paint(svg,big){const p=await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*big}" height="${H*big}" viewBox="0 0 ${W} ${H}">${svg}</svg>`);x.drawImage(p,0,0,W,H);}

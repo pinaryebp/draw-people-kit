@@ -127,7 +127,7 @@ No study for these numbers: they are our choice, from what one sees in recording
 - **Nothing jumps in one picture.** A body part is heavy: it speeds up and slows down. Still, then 8 degrees or more in one picture (toes 25, fingers 40, a foot 7 cm), then still again: that is a mistake, also when the speed alone would be fine.
 - **A knee never becomes straight in one picture.** It slows down before the end and keeps 5 degrees. If it snaps, the step is too long for the leg: shorter step or lower hips.
 - A wave: 1.5 to 2 a second, the forearm swings 10 to 20 each way, the hand follows a tenth of a second later.
-- Looking around: eyes, head, chest, hips, feet, each a tenth of a second later. A head turn of 50 takes .35 to .6 seconds.
+- Looking around: eyes, head, chest, hips, feet, each a tenth of a second later. A head turn of 50 takes .4 to .7 seconds: at most 8 degrees a picture.
 - Turning on the spot: 30 to 60 per step, the pelvis between the two feet. A half turn takes three steps, not two. A foot that carries the body does not spin.
 - Sitting down and standing up: 1.5 to 2 seconds, trunk 30 to 45 forward, shins forward over the feet first.
 - An arm that comes down swings on a little to the front and the back, hardly to the side: there is the hip.
@@ -146,6 +146,8 @@ No study for these numbers: they are our choice, from what one sees in recording
 
 `node tools/check-joints.js` looks at all walks, gestures and recorded movements, 24 pictures a second. `--prove` first shows poses whose answer we know, and then tries to fool itself: 225 hard ones, right and wrong, close to the limits, on the left, on the right and on both sides, two hands that meet, and mistakes in time. When you change a limit, or something in `rig.js` that moves a joint by itself, run it: nothing may fool the check, and no line may say WRONG.
 A WRONG line means one of two things: the check broke, or a saved answer is old because the skeleton got better. That happened when the ankle learned to lift the heel by itself: a shin over a flat foot was "wrong" before and is fine now. Look at the pose first, then correct the check or the answer. Never loosen a limit for it. `Joints.wrong(pose)` in `src/skeleton/joints.js` does the same for one pose.
+
+The pose does not know everything: `flat.js` brings two hands together, or a mug to the lips, and turns the elbow so that a forearm is no stub. That turn may never bring a wrist or a shoulder further past its limit than it was without it: then the forearm stays short. `Joints.drawn(pose, arms)` measures the arms as they are drawn. `node tools/check-arms.js` does that for every act from seven sides and also finds stubs; `check-joints.js` runs it at the end.
 
 - **impossible**: more than 5 degrees past "the most" (3 for an elbow or knee the wrong way). The check ends with an error.
 - **a foot that slides**: a standing foot that goes more than 2 cm over the floor. Also an error. Walking on the spot does not count.

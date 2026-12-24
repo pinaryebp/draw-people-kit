@@ -8,7 +8,7 @@
 //   portrait.age 0..1: a young adult .. about sixty, small lines beside the mouth and the eyes, and on to 1.6: seventy and more, lines on the forehead too     portrait.grey 0..1: silver in the hair
 //   portrait.size: the measures in Face.MEASURES (forehead, cheeks, chin, jaw, jawShape (soft, square), nose, eyes, mouth ...), 1 = as drawn; stay between .8 and 1.2     head, tall: 1 = normal
 //   portrait.views: { side: { nose: .9 } } the same for one view only: front, little, half, side, down
-//   portrait.points: { all: { "eye.2": [1, -3] }, side: { "face.6": [-4, 0] } } lines pulled into another shape by hand, see Face.LINES. The dots in the app write them
+//   portrait.points: { all: { "eye.2": [1, -3] }, side: { "face.6": [-4, 0] } } lines pulled into another shape by hand, of the head and of the clothes ("sleeve.1", an added dot "sleeve.1.5", a dot taken away "sleeve.1": 0), see Face.LINES. The dots in the app write them
 //   portrait.layers: { brows: 4, glasses: -1 } pieces of the head that many places forward or back, see Face.LAYERS
 //   layers: { Stand: { "60": { "arm-left": "behind", leg: "right" } } } which arm and which leg lies in front, for one movement seen from one angle. The drawing gets it as order: People.orderOf(who, "Stand", 60)
 // People.CHOICES = every setting there is, with its choices, its limits and the plain word for it. The app, the docs and the errors read this one list:
@@ -44,6 +44,10 @@ const People = (() => {
     hips: slide("Body", "Hips", .87, 1.17, "slim", "strong", 1),
     legLength: slide("Body", "Legs", .95, 1.06, "short", "long", 1),
     headSize: slide("Body", "Head", .93, 1.07, "small", "big", 1),
+    handSize: slide("Body", "Hands", .8, 1.25, "small", "big", 1),
+    handThick: slide("Body", "Fingers", -1, 1, "slim", "thick", 0),
+    handSpread: slide("Body", "Between the fingers", -1, 1, "close", "wide", 0),
+    thumb: slide("Body", "Thumb", -1, 1, "close", "away", 0),
     detail: slide("Body", "Detail", 0, 1, "simple", "all", 1),
     knit: pick("Clothes", "Top", [["cable", "Cables"], ["aran", "Diamonds"], ["none", "Plain"], ["hoodie", "Hoodie"]]),
     top: dots("Clothes", "Top colour", CLOTH),
@@ -73,8 +77,8 @@ const People = (() => {
   };
   // ---- wrong words. wrong(settings) = a list of what is not right, in plain words (an empty list = all good). check(settings) stops with it, Flat.person does that for everybody it draws.
   const isColour = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v), settings = Object.keys(CHOICES).filter(k => ["Hair", "Face", "Body", "Clothes", "Shape"].includes(CHOICES[k].tab)), obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  const under = start => settings.filter(k => k.startsWith(start) && !k.slice(start.length).includes(".")).map(k => k.slice(start.length)), SIZES = under("portrait.size."), NUMBERS = ["head", "neckWide", "slimHands", "stance"]; // four numbers for who writes code only, see WHO in flat.js
-  const LISTS = { "": [...under(""), ...NUMBERS, "name", "portrait", "layers"], "portrait.": [...under("portrait."), "size", "colours", "views", "points", "layers", "broad", "detail"], "portrait.colours.": [...under("portrait.colours."), "skin"], "portrait.size.": SIZES, "portrait.views.": ["front", "little", "half", "side", "down"] };
+  const under = start => settings.filter(k => k.startsWith(start) && !k.slice(start.length).includes(".")).map(k => k.slice(start.length)), SIZES = under("portrait.size."), NUMBERS = ["head", "neckWide", "slimHands", "stance", "knuckles"], ENDS = { cuff: ["knit", "hoodie", "hem"], sleeve: ["normal", "long", "pushed"] }; // five numbers and how a sleeve ends (both explained in flat.js), for who writes code only, see WHO in flat.js
+  const LISTS = { "": [...under(""), ...NUMBERS, ...Object.keys(ENDS), "name", "portrait", "layers"], "portrait.": [...under("portrait."), "size", "colours", "views", "points", "layers", "broad", "detail"], "portrait.colours.": [...under("portrait.colours."), "skin"], "portrait.size.": SIZES, "portrait.views.": ["front", "little", "half", "side", "down"] };
   const get = (o, p) => p.split(".").reduce((a, k) => a?.[k], o), put = (o, p, v) => { const K = p.split("."), z = K.pop(); K.reduce((a, k) => a[k] ??= {}, o)[z] = v; };
   const fits = (k, v) => { const c = CHOICES[k]; return c.type === "dots" ? isColour(v) : c.type === "slide" ? typeof v === "number" && isFinite(v) : c.of.some(([w]) => w === v || typeof w === "number" && typeof v === "boolean" && !!w === v) || k === "knit" && v === "plain"; };
   function wrong(q) {
@@ -87,6 +91,7 @@ const People = (() => {
     if (q.layers !== undefined) { if (obj(q.layers) !== q.layers) L.push(`layers must be a list: { Stand: { "60": { "arm-left": "behind" } } }. It is ${JSON.stringify(q.layers)}.`); else for (const m in q.layers) for (const a in obj(q.layers[m])) for (const n in obj(q.layers[m][a])) if (!ORDER[n]?.includes(q.layers[m][a][n])) L.push(`layers.${m}.${a}.${n} cannot be ${JSON.stringify(q.layers[m][a][n])}. Use { "arm-left": "behind", "front" or "over", "arm-right": the same, leg: "left" or "right" }.`); }
     for (const k of [...settings, ...NUMBERS]) { const v = get(q, k), c = CHOICES[k]; if (v === undefined || c && fits(k, v)) continue; const is = `It is ${JSON.stringify(v)}.`;
       if (!c || c.type === "slide") { if (typeof v !== "number" || !isFinite(v)) L.push(`${k} must be a number${c ? ` from ${c.from} (${c.low}) to ${c.to} (${c.high})` : ""}. ${is}`); } else if (c.type === "dots") L.push(`${k} must be a colour as "#rrggbb", for example "${c.colours[0]}". ${is}`); else say(() => Rig.oneOf(v, c.of.map(w => w[0]), k)); }
+    if (q.cuff !== undefined && obj(q.cuff) !== q.cuff) say(() => Rig.oneOf(q.cuff, ENDS.cuff, "cuff")); if (q.sleeve !== undefined && !isFinite(q.sleeve)) say(() => Rig.oneOf(q.sleeve, ENDS.sleeve, "sleeve"));
     if (p.colours?.skin !== undefined && !isColour(p.colours.skin)) L.push(`portrait.colours.skin must be a colour as "#rrggbb". It is ${JSON.stringify(p.colours.skin)}.`);
     return L; }
   const check = q => { const L = wrong(q); if (L.length) throw Error(L.join("\n")); return q; };
@@ -98,9 +103,10 @@ const People = (() => {
   // clean(anything) = a person that can always be drawn: for what comes from outside (a saved person, a pasted text, a link). Known words stay, numbers are kept between their ends, all the rest is left out. It never stops
   function clean(q) {
     q = obj(q); const p = obj(q.portrait), c = obj(p.colours), src = { ...q, skin: q.skin ?? c.skin, portrait: { ...p, colours: c, size: obj(p.size) } }, w = { name: typeof q.name === "string" ? q.name.slice(0, 30) : "" };
-    const tidy = (k, v) => { const o = CHOICES[k]; if (o.type === "slide") { v = v === null || v === "" || typeof v === "object" ? NaN : +v; return isFinite(v) ? Math.min(o.to, Math.max(o.from, v)) : undefined; } if (o.type === "dots") return isColour(v) ? v : undefined; return o.of.find(([a]) => a === v || String(a) === String(typeof v === "boolean" ? +v : v))?.[0]; };
+    const tidy = (k, v) => { const o = CHOICES[k]; if (o.type === "slide") { v = v === null || v === "" || typeof v === "object" ? NaN : +v; return isFinite(v) ? Math.min(o.to, Math.max(o.from, v)) : undefined; } if (o.type === "dots") return isColour(v) ? v : undefined; if (v === null || typeof v === "object") return; return o.of.find(([a]) => a === v || String(a) === String(typeof v === "boolean" ? +v : v))?.[0]; };
     for (const k of settings) { const v = tidy(k, get(src, k)); if (v !== undefined && !(k.startsWith("portrait.size.") && v === 1)) put(w, k, v); }
     for (const v of LISTS["portrait.views."]) for (const m of SIZES) { const n = tidy("portrait.size." + m, obj(obj(p.views)[v])[m]); if (n !== undefined && n !== 1) put(w, `portrait.views.${v}.${m}`, n); }
+    for (const k in ENDS) if (ENDS[k].includes(q[k])) w[k] = q[k];
     const pulled = Face.cleanPoints(p.points); if (Object.keys(pulled).length) put(w, "portrait.points", pulled);
     const moved = Face.cleanLayers(p.layers); if (Object.keys(moved).length) put(w, "portrait.layers", moved);
     const order = cleanOrder(q.layers); if (Object.keys(order).length) w.layers = order;

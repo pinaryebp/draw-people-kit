@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>One hand</title>
+<canvas id=c width=600 height=600></canvas>
+<script src=../../src/drawing/engine.js></script>
+<script src=../../src/drawing/hand.js></script>
+<script src=../../src/drawing/hand-rig.js></script>
+<script>
+const hand = Hand.draw(HandRig.pose("peace"), HandRig.view({ turn: 180, side: "R" })); // 180 = the palm, 0 = the back. All names: HandRig.names()
+const g = c.getContext("2d"); g.fillStyle = "#e9f3f1"; g.fillRect(0, 0, 600, 600); g.drawImage(hand, 0, 0, 600, 600);
+const done = true;
+const frame = async () => { await done; return c.toDataURL("image/jpeg", .9).split(",")[1]; }; // for tools/render.js: --eval "frame()"
+</script>

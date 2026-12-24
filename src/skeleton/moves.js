@@ -47,6 +47,9 @@ const Moves=(()=>{
  const CURL=[["Index",14,20,10],["Middle",19,25,13],["Ring",23,28,15],["Little",27,30,16]],BODY=["Hips","Spine","Chest","Neck","Head"],ARMS=["Clavicle","UpperArm","Forearm","Hand"];
  // the words of a plan for people, see People.CHOICES
  const CHOICES={move:{tab:"Movement",say:"Real movement",type:"pick",of:list.map(m=>[m.name,m.title])}},OWN=["move","moves","start","speed","arm","mirror","at","from","face","stay"];
+ // A recorded forearm that points straight at us: the elbow turns out of the way, as Act.ELBOW does it for an act. The recorded numbers stay as they are. move: [[from, to (seconds of the move), { L: twelve degrees, R: ... }], ...]. Made by tools/make-elbows.js
+ const ELBOW={jump:[[.12,.68,{L:[5,10,5,0,0,0,0,0,0,0,0,5]}],[.7,1.28,{L:[5,15,5,0,0,0,0,0,0,0,0,0]}]]};
+ const bends=(name,t)=>(ELBOW[name]||[]).map(([a,b])=>S(a,a+.2,t)*(1-S(b-.2,b,t)));
  function play(plan,seconds){
   Act.check(plan,OWN);for(const o of[plan,...(plan.moves||[]).map(q=>q[2]||{})])if(o.arm!==undefined)Rig.oneOf(o.arm,["L","R"],"arm","L = their left, R = their right.");
   const big=plan.size||1,spot=(plan.at||plan.from||[0,0]).map(v=>v/big),face=plan.face||0,runs=(plan.moves||[[plan.start??(DATA.moves[plan.move]?.loop?0:.6),plan.move,plan]]).map(([t,name,o={}])=>{const m=open(name),speed=o.speed||plan.speed||1;return{t,m,speed,flip:!!(o.mirror||(o.arm||"R")==="L"),end:m.loop?1e9:t+m.seconds/speed};}),L=runs.find(r=>r.m.loop);
@@ -70,6 +73,7 @@ const Moves=(()=>{
    const open={};for(const s of["L","R"]){const a=i=>m["a"+s+i],k=m["k"+s],op=m["o"+s];[fromGo([0,a(0)+.7*br,-a(1)]),arrow(a(2),a(3),a(4)),arrow(a(5),a(6),a(7)),arrow(a(8),a(9),a(10))].forEach((q,i)=>{const n=ARMS[i]+"."+s;pose[n]={...b[n],go:toGo(put(n,q))};});
     CURL.forEach(([n,...u])=>u.forEach((q,j)=>{const e=n+(j+1)+"."+s;pose[e]={go:[0,mix(b[e].go[1],-q*k,w),0]};}));pose["Thumb1."+s]={go:[0,mix(b["Thumb1."+s].go[1],-6*k,w),0]};open[s]=lim(mix(b.Open[s],op,w),0,1);}
    pose.Open=open;
+   const E=bends(r.m.name,f/FPS);pose.Elbow={};for(const s of["L","R"]){const l=r.flip?s==="L"?"R":"L":s;pose.Elbow[s]=[...(b.Elbow?.[s]||[]).map(([q,v])=>[q,v*(1-w)]),...E.map((v,i)=>[ELBOW[r.m.name][i][2][l],v*w]).filter(([q,v])=>q&&v>.001)];}
    // the feet: on their spots, whatever the hips do
    const co=Math.cos(turn*R),si=Math.sin(turn*R),feet={};for(const s of["L","R"]){const g=o.feet[s];let q={at:[m["f"+s+0],m["f"+s+1]-past],z:m["f"+s+2],p:m["f"+s+3],b:m["f"+s+4],yaw:m["f"+s+5],floor:m["f"+s+6]>.999?1:0};
     if(w<1){const p=mix(g.p,q.p,w),bend=Math.max(0,p),yaw=mix(home[s].yaw,q.yaw,w),k=fwd(yaw),e=.126-roll(p);q={at:home[s].ball.map((v,i)=>v-k[i]*e),z:high(p,bend),p,b:bend,yaw,floor:1};}
@@ -89,6 +93,6 @@ const Moves=(()=>{
   const view=(x,z,h)=>{const s=(co*x+si*z)*big,d=(-si*x+co*z)*big,y=h*big,g=eye?eye.far/(eye.far-d):1,mx=eye?.x??o.x;return eye?[mx+(o.x-mx+s*k)*g,eye.y+(o.y-y*k-eye.y)*g]:[o.x+s*k,o.y-y*k+d*sa*k];},P=Q=>"M"+Q.map(v=>n(v[0])+" "+n(v[1])).join("L")+"Z",ring=(r,h)=>Array.from({length:28},(_,i)=>view(q[0]+r*Math.cos(i*.2244),q[1]+r*Math.sin(i*.2244),h)),paint=(d,c)=>`<path d="${d}" fill="${c}" stroke="${I}" stroke-width="${n(W*1.5)}" stroke-linejoin="round"/>`;
   const top=ring(.195,q[2]),low=ring(.190,q[2]-.035),L=[45,135,225,315].map(d=>{const c=Math.cos(d*R),s=Math.sin(d*R),a=view(q[0]+.125*c,q[1]+.125*s,q[2]-.03),z=view(q[0]+.185*c,q[1]+.185*s,0),w=.0165*k*big,v=.0115*k*big;return{y:z[1],d:P([[a[0]-w,a[1]],[a[0]+w,a[1]],[z[0]+v,z[1]],[z[0]-v,z[1]]])};}).sort((a,b)=>a.y-b.y),x=top.map(v=>v[0]),l=top[x.indexOf(Math.min(...x))],r=top[x.indexOf(Math.max(...x))],l2=low[x.indexOf(l[0])],r2=low[x.indexOf(r[0])],down=low.filter(v=>v[1]>=(l2[1]+r2[1])/2).sort((a,b)=>b[0]-a[0]);
   return`<g>${L.map((v,i)=>paint(v.d,leg)).join("")}${paint(P([l,r,...down]),leg)}${paint(P(top),wood)}</g>`;}
- return{play,stool,list,CHOICES,names:list.map(m=>m.name)};
+ return{play,stool,list,CHOICES,ELBOW,bends,names:list.map(m=>m.name)};
 })();
 if(typeof module!=="undefined")module.exports={Moves};

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<title>More hand shapes, and a hand that goes where you want it</title>
+<body>
+<script src="../src/skeleton/rig-data.js"></script><script src="../src/skeleton/rig.js"></script><script src="../src/skeleton/acting.js"></script><script src="../src/skeleton/joints.js"></script><script src="../src/skeleton/reach.js"></script>
+<script src="../src/drawing/face.js"></script><script src="../src/drawing/engine.js"></script><script src="../src/drawing/hand.js"></script><script src="../src/drawing/hand-rig.js"></script><script src="../src/drawing/flat.js"></script><script src="../src/drawing/people.js"></script>
+<script>
+  // Look at this sheet after every change in reach.js, in the shapes of hand-rig.js, or in the arms and hands of flat.js. Eleven pages:
+  //   node tools/render.js sheets/best-hands.html --eval "frame(0)" --out best-0.jpg
+  //   0 = the eight shapes from eight sides, right hand    1 = the same, left hand    2 = every target of Reach with the right arm, from the front    3 = with the left arm
+  //   4 = the same people from three quarters    5 = from the side    6 = the way there: hands down, up to a target, and the hand that turns over from palm down to palm up
+  //   7 = how much the knuckles show: a child, the calm standard, an old hand, and every bump and line
+  //   8, 9, 10 = closed and open hands from eight sides, right, left and a child of 6: no line, spot or patch on a knuckle, lines only where one shape lies over another
+  // arms(["point", "call"], [0, 40, 90, 180], "L") = these targets from these sides, big
+  // Right hand, fingers up: the thumb on our left when we see the back, on our right when we see the palm. A left hand is the other way round
+  const COLOURS = { skin: "#f0bd97", dark: "#cb8a63", light: "#f8d3b6" }, SIDES = [0, 45, 90, 135, 180, -135, -90, -45];
+  const SHAPES = ["together", "beckon", "call", "love", "promise", "offer", "softPoint", "looseFist"], TARGETS = Object.keys(Reach.TARGETS);
+
+  function paper(w, h) {
+    const c = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = c.getContext("2d", { willReadFrequently: true }); // a canvas on the graphics card gets thin grey lines around the pictures
+    g.fillStyle = "#e9f3f1"; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = "high";
+    return { g, say: (text, x, y, size = 17) => { g.fillStyle = "#21161a"; g.font = `${size}px Arial`; g.fillText(text, x, y); }, done: () => c.toDataURL("image/jpeg", 0.93).split(",")[1] };
+  }
+
+  // the graphics card gives an empty picture now and then: weigh it and draw it again
+  function drawn(pose, view) { let canvas; Engine.sure(() => (canvas = Hand.draw(pose, view)), "a hand"); return canvas; }
+
+  const SKIN = { ...COLOURS, red: "#dd9070", line: "#7d4a3b", ink: "#7d4a3b" }, CLOSED = ["fist", "thumbUp", "call", "point", "peace", "open"]; // the colours a person has
+  function shapes(side, { list = SHAPES, colours = COLOURS, how = { slim: 0.55 }, who = "", W = 220 } = {}) {
+    const p = paper(8 * W, 50 + list.length * W);
+    p.say(`${side === "R" ? "Right" : "Left"} hand${who}. turn 0 = the back, 90 = the side of the thumb, 180 = the palm`, 12, 32, 22);
+    list.forEach((name, j) => SIDES.forEach((turn, i) => {
+      const view = HandRig.view({ turn, side, ...how }), centre = [view.f[0] * 0.62, view.f[1] * 0.62];
+      p.g.drawImage(drawn(HandRig.pose(name, how.slim), { ...view, armLength: 3, half: 1.55, centre, px: W * 2, unit: 60, line: 2.6, colours }), i * W, 50 + j * W, W, W);
+      p.say(`${name} ${turn}`, i * W + 8, 50 + j * W + 18, 15);
+    }));
+    return p.done();
+  }
+
+  function knuckles(W = 220) {
+    const rows = [["a child of 6", HandRig.child(6)], ["the standard, 0.1", { slim: 0.55 }], ["an old hand, 0.4", { slim: 0.55, knuckles: 0.4 }], ["everything, 1", { slim: 0.55, knuckles: 1 }]], list = [["fist", 0], ["fist", 45], ["point", 0], ["thumbUp", -45], ["peace", 45], ["open", 0], ["claw", 45], ["open", 180], ["hanging", -135]];
+    const p = paper(list.length * W, rows.length * (W + 26));
+    rows.forEach(([text, how], j) => { p.say(text, 12, j * (W + 26) + 22, 20); list.forEach(([name, turn], i) => {
+      const view = HandRig.view({ turn, ...how });
+      p.g.drawImage(drawn(HandRig.pose(name, how.slim), { ...view, armLength: 3, half: 1.34, centre: [view.f[0] * 0.62, view.f[1] * 0.62], px: W * 2, unit: 60, line: 2.6, colours: COLOURS }), i * W, 26 + j * (W + 26), W, W);
+    }); });
+    return p.done();
+  }
+
+  // people cut at the hips. list = [{ text, turn, put }], put(pose) gives the pose with its arms where they must be
+  const cast = Object.values(People.cast);
+  async function people(list, columns, W = 440) {
+    await Rig.ready;
+    const M = W * 0.6, pictures = [];
+    for (const [i, { who, turn, put }] of list.entries()) {
+      const s = Act.play({ size: who.tall, look: [], walk: { face: turn }, mood: [[0, { smile: 0.45 }]] }, 3).at(1);
+      const drawn = Flat.person(who, { x: W / 2, y: W * 1.2, size: M, turn: s.turn, pose: put(s.pose), face: s.face, tuck: s.tuck, id: "p" + i, sharp: 2 });
+      pictures.push(await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}">${drawn}</svg>`));
+    }
+    const p = paper(columns * W, Math.ceil(list.length / columns) * W);
+    pictures.forEach((picture, i) => p.g.drawImage(picture, W * (i % columns), W * Math.floor(i / columns)));
+    list.forEach(({ text }, i) => p.say(text, W * (i % columns) + 10, W * Math.floor(i / columns) + 24, 18));
+    return p.done();
+  }
+  const put = (name, side) => (pose) => (["shrug", "guard"].includes(name) ? ["L", "R"] : [side]).reduce((q, s) => Reach.arm(q, s, name).pose, pose);
+  const arms = (names, turns, side = "R") => people(names.flatMap((name) => turns.map((turn) => ({ text: `${name} ${side}, ${turn}°`, turn, who: cast[TARGETS.indexOf(name) % cast.length], put: put(name, side) }))), names.length > 1 && turns.length > 1 ? turns.length : 4);
+  const FLAT = { at: [0.27, 0.33, -0.12], point: [0.35, 0.9, 0.1], palm: [0, 0, -1], hand: "offer" }, UP = { ...FLAT, palm: [0, 0, 1] };
+  const steps = (text, make) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => ({ text: `${text} ${u}`, turn: 0, who: cast[1], put: (pose) => make(pose, u) }));
+  const way = () => people([
+    ...steps("to point", (pose, u) => Reach.arm(pose, "R", "point", u).pose),
+    ...steps("call to stop", (pose, u) => Reach.arm(pose, "R", Reach.between(pose, "R", "call", "stop", u)).pose),
+    ...steps("palm down to up", (pose, u) => Reach.arm(pose, "R", Reach.between(pose, "R", FLAT, UP, u)).pose),
+  ], 6, 330);
+
+  const PAGES = [() => shapes("R"), () => shapes("L"), () => arms(TARGETS, [0]), () => arms(TARGETS, [0], "L"), () => arms(TARGETS, [40]), () => arms(TARGETS, [90]), way, () => knuckles(),
+    () => shapes("R", { list: CLOSED, colours: SKIN }), () => shapes("L", { list: CLOSED, colours: SKIN }), () => shapes("R", { list: CLOSED, colours: SKIN, how: HandRig.child(6), who: ", a child of 6" })];
+  const frame = async (i) => PAGES[Math.round(i)]();
+</script>

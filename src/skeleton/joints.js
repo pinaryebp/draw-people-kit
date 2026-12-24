@@ -48,20 +48,27 @@ const Joints = (() => {
   // the arm as three round bars that get thinner, half as thick as the bare arm and hand: [from, to, half there, half here]
   const BARS = [["UpperArm", "Forearm", .040, .040], ["Forearm", "Hand", .040, .022], ["Hand", "Middle1", .015, .012]];
 
+  // one arm from where its shoulder, elbow and wrist are (S, E, H), where the fingers point (h) and where the back of the hand looks (bk). own = the front of the upper arm bone, seen from the ribs
+  function armAt(chest, S, E, H, h, bk, own, out) {
+    const u0 = unit(sub(E, S)), f0 = unit(sub(H, E)), u = back(chest, u0), f = back(chest, f0), bend = angle(u, f), mine = across(own, u), way = bend > 1 ? across(f, u) : mine, A = hinged(u, mine, bend, way, out), th = cross(h, bk).map(v => v * out);
+    const inner = across(cross(u0, go(chest, A.front)).map(v => v * out), f0), palm = across(bk.map(v => -v), f0); // 0 = the thumb is on the side of the elbow's fold; + = palm up. A straight elbow has no fold: there the bone says where it would be
+    return {
+      shoulder: { lift: angle(u, DOWN), towards: atan(-u[1], out * u[0]), back: asin(u[1]), across: asin(-out * u[0]), twist: A.twist },
+      elbow: { bend: A.bend, bone: angle(mine, way), fold: way, dir: u }, // bone: how far the bone itself is turned away from the fold. The flat drawing does not show it, the 3D body does
+      forearm: { palmUp: -out * atan(dot(cross(inner, palm), f0), dot(inner, palm)), sure: ss(20, 45, bend) },
+      wrist: { back: atan(-dot(f0, bk), dot(f0, h)), thumb: dot(f0, h) > .1 ? atan(-dot(f0, th), dot(f0, h)) : asin(-dot(f0, th)), leans: f0[2] < -.8 && bk[2] > .8 } }; // leans: a hand that lies flat under a forearm that stands on it
+  }
+
   function measure(pose) {
     const at = Rig.where(pose, ...NAMES), b = Object.fromEntries(NAMES.map((n, i) => [n, at[i]])), T = Object.fromEntries(NAMES.map((n, i) => [n, turned(at[i])])), LEVEL = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     const o = { pelvis: lean(T.Hips, LEVEL), lowerBack: lean(T.Spine, T.Hips), ribs: lean(T.Chest, T.Spine), back: lean(T.Chest, T.Hips), neckLow: lean(T.Neck, T.Chest), neckTop: lean(T.Head, T.Neck), neck: lean(T.Head, T.Chest) };
     for (const s of ["L", "R"]) {
       const out = s === "L" ? 1 : -1, p = n => b[n + "." + s].at, t = n => T[n + "." + s], r = o[s] = {};
       // ---- the arm, seen from the ribs
-      const col = back(T.Chest, unit(sub(p("UpperArm"), p("Clavicle")))), u0 = unit(sub(p("Forearm"), p("UpperArm"))), f0 = unit(sub(p("Hand"), p("Forearm"))), u = back(T.Chest, u0), f = back(T.Chest, f0), bend = angle(u, f), own = across(back(T.Chest, go(t("UpperArm"), [0, -1, 0])), u), way = bend > 1 ? across(f, u) : own;
+      const col = back(T.Chest, unit(sub(p("UpperArm"), p("Clavicle"))));
       r.collar = { up: asin(col[2]) + 4.2, forward: atan(-col[1], Math.abs(col[0])) };
-      const A = hinged(u, own, bend, way, out); r.shoulder = { lift: angle(u, DOWN), towards: atan(-u[1], out * u[0]), back: asin(u[1]), across: asin(-out * u[0]), twist: A.twist };
-      r.elbow = { bend: A.bend, bone: angle(own, way), fold: way }; // bone: how far the bone itself is turned away from the fold. The flat drawing does not show it, the 3D body does
       const h = unit(sub(p("Middle1"), p("Hand"))), I = sub(p("Index1"), p("Hand")), K = sub(p("Little1"), p("Hand")), bk = across(unit(cross(I, K)).map(v => v * out), h), th = cross(h, bk).map(v => v * out);
-      const inner = across(cross(u0, go(T.Chest, A.front)).map(v => v * out), f0), palm = across(bk.map(v => -v), f0); // 0 = the thumb is on the side of the elbow's fold; + = palm up. A straight elbow has no fold: there the bone says where it would be
-      r.forearm = { palmUp: -out * atan(dot(cross(inner, palm), f0), dot(inner, palm)), sure: ss(20, 45, bend) };
-      r.wrist = { back: atan(-dot(f0, bk), dot(f0, h)), thumb: dot(f0, h) > .1 ? atan(-dot(f0, th), dot(f0, h)) : asin(-dot(f0, th)), leans: f0[2] < -.8 && bk[2] > .8 }; // leans: a hand that lies flat under a forearm that stands on it
+      Object.assign(r, armAt(T.Chest, p("UpperArm"), p("Forearm"), p("Hand"), h, bk, back(T.Chest, go(t("UpperArm"), [0, -1, 0])), out)); const u = r.elbow.dir;
       r.fingers = {}; for (const n of FINGERS) { const L = [h, ...[1, 2, 3].map(i => unit(b[n + i + "." + s].along))], flat = v => atan(-dot(v, bk), dot(v, h)); r.fingers[n.toLowerCase()] = { knuckle: flat(L[1]), middle: flat(L[2]) - flat(L[1]), tip: flat(L[3]) - flat(L[2]), spread: atan(dot(L[1], th), Math.hypot(dot(L[1], h), dot(L[1], bk))) }; for (const k of ["middle", "tip"]) { const q = r.fingers[n.toLowerCase()]; q[k] = (q[k] + 540) % 360 - 180; }
         // the side of each finger bone, carried along with it. The two outer joints are hinges, and no finger turns round its own length
         const line = i => b[n + i + "." + s].rest.slice(4, 7), side = across(back(t("Hand"), th), line(1)), S = [1, 2, 3].map(i => go(T[n + i + "." + s], side)), far = (a, c) => Math.abs(c) > Math.abs(a) ? c : a, q = r.fingers[n.toLowerCase()];
@@ -87,6 +94,20 @@ const Joints = (() => {
     const line = s => [["Thigh", "Shin"], ["Shin", "Foot"], ["Foot", "Toe"]].map(([x, y]) => [b[x + "." + s].at, b[y + "." + s].at]); o.legs = { apart: 100 * Math.min(...line("L").flatMap(x => line("R").map(y => near(x, y)[0]))) };
     const bar = s => BARS.map(([x, y, ...w]) => [[b[x + "." + s].at, b[y + "." + s].at], w]); o.arms = { inside: 100 * Math.max(...bar("L").flatMap(([x, w]) => bar("R").map(([y, w2]) => { const [d, i, k] = near(x, y); return mix(...w, i) + mix(...w2, k) - d; }))) };
     return o;
+  }
+
+  // The arms as they are DRAWN. flat.js brings hands to each other, to the face or to a thing, and the elbows follow: the pose does not know that.
+  // arms = { L: { S, E, H, f, d }, R: ... }: shoulder, elbow, wrist, where the fingers point, where the back of the hand looks, all in the person's own space (tools/kit.js reads them).
+  // Gives a measure() that wrong() can read. known = measure(pose), when you have it already
+  function drawn(pose, arms, known = measure(pose)) {
+    const m = { ...known, L: { ...known.L, hand: { ...known.L.hand }, dir: { ...known.L.dir } }, R: { ...known.R, hand: { ...known.R.hand }, dir: { ...known.R.dir } } }, SOME = [...MID, "UpperArm.L", "UpperArm.R"], at = Rig.where(pose, ...SOME), b = Object.fromEntries(SOME.map((n, i) => [n, at[i]])), T = Object.fromEntries(MID.map(n => [n, turned(b[n])])), bars = {};
+    for (const s in arms) {
+      const { S, E, H, f, d } = arms[s], h = unit(f), out = s === "L" ? 1 : -1, tip = H.map((v, i) => v + h[i] * .09); bars[s] = [[S, E], [E, H], [H, tip]];
+      Object.assign(m[s], armAt(T.Chest, S, E, H, h, across(d, h), back(T.Chest, go(turned(b["UpperArm." + s]), FRONT)), out)); m[s].dir.arm = m[s].elbow.dir;
+      m[s].hand.inBody = 100 * Math.max(...[E, E.map((v, i) => (v + H[i]) / 2), H, tip].map(q => deep(b, T, q)));
+    }
+    if (bars.L && bars.R) m.arms = { inside: 100 * Math.max(...bars.L.flatMap((x, i) => bars.R.map((y, j) => { const [d, p, q] = near(x, y), w = BARS[i], w2 = BARS[j]; return mix(w[2], w[3], p) + mix(w2[2], w2[3], q) - d; }))) };
+    return m;
   }
 
   // ---- the limits. easy = every day, most = where a normal adult stops. A bit past "most" is only marked as not comfortable: people differ, and the skeleton is a few degrees off
@@ -192,6 +213,16 @@ const Joints = (() => {
     return res.sort((a, b) => b.impossible - a.impossible || b.over - a.over);
   }
 
+  // how far one arm (s = "L" or "R") is past "most", without any slack: { "wrist back": 3.2 }. To compare two ways to draw the same arm: a change may never bring a joint further past its limit than it was (tools/make-elbows.js, check-arms.js)
+  function past(m, s) {
+    const r = m[s], res = {}, put = (n, v) => { if (v > 0) res[n] = v; };
+    for (const j of ["shoulder", "elbow", "forearm", "wrist"]) for (const move in LIMITS[j]) { if (j === "shoulder" && move === "twist" && r.shoulder.lift > 150) continue; const { most } = limits(j, move, r, m), v = r[j][move]; put(j + " " + move, Math.max(most[0] - v, v - most[1])); }
+    // back and to the side at once: always counted here. The rule below leaves it out when the wrist is too far to the side anyway, and then a wrist that gets better would look worse
+    put("wrist bent and tilted at once", 50 * (Math.hypot(r.wrist.back / 70, r.wrist.thumb / (r.wrist.thumb > 0 ? 22 : 35)) - 1));
+    TOGETHER.forEach(q => { const g = q(m, r, s === "L" ? 1 : -1); if (g && /^(shoulder|hand or arm|arms)$/.test(g[0])) put(g[0] + " " + g[1].replace(/ at \d+/, ""), g[4]); });
+    return res;
+  }
+
   // ---- time, in degrees a second: [quick for a calm movement, more than a person does]. No study for these: docs/joints.md says so. A throw or a kick is quicker, but nobody here does that
   const FAST = { shoulder: [450, 1000], elbow: [500, 900], forearm: [500, 900], wrist: [500, 900], fingers: [900, 2000], "shoulder blade": [150, 400], hip: [450, 700], knee: [500, 700], ankle: [500, 700], toes: [700, 1200], foot: [500, 1000], neck: [350, 600], back: [200, 400], pelvis: [250, 500] };
   // how far every joint went from one pose to the next: [joint, side, movement, degrees]. A twist counts only as far as one sees it: with a straight elbow or knee there is nothing to see
@@ -223,6 +254,6 @@ const Joints = (() => {
     now.forEach(([joint, side, movement, by], i) => { const v = Math.abs(by), rest = Math.max(Math.abs(before[i][3]), Math.abs(after[i][3])); if (v > (LEAP[joint] || 8) && rest < v / 4) res.push({ joint, ...(side ? { side } : {}), movement, by: Math.round(v * 10) / 10, impossible: true }); });
     return res;
   }
-  return { measure, wrong, quick, jumps, gone, limits, LIMITS, FAST };
+  return { measure, drawn, wrong, past, quick, jumps, gone, limits, LIMITS, FAST };
 })();
 if (typeof module !== "undefined") module.exports = Joints;

@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>One recorded movement</title>
+<canvas id=c width=600 height=800></canvas>
+<script src=../../src/skeleton/rig-data.js></script>
+<script src=../../src/skeleton/rig.js></script>
+<script src=../../src/skeleton/acting.js></script>
+<script src=../../src/skeleton/moves-data.js></script>
+<script src=../../src/skeleton/moves.js></script>
+<script src=../../src/drawing/face.js></script>
+<script src=../../src/drawing/engine.js></script>
+<script src=../../src/drawing/hand.js></script>
+<script src=../../src/drawing/flat.js></script>
+<script src=../../src/drawing/people.js></script>
+<script>
+const done = (async () => {
+  await Rig.ready;
+  const who = People.cast.scarf, play = Moves.play({ move: "hooray", start: .5, size: who.tall }, 5), s = play.at(2); // all names: Moves.names
+  const svg = Flat.person(who, { x: 300, y: 740, size: 340, turn: s.turn, pose: s.pose, face: s.face, tuck: s.tuck, id: "me", eye: { x: 300, y: 330, far: 7 } });
+  c.getContext("2d").drawImage(await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="#e9f3f1"/>${svg}</svg>`), 0, 0);
+})();
+// These movements come from mocap.cs.cmu.edu: put the lines of THIRD-PARTY.md in the text of your film
+const frame = async () => { await done; return c.toDataURL("image/jpeg", .9).split(",")[1]; }; // for tools/render.js: --eval "frame()"
+</script>

@@ -32,6 +32,14 @@ A young hand quickly looks old, or like bones. The signs of age:
 | faint knuckle lines | wrinkles on every joint |
 | flesh bends in a curve | sharp corners, like a skeleton |
 
+**Knuckles stay quiet.** No line, no spot and no dark patch on a knuckle, at any age under old. A fist has one soft ridge, not four balls.
+`knuckles` says how much they show: 0 = a child, .1 = the standard, .4 = an old hand, 1 = every bump and line. Leave it out and it follows `age`.
+
+- A line belongs only where one shape lies over another: finger on finger, thumb on fingers. It is thin, a dark tone of the skin (never the ink), and ends in a point.
+- The back of a fist has three short soft folds *between* the fingers. A child has none.
+- The wrist: a small soft bump on the side of the little finger (`bone`, .6 is the standard, 0 for a child), and one or two faint creases on the palm side.
+- See them side by side: `sheets/best-hands.html`, page 7. Closed and open hands from eight sides: pages 8, 9 and 10.
+
 - `slim: 1` is a real slim hand, `0.55` suits a cartoon man, `0` is thick and simple.
 - Cartoon hands are big: for a head 290 units tall, use `unit: 84` to `90` (one palm).
 
@@ -109,6 +117,7 @@ Everything here is worked out from the pose, so it is right in every movement. T
 
 - Outside a real corner with a small round tip, inside a sharp crease. The tip is rounder when the arm bends less.
 - When the forearm points at us there is no corner to see: the outer edge of the upper arm stays straight up to the round end.
+- Less than a third of the forearm in the picture looks like a stub. For the acts the elbow then turns round the line from shoulder to hand (`Act.ELBOW`): the hand stays on its place, the elbow goes out.
 - One or two short lines from the crease towards the corner, only when the arm bends more than about 50 degrees.
 - An arm that is almost straight has no corner and no fold there.
 
@@ -220,6 +229,11 @@ HandRig.between(HandRig.pose("open", slim), pose, 0.5);                         
 - **Pull a joint:** `HandRig.pull(pose, 3, [x, y], { turn: 180 })` brings the tip of the index finger as near to that point as a real hand can. The numbers of the joints are those of `Hand.joint`; x and y are in palms from the wrist, y up. The last part is the same list of settings you give to `HandRig.view`, not its answer.
 - **Something in the hand:** `const h = HandRig.HOLD.mug`, then `Hand.draw(HandRig.pose(h.pose), HandRig.view({ thing: "mug", turn: h.turn, tilt: 10 }))`. The thing stands upright. There is no bag: `hand.js` draws only its handles, the person draws the bag.
 - **"Copy this pose"** on the page gives a line `HandRig {...}`. Everything in it is ready to use: `Hand.draw(o.pose, HandRig.view(o))`.
+- **Eight more shapes**, only in the rig: `call` (thumb and little finger out), `love` (thumb, index and little finger), `promise` (little finger), `beckon` (come here), `together` (two fingers side by side),
+  `offer` (a soft open hand that shows or gives), `softPoint` (points without a hard fist), `looseFist`. From eight sides: `sheets/best-hands.html`, pages 0 and 1.
+  There is no sign with only the index and the little finger: it is an insult in several countries.
+- **Turn a hand over** with `HandRig.turn(viewA, viewB, u)`, never by mixing the numbers of the two views: halfway between palm down and palm up the mixed numbers are nothing at all, and the hand shrinks or flips.
+- **Black dots between two fingers** are tiny holes that the outline fills. Bring the fingers together, or open the hole.
 - **A thumb-up** in the rig has the thumb square on the fist. `Hand.POSES.thumbUp` is the older one, its thumb leans to the fingers.
 
 **Children.** `HandRig.child(age)` gives `size` (next to a grown hand) and `slim`:
@@ -240,3 +254,57 @@ HandRig.between(HandRig.pose("open", slim), pose, 0.5);                         
 
 **Changed a finger in one of these poses?** Then its thumb must be fitted again, for four thicknesses (`THUMBS` in the file): touching, not inside. `HandRig.settle` pushes a thumb out of the fingers, it does not lay it on them.
 Look at all four pages of `sheets/hand-rig.html`.
+
+## 10. The hand goes where you want it (`src/skeleton/reach.js`)
+
+You say where the wrist goes, where the fingers point and where the palm looks. The shoulder, the elbow and the forearm follow.
+
+```js
+const r = Reach.arm(s.pose, "R", "point", u);           // u = 0: not yet, 1 = there. r.pose goes to Flat.person
+Reach.arm(s.pose, "L", { at: [0.3, 0.2, 0.14], point: [0, 0, 1], palm: [0, 1, 0], hand: "wave" });   // your own target
+Reach.arm(s.pose, "R", Reach.between(s.pose, "R", "call", "stop", u));                              // from one target to the next
+```
+
+- **A target** is `[to its own side, to the front, up]` in metres, counted from the middle between the shoulders. So the same numbers are right for both arms and at every turn of the body.
+  `on: "head"` counts from the lips, `on: "floor"` from the spot between the feet.
+- **Ready ones** (`Reach.TARGETS`): hello, stop, point, pointUp, thisWay, offer, shrug, thumbUp, ok, peace, love, beckon, call, listen, think, high, reachOut, shake, guard. Shrug and guard need both arms.
+  Look at them: `sheets/best-hands.html`, pages 2 to 5.
+- **It answers.** `miss` = how many centimetres the hand is short, `held` = how many degrees the wrist was turned back, `wrong` = what a joint says, `say` = all of it in one sentence. Empty is good.
+  Do not draw a target that says something: move it nearer, or turn the hand.
+- **Leave `elbow` out.** Then the elbow looks for the place where all joints are at ease. For a film take `r.target` of the first picture for all others: the elbow never changes its mind, and it is about ten times faster.
+- **On the way** the hand goes round the shoulder, not in a straight line. A straight line between two good arms can go through an arm that no body can make.
+- **An arm that points is long.** With an elbow bent 80 degrees somebody looks unsure; 30 is good. The same for a hand that reaches up.
+- **From the side** a finger that points to its own side points at us, and reads as a fist. Turn the person, or point to the front.
+
+## 11. Wrists and sleeves of whole people (`src/drawing/flat.js`)
+
+Test page: `sheets/wrists.html` (16 pages: bends, turns, every kind of sleeve, a wave). They are also in `tools/check.js`: `wrists-right`, `wrists-left`.
+
+**What a real wrist in a sleeve does.** Measured on photos and films of real hands, and on drawings that were chosen as an example:
+
+| | Real, or the example | Here |
+| --- | --- | --- |
+| wrist, next to the cuff | .76 of its width | .76 |
+| length of the cuff, next to its width | .47 to .60 | .57 |
+| the sleeve behind the cuff | 1.28 to 1.42 as wide as the cuff | 1.43 |
+| its widest place | .28 to .36 of a cuff width behind the cuff | .33 |
+| palm, next to the wrist | 1.8 | 1.8 |
+| fist, next to the wrist | about 2 | 1.8 |
+| bare wrist that shows, next to its width | .3 to .5 | .5 |
+
+- **The cuff belongs to the forearm.** Its edge stays square to it. A cuff that bends with the hand is a pipe, and the hand looks laid on top.
+- **The hand bends in the bare wrist**, the short narrow piece between cuff and hand. Without that piece there is nothing that can bend.
+- **The sleeve is fuller than its cuff** and falls over it with a round shoulder (`PUFF`). One fold line next to the cuff, no more.
+- **The cuff casts a soft shadow** on the skin, and is a bit wider than the wrist on the side of the thumb, so we look into it.
+- **An arm that goes up:** the sleeve slides a little to the elbow. An arm that hangs: a little over the hand. It comes a moment later than the arm.
+- **A sleeve that covers the wrist** (always with a headscarf) does bend along when the hand bends far, with one short fold on the inner side.
+
+| You want | Write in WHO |
+| --- | --- |
+| another kind of cuff | `cuff: "knit"`, `"hoodie"`, `"hem"` (loose, no ribs) |
+| more or less bare wrist | `sleeve: "normal"`, `"long"`, `"pushed"`, or a number: a share of the forearm, plus = over the hand |
+| your own numbers | `cuff: { turn: .2 }`. All of them are explained above `CUFF` in `flat.js` |
+| the same sleeve pulled by hand | the clothes lines: the cuff follows a line that was pulled |
+
+- **Crossed arms:** where one sleeve lies on the other, the line between them is one soft line that ends in a point. No second dark line beside it.
+- Look at a left and a right arm, bent back, straight and to the palm, and at a whole wave: eight pictures in a row show a jump that one picture hides.

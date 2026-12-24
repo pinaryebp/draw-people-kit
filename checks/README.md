@@ -25,16 +25,20 @@ You need Node 22 or newer and Chrome or Chromium. For `--save`, ffmpeg packs the
 
 ## What it checks
 
-**1. 104 pictures**, each compared with its good one in `checks/good/`. Every picture is a sheet with named parts, so the report says which part changed.
+**1. 110 pictures**, each compared with its good one in `checks/good/`. Every picture is a sheet with named parts, so the report says which part changed.
 
 | Pictures | What is in them | Why |
 | --- | --- | --- |
 | `people-turned-000` to `-180` (7) | everybody in `People.cast` at 0, 30, 60, 90, 120, 150 and 180 degrees: the head close by, and the whole person under it | every person from every side. A face is only 50 pixels high in a whole person, so the head is drawn again 3.8 times bigger |
 | `people-turned-left` (1) | the same people turned to the left, each a little further | left is not the mirror of right for hair and clothes |
+| `scarf-half` (1) | the woman with the headscarf, half turned to both sides, with a chest that is not turned away | an arm is just on its way from behind the body to the front: its sleeve may not cut the loose end of the scarf, or shine through it |
 | `feelings-front`, `-half`, `-side` (3) | every feeling of `Face.FEELINGS`, the head close by | |
 | `mouths-front`, `-half`, `-side` (3) | every talking mouth of `Face.MOUTHS`, the head close by | |
 | `moves-...` (11) | all recorded movements of `Moves.list`, two in a picture, at a moment in the middle of the movement | a moment in the middle also moves when the timing changes. The people take turns and stand at other angles, also to the left |
+| `seats-from-the-side` (1) | sitting down, picking up and the curtsey from the side, in light trousers, the hips and thighs close by | the soft shadow under the seat is so faint that nobody misses it in a whole person |
 | `acting-1` to `-8` (8) | 24 gestures of `acting.js`, three in a picture: waving, a hand on the heart or hip, the things a hand holds, walking, and two hands together | |
+| `wrists-right`, `-left` (2) | the wrist in five kinds of sleeve, bent back, straight, to the palm and from the back | a cuff is 10 pixels in a whole person |
+| `reach-right`, `-left` (2) | the hand on every target of `Reach`, the right arm from the front, the left arm half turned | the shapes that only `hand-rig.js` knows, and where the elbow goes |
 | `ink-teyze-1`, `ink-amca-2` ... (60) | every pose of every ink person (`src/ink/`) | a new ink person comes along by itself, once its file is in `SCRIPTS` of `tools/check.js` |
 | `ink-hands-1` to `-3` (3) | every ink hand, and every hand with its thing | |
 | `hands-1` to `-8` (8) | every hand of `Hand.POSES`, 190 pixels each, in the views of `sheets/hand-poses.html` | in a whole person a hand is 20 pixels: a finger must be big to be seen |
@@ -64,7 +68,7 @@ On 23 December 2026 there is 1 left (there were 24 the day before; calmer hands,
 
 | Rule | Where | How much |
 | --- | --- | --- |
-| the whole hand jumps | move "jump", the left hand, at 1.5 s | 40.0 degrees, limit 35 |
+| the whole hand jumps | move "jump", the left hand, at 1.5 s | 38.8 degrees, limit 35 |
 
 No finger joint is outside its limits, and no finger joint or wrist bend jumps.
 
@@ -100,7 +104,7 @@ then the mean of four pixels, up to 1633. The knitting and the hair are full of 
 found that stays quiet for these and still sees an eye that moved. **So: when a new Chrome makes every picture of people change at once and nothing
 in `src/` was touched, it is Chrome.** Look at two of them, then `--save`. That did not happen between Chrome 153 and 159.
 
-The good pictures are WebP without loss: 8.7 MB for all 104. After packing, the browser reads each one back and compares every pixel with what it drew.
+The good pictures are WebP without loss: about 9 MB for all 110. After packing, the browser reads each one back and compares every pixel with what it drew.
 
 ## Weak spots
 

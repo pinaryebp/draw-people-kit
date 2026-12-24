@@ -5,16 +5,18 @@
 //   const canvas = Hand.draw(HandRig.pose("fist"), HandRig.view({ turn: 180 }))        a fist, its palm side to us
 //
 // WHAT YOU CAN ASK
-//   HandRig.pose(name, slim)              a ready pose: every name of Hand.POSES, and thumbUp, claw, three, four. The thumb fits this thickness
+//   HandRig.pose(name, slim)              a ready pose: every name of Hand.POSES, and those of OWN below. The thumb fits this thickness
 //   HandRig.count(n, slim)                counting on the fingers, 0 to 5
 //   HandRig.view({ turn, tilt, roll, bend, sideways, side, slim, age, thing })      from which side we look. Goes into Hand.draw and Hand.image
 //       turn      0 = the back of the hand, 180 = the palm, 90 and -90 = its two edges       tilt = how far from above       roll = turned flat in the picture
 //       bend      the wrist: + towards the palm, - backwards        sideways   the wrist: + towards the thumb, - towards the little finger
 //       side      "R" or "L", as the character would say it. A left hand is the mirror picture of a right one, so all other numbers stay the same
 //       thing     a name of HandRig.HOLD: the hand holds it, upright. turn 0 is then the front of the thing
+//       knuckles  0 not at all, a child .. 0.1 the calm standard .. 1 every bump and line. An old hand: 0.4
 //       slim      -0.8 small child .. 0 thick .. 1 long and slim    age        0 young .. 1 old
-//   HandRig.child(age)                    { slim, size } for a hand of this age in years. size = how long it is next to a grown hand: multiply your scale by it
+//   HandRig.child(age)                    { slim, size, knuckles } for a hand of this age in years. size = how long it is next to a grown hand: multiply your scale by it
 //   HandRig.between(a, b, u)              a halfway pose for a film. Closing: first the fingers, the thumb last. Opening: the thumb goes first
+//   HandRig.turn(viewA, viewB, u)         a view on the way from one to the other, for a film: palm down to palm up, back to front. The hand keeps its form
 //   HandRig.curl(finger, u)               the three joints of one finger, from straight (0) to closed (1). finger: 0 = index .. 3 = little finger
 //   HandRig.curlOf(c, finger)             the other way round: how closed is this finger?
 //   HandRig.pull(pose, joint, [x, y], o)  the pose with this joint as near to the point as a real hand can bring it. joint = its number in Hand.joint:
@@ -40,12 +42,21 @@ const HandRig = (() => {
   const blend = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 
   // ---- READY POSES. They come from hand.js, only these are not there
-  const { fist, open } = Hand.POSES;
+  const { fist, open, point, peace } = Hand.POSES;
   const OWN = {
     thumbUp: { c: fist.c, s: [1, 0, -1, -3], t: thumb([66, 4, 24, -8, -14]) }, // the thumb stands square on the fist
     claw: { c: [[8, 62, 40], [6, 64, 42], [6, 64, 42], [6, 62, 40]], s: [12, 3, -7, -20], t: thumb([56, 26, 34, 24, 30]) },
     three: Hand.count(3),
     four: Hand.count(4),
+    // eight more. That these were missing, and which fingers bend, came out of a look at the Rowan Motion Kit (THIRD-PARTY.md); the numbers fit our short fingers
+    together: { c: [[1, 5, 3], [0, 5, 3], peace.c[2], peace.c[3]], s: [1, 0, -2, -4], t: peace.t }, // index and middle finger side by side: "this way", "you two", a polite point
+    beckon: { c: [[24, 86, 46], ...point.c.slice(1)], s: point.s, t: point.t }, // "come here" with one finger. Rude in several countries of Asia: there the whole hand calls, palm down
+    call: { c: [fist.c[0], fist.c[1], fist.c[2], [2, 6, 4]], s: [2, 0, -3, -26], t: thumb([62, 8, 26, -6, -12]) }, // "call me"
+    love: { c: [[-2, 5, 3], fist.c[1], fist.c[2], [0, 6, 4]], s: [9, 0, -3, -24], t: thumb([60, 14, 30, 0, -6]) }, // "I love you" in American sign language: the thumb is out, or it is another sign
+    promise: { c: [fist.c[0], fist.c[1], fist.c[2], [4, 10, 6]], s: [2, 0, -3, -14], t: fist.t }, // the little finger
+    offer: { c: [[6, 9, 4], [10, 12, 6], [14, 16, 6], [18, 20, 7]], s: [6, 1, -4, -14], t: thumb([44, 20, 34, 6, 4]) }, // a hand that shows, gives or asks: open, not stretched
+    softPoint: { c: [[4, 9, 4], [38, 52, 26], [60, 72, 38], [74, 84, 44]], s: [4, 0, -3, -7], t: thumb([27, 29, 36, 18, 22]) }, // a friendly point, the other fingers hang loose
+    looseFist: { c: [[70, 92, 60], [72, 94, 60], [73, 94, 60], [75, 92, 60]], s: [3, 0, -3, -7], t: thumb([57, 41, -12, 51, 56]) }, // nothing in it, no effort: thinking, a knock, a run
   };
   // A thumb that lies on other fingers needs other angles for thick fingers than for slim ones. Measured for these four thicknesses; between two of them we take the middle.
   // null = the thumb of hand.js. The five numbers are a, b, r, m, i
@@ -55,8 +66,10 @@ const HandRig = (() => {
     point: [[21, 43, -20, 15, 47], [40, 42, -15, 42, 41], null, [35, 26, 31, 52, 55]],
     peace: [[4, 43, -14, 18, 35], [13, 37, 12, 29, 48], null, [17, 22, 42, 48, 55]],
     three: [[-5, 35, 14, 38, 13], [-5, 29, 27, 31, 50], null, [2, 18, 39, 52, 50]],
+    looseFist: [[47, 43, -12, 41, 52], [53, 42, -12, 44, 58], [57, 41, -12, 51, 56], [57, 40, -8, 52, 58]],
     ok: [[34, 16, 37, 12, 18], [32, 21, 36, 17, 20], null, [22, 25, 65, 16, 24]],
   };
+  Object.assign(THUMBS, { beckon: THUMBS.point, together: THUMBS.peace, promise: THUMBS.fist }); // the same fingers lie under the thumb
   function pose(name, slim = 0.55) {
     const p = OWN[name] || Hand.POSES[name];
     if (!p) throw Error(`HandRig does not know the pose "${name}". It knows: ${names().join(", ")}`);
@@ -65,6 +78,8 @@ const HandRig = (() => {
     const k = slim < THICKNESS[1] ? 0 : slim < THICKNESS[2] ? 1 : 2, at = (n) => fitted[n] || numbers(q.t);
     return { ...q, t: thumb(blend(at(k), at(k + 1), within((slim - THICKNESS[k]) / (THICKNESS[k + 1] - THICKNESS[k]), 0, 1))) };
   }
+  // what a target or a pose may give as fingers: a name, a pose, or [a, b, u] for on the way from a to b
+  const shape = (v, slim) => (Array.isArray(v) ? between(shape(v[0], slim), shape(v[1], slim), v[2]) : typeof v === "string" ? pose(v, slim) : v);
   const names = () => [...new Set([...Object.keys(Hand.POSES), ...Object.keys(OWN)])];
   const count = (n, slim) => pose(["fist", "point", "peace", "three", "four", "open"][n], slim);
 
@@ -76,7 +91,7 @@ const HandRig = (() => {
   function child(age) {
     const i = within(YEARS.findIndex((y) => y[0] >= age), 1, YEARS.length - 1), a = YEARS[age > 18 ? YEARS.length - 2 : i - 1], b = YEARS[age > 18 ? YEARS.length - 1 : i];
     const [, size, slim] = blend(a, b, within((age - a[0]) / (b[0] - a[0]), 0, 1));
-    return { size: +size.toFixed(3), slim: +slim.toFixed(3) };
+    return { size: +size.toFixed(3), slim: +slim.toFixed(3), knuckles: age < 13 ? 0 : 0.1 };
   }
 
   // ---- FROM WHICH SIDE WE LOOK. The hand's own directions: x = the thumb side, y = along the fingers, z = the back of the hand
@@ -113,7 +128,7 @@ const HandRig = (() => {
   }
   function view(o = {}) {
     const see = eye(o);
-    return { f: see([0, 1, 0]), d: see([0, 0, 1]), arm: see(forearm(o)), side: o.side || "R", slim: o.slim ?? 0.55, age: o.age ?? 0, ...(o.thing ? { thing: held(o.thing).thing } : {}) };
+    return { f: see([0, 1, 0]), d: see([0, 0, 1]), arm: see(forearm(o)), side: o.side || "R", slim: o.slim ?? 0.55, age: o.age ?? 0, ...(o.knuckles === undefined ? {} : { knuckles: o.knuckles }), ...(o.thing ? { thing: held(o.thing).thing } : {}) };
   }
 
   // ---- THE THUMB STAYS OUT OF THE FINGERS
@@ -190,5 +205,22 @@ const HandRig = (() => {
     return { c, s, t: Hand.mix(a, b, late(closing)).t };
   }
 
-  return { LIMITS, HOLD, names, pose, count, child, view, curl, curlOf, settle, inside, pull, wrist, between };
+  // From one view to the next. The hand turns about one line, so it keeps its form: mixing f and d by their numbers makes a hand that is flat or gone halfway, when the palm turns over
+  function turn(a, b, u) {
+    const three = (v) => { const f = unit(v.f), d = unit(add(v.d, f, -dot(v.d, f))); return [f, d, cross(f, d)]; };
+    const A = three(a), Z = three(b), M = [0, 1, 2].map((i) => [0, 1, 2].map((j) => A.reduce((sum, e, n) => sum + Z[n][i] * e[j], 0)));
+    const g = Math.acos(within((M[0][0] + M[1][1] + M[2][2] - 1) / 2, -1, 1));
+    let line = [M[2][1] - M[1][2], M[0][2] - M[2][0], M[1][0] - M[0][1]];
+    if (g > 179.5 * RAD) { // exactly over: both ways are as long. A lower arm goes the way on which the thumb comes up and to the person, not down and out
+      const k = [0, 1, 2].reduce((best, i) => (M[i][i] > M[best][best] ? i : best), 0), t = mul(A[2], b.side === "L" ? 1 : -1);
+      line = [0, 1, 2].map((i) => (M[i][k] + M[k][i]) / 2 + (i === k ? 1 : 0));
+      if (dot(cross(unit(line), t), [0, 1, -0.5]) < 0) line = mul(line, -1);
+    }
+    const about = (v, x, w) => add(add(mul(v, Math.cos(w)), cross(x, v), Math.sin(w)), x, dot(x, v) * (1 - Math.cos(w)));
+    const x = g < 1e-4 ? [0, 0, 1] : unit(line), P = unit(a.arm), Q = unit(b.arm), h = Math.acos(within(dot(P, Q), -1, 1)), over = cross(P, Q);
+    const number = (k) => (a[k] ?? 0) + ((b[k] ?? 0) - (a[k] ?? 0)) * u;
+    return { ...b, f: about(A[0], x, g * u), d: about(A[1], x, g * u), arm: Math.hypot(...over) < 1e-6 ? (u < 0.5 ? P : Q) : about(P, unit(over), h * u), slim: number("slim"), age: number("age") };
+  }
+
+  return { LIMITS, HOLD, names, pose, shape, count, child, view, turn, curl, curlOf, settle, inside, pull, wrist, between };
 })();

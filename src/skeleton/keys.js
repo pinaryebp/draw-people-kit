@@ -27,7 +27,7 @@ const Keys=(()=>{
 
  // ---- from pose a to pose b, w = 0..1. The bones and the legs glide, and so does every number about the hands. What a hand holds comes from b
  const BONES=new Set(Rig.bones),glide=(p,q,w)=>typeof p==="number"&&typeof q==="number"?p+(q-p)*w:Array.isArray(p)&&Array.isArray(q)&&p.length===q.length?q.map((v,i)=>glide(p[i],v,w)):p&&q&&typeof p==="object"&&typeof q==="object"&&!Array.isArray(q)?Object.fromEntries(Object.entries(q).map(([k,v])=>[k,glide(p[k],v,w)])):q;
- function mixPose(a,b,w){const o=Rig.blend(a,b,w);for(const k in o)if(!BONES.has(k)){if(b[k]===undefined)delete o[k];else o[k]=k==="Hold"?b[k]:glide(a[k],b[k],w);}return o;}
+ function mixPose(a,b,w){const o=Rig.blend(a,b,w);for(const k in o)if(!BONES.has(k)&&k!=="Elbow"){if(b[k]===undefined)delete o[k];else o[k]=k==="Hold"?b[k]:glide(a[k],b[k],w);}return o;}
 
  // ---- somebody walks in and stands, then recorded moves: [[seconds after they stand, "wave hello", { arm: "L" }], ...]. more = look, mood, hold ... for the whole time
  // The two parts change over when the last foot is down. A walk ends with the feet a little apart, one before the other, and a move begins with them side by side:
@@ -74,8 +74,8 @@ const Keys=(()=>{
   return{...go,missed,at(t){const s=go.at(t);if(t<=K[0].t&&all[0].free)return s;
    let i=0;while(i+1<K.length&&t>=K[i+1].t)i++;const j=Math.min(i+1,K.length-1),A=all[i],B=all[j],u=i===j?1:t<=K[i].t?0:EASE[K[j].how]((t-K[i].t)/(K[j].t-K[i].t)),on=mix(A.free?0:1,B.free?0:1,u);if(on<=0)return s;
    const zero=v=>v.free?START:v,a=zero(A),b=zero(B),v=Object.fromEntries(["hips","back","head"].map(n=>[n,mixV(a[n],b[n],u)])),pose=body(s.pose,v);
-   pose.Hips={...pose.Hips,move:[v.hips[0],s.pose.Hips.move[1]+v.hips[2],v.hips[1]]};pose.Open={...s.pose.Open};
-   for(const n of["L","R"]){const plan={upper:s.pose["UpperArm."+n].go,fore:s.pose["Forearm."+n].go},p=arms[i]?.[n],q=arms[j]?.[n];if(!p&&!q)continue;const w=mix(p?1:0,q?1:0,u);
+   pose.Hips={...pose.Hips,move:[v.hips[0],s.pose.Hips.move[1]+v.hips[2],v.hips[1]]};pose.Open={...s.pose.Open};if(s.pose.Elbow)pose.Elbow={...s.pose.Elbow};
+   for(const n of["L","R"]){const plan={upper:s.pose["UpperArm."+n].go,fore:s.pose["Forearm."+n].go},p=arms[i]?.[n],q=arms[j]?.[n];if(!p&&!q)continue;const w=mix(p?1:0,q?1:0,u);if(pose.Elbow)pose.Elbow[n]=Rig.elbows(pose.Elbow,null,w)[n]; // an arm of your own keys does not take the elbow turn of the act with it
     pose["UpperArm."+n]={go:mixV((p||plan).upper,(q||plan).upper,u)};pose["Forearm."+n]={go:mixV((p||plan).fore,(q||plan).fore,u)};pose["Hand."+n]={go:mixV(s.pose["Hand."+n].go,[0,0,0],w)};pose.Open[n]=mix(s.pose.Open?.[n]||0,mix(a.open,b.open,u),w);}
    // the feet: from where they stood before the first key with a foot
    const mine=v=>v.foot&&!v.free?1:0,w=first<0?0:mix(i>=first?mine(A):0,j>=first?mine(B):0,u);

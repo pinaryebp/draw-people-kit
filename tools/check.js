@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The drawing alarm: warns when a drawing changed by accident. Run it after every change in src/.
 //
-//   node tools/check.js            draws 84 fixed pictures and compares them with the saved good ones in checks/good/,
+//   node tools/check.js            draws 110 fixed pictures and compares them with the saved good ones in checks/good/,
 //                                  then checks the hands as numbers. Ends with 0 = all the same, 1 = something changed,
 //                                  2 = it could not check (no Chrome, a good picture is missing)
 //   node tools/check.js --save     the new look is right: save it as the good one. LOOK at checks/changed/ first
@@ -20,7 +20,7 @@ const fs = require("fs"), os = require("os"), path = require("path");
 
 const ROOT = path.resolve(__dirname, ".."), GOOD = path.join(ROOT, "checks", "good"), CHANGED = path.join(ROOT, "checks", "changed");
 const NUMBERS = path.join(GOOD, "hands.json"), SETTINGS = path.join(GOOD, "settings.json"), KNOWN = path.join(ROOT, "checks", "known-hand-cases.json");
-const SCRIPTS = ["skeleton/rig-data.js", "skeleton/rig.js", "skeleton/acting.js", "skeleton/moves-data.js", "skeleton/moves.js", "drawing/face.js", "drawing/engine.js", "drawing/hand.js", "drawing/flat.js", "drawing/people.js", "ink/ink.js", "ink/teyze.js", "ink/nephew.js", "ink/amca.js", "ink/simitci.js", "ink/abuelo.js", "ink/genckiz.js", "ink/granny.js", "ink/kid.js", "ink/dede.js", "ink/cayci.js", "ink/dondurmaci.js", "ink/delikanli.js", "ink/tintero.js", "ink/redhead.js", "ink/chef.js", "ink/boss.js", "ink/bigman.js", "ink/jogger.js", "ink/bluehair.js", "ink/dona.js"];
+const SCRIPTS = ["skeleton/rig-data.js", "skeleton/rig.js", "skeleton/acting.js", "skeleton/moves-data.js", "skeleton/moves.js", "skeleton/joints.js", "skeleton/reach.js", "drawing/face.js", "drawing/engine.js", "drawing/hand.js", "drawing/hand-rig.js", "drawing/flat.js", "drawing/people.js", "ink/ink.js", "ink/teyze.js", "ink/nephew.js", "ink/amca.js", "ink/simitci.js", "ink/abuelo.js", "ink/genckiz.js", "ink/granny.js", "ink/kid.js", "ink/dede.js", "ink/cayci.js", "ink/dondurmaci.js", "ink/delikanli.js", "ink/tintero.js", "ink/redhead.js", "ink/chef.js", "ink/boss.js", "ink/bigman.js", "ink/jogger.js", "ink/bluehair.js", "ink/dona.js"];
 
 // ---- the thresholds. How they were chosen: checks/README.md, "What was measured"
 const LOOK = {
@@ -77,6 +77,12 @@ function inPage(LOOK, HANDS, LIMITS) {
   });
   for (let i = 0; i < moving.length; i += 2) { const two = moving.slice(i, i + 2);
     pictures.push({ name: "moves-" + two.map((m) => m.name.replace(/ /g, "-")).join("+"), title: "the movements " + two.map((m) => `"${m.name}"`).join(" and "), w: 260 * two.length, h: H, floor: FLOOR, zones: zones(two.map((m) => m.name), 260), draw: () => two.map((m, j) => m.draw(row(two.length, 260)[j], "m" + j)).join("") }); }
+  // the hips and thighs close by, from the side, in light trousers: the soft shadow under the seat is so faint that it can go missing without anybody seeing it in a whole person
+  const SEATS = [["sit down", 90], ["pick up", 90], ["curtsey", 75], ["sit down", -90]], CLOSE = 520;
+  pictures.push({ name: "seats-from-the-side", title: "the seat and the thighs close by, from the side", w: 260 * SEATS.length, h: 260, zones: zones(SEATS.map(([n, turn]) => `${n}, turned ${turn}`), 260, 260),
+    draw: () => SEATS.map(([n, turn], i) => { const who = { ...cast[WHO[i]], trousers: "#cdb58f" }, m = Moves.list.find((q) => q.name === n), s = { ...Moves.play({ move: n, size: who.tall, face: turn, stay: true, start: .6 }, m.seconds + 3).at(.6 + m.seconds * WHEN[n]), x: 0, z: 0 };
+      const x = row(SEATS.length, 260)[i], floor = 2000, k = CLOSE * who.tall, eye = { y: floor - 1.2 * k, far: 7 }, J = Flat.parts(who, { x, y: floor, size: k, turn: s.turn, pose: s.pose, face: s.face, id: "sp" + i, eye }).joints, mid = [0, 1].map((c) => (J["hip-left"][c] + J["knee-left"][c]) / 2);
+      return `<svg x="${260 * i}" y="0" width="260" height="260" viewBox="${mid[0] - 130} ${mid[1] - 130} 260 260">${person(who, s, x, "s" + i, floor, CLOSE, { hands: false })}</svg>`; }).join("") });
   // 3. the gestures of acting.js and the things somebody holds, three in a picture, while the hand is on its way or up
   const ACTS = [
     ["wave", { act: [[.5, "wave", { arm: "R" }]] }, 1.55, 0], ["small wave", { act: [[.5, "smallwave", { arm: "L" }]] }, 1.3, 30], ["hand on the heart", { act: [[.5, "heart", { arm: "R" }]] }, 1.2, -30],
@@ -91,10 +97,27 @@ function inPage(LOOK, HANDS, LIMITS) {
   for (let i = 0; i < ACTS.length; i += 3) { const three = ACTS.slice(i, i + 3);
     pictures.push({ name: "acting-" + (i / 3 + 1), title: "the gestures " + three.map((a) => `"${a[0]}"`).join(", "), w: 190 * three.length, h: H, floor: FLOOR, zones: zones(three.map((a) => a[0]), 190),
       draw: () => three.map(([, plan, t, turn, stay], j) => { const who = cast[WHO[(i + j) % WHO.length]], s = acting(who, plan, 4, turn).at(t); return person(who, stay ? { ...s, x: 0, z: 0 } : s, row(three.length, 190)[j], "a" + j); }).join("") }); }
+  // the wrists close by, in every kind of sleeve: the forearm stands up and the hand is bent to its back, straight and to its palm, a right arm and a left arm
+  const SLEEVES = [["knitted", {}], ["smooth", { knit: "none" }], ["loose with a hem", { knit: "none", cuff: "hem" }], ["long", { sleeve: "long" }], ["pushed up", { sleeve: "pushed" }]], BENDS = [["bent back", 40, 0, "open"], ["straight", 0, 0, "fist"], ["bent to the palm", -45, -60, "open"], ["from the back", -20, 180, "fist"]];
+  for (const side of ["R", "L"]) pictures.push({ name: `wrists-${side === "R" ? "right" : "left"}`, title: `the ${side === "R" ? "right" : "left"} wrist in its sleeve`, w: 170 * BENDS.length, h: 170 * SLEEVES.length,
+    zones: SLEEVES.flatMap(([a], i) => BENDS.map(([b], j) => ({ name: `${a}, ${b}`, box: [170 * j, 170 * i, 170, 170] }))),
+    draw: () => SLEEVES.flatMap(([, more], i) => BENDS.map(([, b, turn, hand], j) => { const who = { ...cast[WHO[(i + (side === "L" ? 3 : 0)) % WHO.length]], ...more }, q = b * R, x = 1000, floor = 2000, k = 1080, s = acting(who, {}, 3, side === "L" ? -turn : turn).at(1);
+      const pose = Reach.arm(s.pose, side, { at: [.27, .26, .06], elbow: [.1, -.25, -1], point: [0, -Math.sin(q), Math.cos(q)], palm: [0, Math.cos(q), Math.sin(q)], hand }).pose, o = { x, y: floor, size: k, turn: s.turn, pose, face: s.face, id: `w${side}${i}${j}`, sharp: 1.6 };
+      const c = Flat.parts(who, { ...o, id: o.id + "q", hands: false }).joints[side === "L" ? "wrist-left" : "wrist-right"];
+      return `<svg x="${170 * j}" y="${170 * i}" width="170" height="170" viewBox="${c[0] - 95} ${c[1] - 95} 190 190">${Flat.person(who, o)}</svg>`; })).join("") });
+  // every target of Reach, cut at the hips: the right arm from the front, the left arm half turned. A shrug and two fists take both arms
+  const AIMS = Object.keys(Reach.TARGETS), TWICE = ["shrug", "guard"], AW = 200;
+  for (const [side, turn] of [["R", 0], ["L", -40]]) pictures.push({ name: `reach-${side === "R" ? "right" : "left"}`, title: `the ${side === "R" ? "right" : "left"} hand on every target of Reach`, w: AW * 7, h: AW * Math.ceil(AIMS.length / 7),
+    zones: AIMS.map((name, i) => ({ name, box: [AW * (i % 7), AW * Math.floor(i / 7), AW, AW] })),
+    draw: () => AIMS.map((name, i) => { const who = cast[WHO[i % WHO.length]], floor = 1000, k = 132, s = acting(who, {}, 3, turn).at(1), pose = (TWICE.includes(name) ? ["L", "R"] : [side]).reduce((q, one) => Reach.arm(q, one, name).pose, s.pose);
+      return `<svg x="${AW * (i % 7)}" y="${AW * Math.floor(i / 7)}" width="${AW}" height="${AW}" viewBox="400 ${floor - 290} 200 200">${person(who, { ...s, pose }, 500, "r" + side + i, floor, k)}</svg>`; }).join("") });
   // the same people turned to the left, and every feeling and every talking mouth close by: the front, a half turn, the side
   pictures.push({ name: "people-turned-left", title: "all the people, turned to the left, each a little further", w: 220 * WHO.length, h: 250 + H, floor: 250 + FLOOR,
     zones: [...WHO.map((k, i) => ({ name: `the head of ${cast[k].name}`, box: [i * 220, 0, 220, 250] })), ...WHO.map((k, i) => ({ name: cast[k].name, box: [i * 220, 250, 220, H] }))],
     draw: () => WHO.map((k, i) => { const s = acting(cast[k], { tune: { seed: i + 2 } }, 4, -(i + 1) * 180 / (WHO.length + 1)).at(1), x = row(WHO.length, 220)[i]; return head(cast[k], s, x, "h" + i) + person(cast[k], s, x, "p" + i, 250 + FLOOR); }).join("") });
+  // a scarf that hangs over the arm: the sleeve must not cut its end off, or shine through it. rest: 0 = the chest is not turned to one side, then an arm is just on its way from behind the body to the front
+  pictures.push({ name: "scarf-half", title: "the scarf, half turned to both sides", w: 440, h: H, floor: FLOOR, zones: zones(["to the left", "to the right"], 220),
+    draw: () => [-30, 30].map((turn, i) => person(cast.scarf, acting(cast.scarf, { rest: 0 }, 4, turn).at(1), row(2, 220)[i], "s" + i)).join("") });
   const faces = (name, title, names, face) => [0, 40, -90].forEach((turn, a) => pictures.push({ name: `${name}-${["front", "half", "side"][a]}`, title: `${title}, ${["from the front", "half turned", "from the side"][a]}`, w: 220 * names.length, h: 250, zones: zones(names, 220, 250),
     draw: () => names.map((n, i) => { const who = cast[WHO[(i + a) % WHO.length]], s = acting(who, {}, 4, turn).at(1); return head(who, { ...s, turn, face: face(n, s.face) }, row(names.length, 220)[i], "f" + i); }).join("") }));
   faces("feelings", "every feeling", Object.keys(Face.FEELINGS), (n) => Face.feeling(n));
@@ -301,7 +324,7 @@ const keyOf = (name, f) => [f.rule, name, f.side, f.kind || ""].join("|");
   if (!chrome || spawnSync(chrome, ["--version"]).status !== 0) stop(`Chrome was not found${process.env.CHROME ? " at CHROME=" + process.env.CHROME : ""}.`, "Nothing was checked. Install Chrome or Chromium, or say where it is: CHROME=/path/to/chrome node tools/check.js");
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "draw-people-check-page-")), page = path.join(work, "check.html"), browsers = [];
-  fs.writeFileSync(page, `<!doctype html><meta charset=utf-8><title>check</title>${SCRIPTS.map((s) => `<script src="file://${path.join(ROOT, "src", s)}"></script>`).join("")}<script>const CHECK = Rig.ready.then(() => (${inPage})(${JSON.stringify(LOOK)}, ${JSON.stringify(HANDS)}, ${JSON.stringify(LIMITS)}));</script>`);
+  fs.writeFileSync(page, `<!doctype html><meta charset=utf-8><title>check</title>${SCRIPTS.map((s) => `<script src="file://${path.join(ROOT, "src", s)}"></script>`).join("")}<script>const OWN = new Set(Object.getOwnPropertyNames(window)), CHECK = Rig.ready.then(() => (${inPage})(${JSON.stringify(LOOK)}, ${JSON.stringify(HANDS)}, ${JSON.stringify(LIMITS)}));</script>`);
   const tidy = async () => { await Promise.all(browsers.map((b) => b.close().catch(() => {}))); fs.rmSync(work, { recursive: true, force: true }); };
   let code = 0;
   try {
@@ -343,6 +366,8 @@ const keyOf = (name, f) => [f.rule, name, f.side, f.kind || ""].join("|");
         } else counted.push(await b.evaluate(`CHECK.then((c) => c.hands(${JSON.stringify(job.movement.name)}))`).catch((e) => ({ name: job.movement.name, broken: e.message })));
         mine[1] = Date.now() - mine[1];
       } }));
+    // a const that was forgotten in src/ makes a name for the whole page: the drawing looks right, and somebody else's page with the same name breaks
+    const loose = [...new Set((await Promise.all(browsers.map((b) => b.evaluate("Object.getOwnPropertyNames(window).filter((n) => !OWN.has(n))")))).flat())];
     if (opt.times) for (const [job, ms, i] of took) say(`  browser ${i + 1}  ${(ms / 1000).toFixed(1).padStart(5)} s  ${(job.picture || job.movement).name}`);
     seen.sort((a, b) => a.name.localeCompare(b.name)); counted.sort((a, b) => all.movements.findIndex((m) => m.name === a.name) - all.movements.findIndex((m) => m.name === b.name));
 
@@ -418,6 +443,7 @@ const keyOf = (name, f) => [f.rule, name, f.side, f.kind || ""].join("|");
     }
     for (const p of missing) say(`  NO GOOD PICTURE  ${p.name}: ${rel(path.join(GOOD, p.name + ".webp"))} is not there. The picture of now: ${rel(put(p.name + ".now.png", p.png))}`);
     for (const p of brokenLook) say(`  NOT DRAWN  ${p.name}: ${p.title}\n           the drawing code stopped: ${p.broken}`);
+    if (loose.length) say(`  LOOSE NAMES  the drawing code wrote to ${loose.map((n) => `"${n}"`).join(", ")} for the whole page. Look in src/ for ${loose.map((n) => n + "=").join(" or ")} without const or let in front`);
     for (const f of stale) say(`  LEFT OVER  ${rel(path.join(GOOD, f))} belongs to no picture any more (--save takes it away)`);
 
     say(`${line}\nHANDS AS NUMBERS   ${counted.length - moved.length - noNumbers.length - brokenHands.length} movements the same as saved` + (moved.length ? `, ${moved.length} CHANGED` : "") + (noNumbers.length ? `, ${noNumbers.length} WITHOUT SAVED NUMBERS` : "") + (brokenHands.length ? `, ${brokenHands.length} COULD NOT BE DRAWN` : ""));
@@ -433,7 +459,7 @@ const keyOf = (name, f) => [f.rule, name, f.side, f.kind || ""].join("|");
     if (old.length) { say(`  Known cases, written down in ${rel(KNOWN)}. Nobody has fixed them yet:`); for (const f of old) say(`    known  ${f.name}, ${words(f)}`); }
     for (const c of gone) say(`  FIXED?  "${c.where}" no longer breaks its rule (${c.says}). Take it out of ${rel(KNOWN)}.`);
 
-    const wrong = changed.length + moved.length + rewritten.length + fresh.length + worse.length + brokenLook.length + brokenHands.length, unready = missing.length + noNumbers.length + (wasSet ? 0 : 1);
+    const wrong = loose.length + changed.length + moved.length + rewritten.length + fresh.length + worse.length + brokenLook.length + brokenHands.length, unready = missing.length + noNumbers.length + (wasSet ? 0 : 1);
     say(line);
     if (!wrong && !unready) say(`ALL THE SAME. No drawing changed${old.length ? `. (${plural(old.length, "known hand case")} still open, see above.)` : "."}\n`);
     else {

@@ -18,7 +18,8 @@ Two engines that know nothing of each other, and one small file on top that make
 - Recorded movements: `moves-data.js` and `moves.js` right after `acting.js`.
 - Movements put together or made yourself: `keys.js` after those (after `acting.js` when you do not use `Keys.walkThen`).
 - Somebody talks: `talk.js`, then the words `tools/talk.js` made, before `face.js`.
-- `joints.js` is only for checks.
+- A hand that must go to a place: `joints.js` and `reach.js` after `rig.js`, and `hand-rig.js` after `hand.js`.
+- `joints.js` is otherwise only for checks.
 
 **Close by behind a table**, no skeleton: `engine.js`, `hand.js`, `face.js`, then `jumper.js`, `motion.js`.
 
@@ -41,3 +42,7 @@ const canvas = Hand.draw(HandRig.pose("fist"), HandRig.view({ turn: 180 }));    
 ```
 
 `await Engine.picture(svg)` turns a drawing with hands into a picture. Never use your own `new Image()`: a hand can be missing without an error.
+
+## A line in another shape, without touching the drawing code
+
+`portrait.points` of a Friend (or `Face.house.points`, for everybody) moves single points of the drawing: `{ all: { "sleeve.1": [6, 0], "mouth.3": [0, 2] }, side: { "face.6": [-4, 0] } }`. The names, how many points each line has and how far they go (`Face.roomOf`): `Face.LINES` in `drawing/face.js`. `all` counts from every angle, `front`, `half`, `side` and (clothes only) `back` count from that side alone. An outline (`view: 1`) has other points from every side, so it never goes in `all`. `"sleeve.2.5": [4, 0]` = an added point between 2 and 3, `"sleeve.2": 0` = point 2 is no dot any more, the line runs past it. The outlines of the head (`view: 1`: face, hair, beard, neck) are other points from every side, so theirs stand under `front`, `half` or `side`. The lines with `body: 1` are clothes, drawn by `drawing/flat.js`: their two numbers are [away from the middle, along the limb], so they go along in every movement. A drawing may get other numbers for its points at any time; only when it gets more or fewer points, its line in `LINES` must get the same number (`face.js` says so when it is loaded). `Face.pointsOf` reads them, `Face.cleanPoints` cleans them, `Flat.person(who, { ..., points: [] })` fills that list with where every point is now. The app writes them with the finger: [app/README.md](../app/README.md).

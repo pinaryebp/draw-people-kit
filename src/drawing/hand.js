@@ -8,6 +8,7 @@
 // VIEW = { f, d, side, age, slim, ... }   picture directions: x right, y UP, z towards us
 //   f     where the fingers point          d  where the BACK of the hand faces
 //   side  "L" or "R": whose left or right, as the character would say it
+//   knuckles  how much they show: 0 = a smooth child's hand, .1 = the calm standard, 1 = every bump, spot and line. Left out: a little more with age
 //   age   0 young .. 1 old                 slim  0 thick cartoon fingers .. 1 long slim fingers
 //
 // Inside, a hand is built as a left hand: x = thumb side, y = along the fingers, z = back of the hand.
@@ -171,6 +172,8 @@ const Hand = (() => {
   //   px    size of the canvas in pixels        half  how much is visible: half the side, in palms
   //   centre [x, y] what is in the middle, in palms from the wrist
   //   arm   direction from the wrist back to the elbow; armLength = how much bare forearm to draw
+  //   bone  the wrist bone: a small soft bump on the side of the little finger. 0 = none (a child), .6 = the standard, 1 = as in a photo
+  //   cuff  the rim of a sleeve, for its soft shadow on the wrist: { way: the direction the opening looks in, at: how far from the wrist, wide, dark: 0..1 }, in palms
   //   unit + line: how many drawing units one palm is, and how thick the outline is in those units
   const USUAL = { f: [0, 1, 0], d: [0, 0, 1], ...DEFAULT, arm: null, armLength: 0.75, half: 1.9, centre: [0, 0.55], px: 640, unit: 60, line: 3, colours: {} };
   // a ball round the joints of one finger: [x, y, z, radius]
@@ -182,8 +185,9 @@ const Hand = (() => {
   function values(pose, view) {
     const o = { ...USUAL, ...view }, [x, y, z] = axes(o), { P, N } = bones(pose, o.age, o.slim), k = { ...COLOURS, ...o.colours }, arm = o.arm && unit(o.arm);
     return {
-      P: ["4f", P.flat()], N: ["3f", N.flat()], F: ["4f", [0, 4, 8, 12, 16].flatMap((i) => around(P.slice(i, i + 4)))], M: ["mat3", [...x, ...y, ...z]], C: ["2f", o.centre], H: ["1f", o.half], age: ["1f", o.age],
+      P: ["4f", P.flat()], N: ["3f", N.flat()], F: ["4f", [0, 4, 8, 12, 16].flatMap((i) => around(P.slice(i, i + 4)))], M: ["mat3", [...x, ...y, ...z]], C: ["2f", o.centre], H: ["1f", o.half], age: ["1f", o.age], kn: ["1f", o.knuckles ?? Math.min(1, 0.1 + 0.6 * o.age)], wb: ["1f", o.bone ?? (o.knuckles === 0 ? 0 : 0.6)],
       A: ["3f", arm ? [x, y, z].map((v) => dot(arm, v) * o.armLength) : [0, -1.4, 0]],
+      W: ["4f", o.cuff && arm ? [...[x, y, z].map((v) => dot(o.cuff.way, v)), dot(arm, o.cuff.way) * o.cuff.at] : [0, 1, 0, -9]], WS: ["2f", o.cuff && arm ? [o.cuff.wide, o.cuff.dark] : [1, 0]],
       LD: ["3f", unit([-0.45, 0.62, 0.64])], ...held(pose, o),
       cS: ["3f", hex(k.skin)], cD: ["3f", hex(k.dark)], cL: ["3f", hex(k.light)], cR: ["3f", hex(k.red)], cI: ["3f", hex(k.ink)],
     };
@@ -192,10 +196,11 @@ const Hand = (() => {
     const o = { ...USUAL, ...view }, k = { ...COLOURS, ...o.colours };
     engine = Engine.ready(engine, SURFACE, INK);
     engine.surface(o.px, values(pose, o));
-    const perUnit = o.px / (2 * o.half * o.unit), line = hex(k.line), ink = hex(k.ink), soft = (1 - o.age) * 0.55;
+    const perUnit = o.px / (2 * o.half * o.unit), line = hex(k.line), ink = hex(k.ink), soft = (1 - o.age) * 0.55, calm = 1 - (o.knuckles ?? Math.min(1, 0.1 + 0.6 * o.age)), dark = hex(k.dark);
+    // the lines inside the hand: calm = thinner and lighter than the outline, a darker skin tone
     engine.ink({
-      R: ["1f", (o.line / 2) * perUnit], Ri: ["1f", o.line * (0.33 + 0.09 * o.age) * perUnit], U: ["1f", (2 * o.half) / o.px],
-      K: ["3f", line], KT: ["3f", o.thing ? hex(thingOf(o.thing).side).map((v) => v * 0.42) : line], K2: ["3f", line.map((v, i) => v + (ink[i] - v) * soft)],
+      R: ["1f", (o.line / 2) * perUnit], Ri: ["1f", o.line * (0.33 + 0.09 * o.age - 0.05 * calm) * perUnit], Q: ["1f", calm], U: ["1f", (2 * o.half) / o.px],
+      K: ["3f", line], KT: ["3f", o.thing ? hex(thingOf(o.thing).side).map((v) => v * 0.42) : line], K2: ["3f", line.map((v, i) => { const w = v + (ink[i] - v) * soft; return w + (dark[i] * 0.8 - w) * 0.4 * calm; })],
     });
     return engine.canvas;
   }
@@ -329,7 +334,11 @@ uniform float H;
 uniform vec3 cS,cD,cL,cR,cI;
 uniform vec3 LD;
 uniform vec3 A;
+uniform vec4 W;  // the rim of a sleeve: the direction it looks in, and how far it lies from the wrist (to the elbow)
+uniform vec2 WS; // its shadow on the skin: how far, how dark
 uniform float age;
+uniform float wb; // the wrist bone
+uniform float kn; // how much the knuckles show: 0 = not at all, 1 = every bump, spot and line
 uniform float hk,hr,hg;
 uniform vec2 ho;
 uniform vec3 hc,hs,hA,hB;
@@ -371,23 +380,27 @@ float palm(vec3 p) {
     d=sm(d,rc(p,vec3(m.x*.5,.12,-.01+.012*(1.-age)),m+vec3(0,-.03+.012*(1.-age),-.03+.004*(1.-age)),.165+.012*(1.-age),P[i*4].w*mix(1.,.97,1.-age)-.004),.10);
   }
   d=sm(d,rc(p,vec3(.30,.94,-.075),vec3(-.28,.85,-.09),.095,.085),.08);
-  d=sm(d,el(p,vec3(-.25,.42,-.10),vec3(.17,.36,.15)),.12);
+  d=sm(d,el(p,vec3(-.25,.42,-.10),vec3(.17,.36,.15)),mix(.24,.12,kn));
   vec3 a=P[16].xyz,b=P[17].xyz;
-  d=sm(d,rc(p,a+vec3(0,0,-.03),mix(a,b,.80),.175,P[17].w*.84),.15);
+  d=sm(d,rc(p,a+vec3(0,0,-.03),mix(a,b,.80),.175,P[17].w*.84),mix(.28,.15,kn));
   d=sm(d,el(p,mix(a,b,.36)+vec3(-.05,.0,-.06),vec3(.17,.24,.16)),.10);
   float w=1.-age;
   for(int i=0;i<3;i++) {
     float r1=P[i*4].w,r2=P[i*4+4].w,st=smoothstep(.35,.95,.5*(normalize(P[i*4+1].xyz-P[i*4].xyz).y+normalize(P[i*4+5].xyz-P[i*4+4].xyz).y));
     for(int j=0;j<3;j++) {
       float u=j==0?-.20:j==1?-.02:.15;
-      vec3 a1=mix(P[i*4].xyz,P[i*4+1].xyz,u)-N[i*3]*mix(.012,.055,w),b1=mix(P[i*4+4].xyz,P[i*4+5].xyz,u)-N[i*3+3]*mix(.012,.055,w);
-      float g=(j==0?.86:j==1?.80:.66)*w*mix(j==0?.8:.45,1.,st);
-      d=sm(d,rc(p,a1,b1,r1*g+.002,r2*g+.002),mix(.025,.10,st));
+      // calm: over bent fingers the skin fills the valleys between the knuckles, so a fist has one soft ridge
+      float full=j<2?(1.-kn)*(1.-st):0.,deep=mix(mix(.012,.055,w),.008,full);
+      vec3 a1=mix(P[i*4].xyz,P[i*4+1].xyz,u)-N[i*3]*deep,b1=mix(P[i*4+4].xyz,P[i*4+5].xyz,u)-N[i*3+3]*deep;
+      float g=mix((j==0?.86:j==1?.80:.66)*w*mix(j==0?.8:.45,1.,st),.90,full);
+      d=sm(d,rc(p,a1,b1,r1*g+.002,r2*g+.002),mix(mix(.025,.10,st),.15,full));
     }
   }
   d=sm(d,rc(p,P[0].xyz+vec3(.02,-.20,-.07),mix(P[16].xyz,P[17].xyz,.62),.07,.08),.15);
   vec3 q=p*vec3(1,1,1.22),fa=A*vec3(1,1,1.22);
   d=sm(d,rc(q,fa,vec3(0,.05,0),.262+.022*w,.24+.02*w)/1.15,.19);
+  // the wrist bone: it belongs to the forearm, on the back of the little finger side
+  if(wb>0.)d=sm(d,length(p-normalize(A+vec3(0,-1e-5,0))*.17-vec3(-.205,0,.035))-.045-.055*wb,.10);
   return d;
 }
 // one finger: joined to the palm only by its first bone, so it can fold onto the palm without melting
@@ -408,6 +421,11 @@ float fing(vec3 p,int f,float pl) {
   if(age>.3) {
     B=sm(B,length(p-b-N[n]*.016*age)-rb*mix(.40,1.,age),.05);
     B=sm(B,length(p-mix(a,b,.55)+N[n]*.03)-P[i].w*mix(.25,.93,age),.08);
+  }
+  // calm: the hollow inside a folded finger is filled, so from the side we see one round shape and not a hole full of small lines
+  if(kn<1.&&f<4) {
+    float in1=smoothstep(.55,.32,length(d-mix(a,b,.5))/(length(b-a)+length(c-b)+length(d-c)));
+    if(in1>0.)B=sm(B,rc(p,(a+b+b+c+c+d)/6.,mix(a,d,.5),ra*.98*in1*(1.-kn),ra*.92*in1*(1.-kn)),.10);
   }
   B=sm(B,length(p-mix(c,d,.55)+N[n+2]*.022)-rc_*mix(.62,.90,age),.06);
   return min(A,B);
@@ -531,9 +549,31 @@ void main() {
     ao=clamp(1.-s*3.2,0.,1.);
   }
   float l=dot(nv,LD);
+  if(kn<1.&&r.y<6.5) {
+    // calm: the back and the palm take their light from one plain round form, so there are no spots between the knuckles, only one shadow side
+    float flatly=(1.-kn)*(1.-smoothstep(.0,.07,palm(p)-r.x))*(1.-smoothstep(.95,1.15,p.y))*smoothstep(-.42,-.08,p.y);
+    vec3 o=vec3(p.x+.01,max(p.y-.48,0.),p.z+.04)/vec3(.21,.52,.058);
+    float inner=smoothstep(.34,.20,abs(p.x)),flatOn=dot(M*vec3(0,0,p.z<-.04?-1.:1.),LD); // the middle of the palm is as light as a flat palm
+    l=mix(l,max(max(l,dot(M*normalize(o),LD)),mix(-1.,flatOn+.04,inner)),flatly);
+    ao=mix(ao,1.,flatly);
+  }
+  if(r.y<6.5&&r.y>.5)ao=mix(ao,1.,.65*(1.-kn));
   float sh=smoothstep(.02,.14,l)*smoothstep(mix(.18,.35,age),mix(.5,.62,age),ao);
+  // calm: the round thumb has a soft pale shadow, not a dark patch
+  float soft5=(1.-kn)*step(4.5,r.y)*step(r.y,5.5);
+  sh=mix(sh,mix(.45,1.,smoothstep(-.35,.40,l)),soft5);
+  // calm: the fingers have a paler and softer shadow side than the palm, and the edge of a shadow is never jagged
+  if(r.y<4.5)sh=mix(sh,mix(r.y>.5?.40:0.,1.,smoothstep(-.10,.24,l)),1.-kn);
   vec3 c=mix(cD,cS,sh);
   c=mix(c,cL,smoothstep(mix(.72,.80,age),mix(.98,.93,age),l)*mix(.34,.55,age));
+  // calm: the back of a fist has three short soft folds between the fingers, from its front edge and ending in a point. Not over the knuckles, and a child has none
+  if(kn>0.&&kn<1.&&r.y<4.5)for(int i=0;i<3;i++) {
+    vec3 a=P[i*4].xyz,b=P[i*4+4].xyz,m=(a+b)*.5,x=normalize(b-a);
+    float bent=smoothstep(.70,.30,max(normalize(P[i*4+1].xyz-a).y,normalize(P[i*4+5].xyz-b).y)),v=(m.y+.10-p.y)/(i==1?.27:.22);
+    if(bent<=0.||v>1.||p.z<m.z-.02)continue;
+    float w=.013*(1.-max(v,0.)),side=abs(dot(p-m,x)+.03*v*v);
+    c=mix(c,mix(cD,cR,.35),.75*bent*smoothstep(0.,.1,kn)*smoothstep(w+.009,w,side)*smoothstep(1.,.6,v));
+  }
   if(r.y>6.5) {
     // the second hand on the same thing: the thing only hides what is behind it, it is not drawn twice
     if(hg>.5) {
@@ -566,7 +606,12 @@ void main() {
     oG=vec4(nv,3.-t);
     return;
   }
-  float ink=0.,red=0.;
+  if(WS.y>0.) {
+    // the soft shadow of the sleeve, only round the wrist and not on fingers that come near it
+    vec3 e=normalize(A+vec3(0,1e-5,0));
+    c=mix(c,cD*.96,WS.y*(1.-smoothstep(WS.x*.45,WS.x,dot(p,W.xyz)-W.w))*smoothstep(.62,.42,length(p-e*dot(p,e))));
+  }
+  float ink=0.,red=0.,lines=smoothstep(.2,1.,kn); // lines across the joints
   float w=.0085;
   for(int f=0;f<5;f++) {
     int i=f*4,m=f*3;
@@ -582,7 +627,8 @@ void main() {
       float nw=rr*.68,nh=rr*1.0;
       vec2 g=vec2(vv/nw,(u)/nh);
       float s=pow(pow(abs(g.x),2.6)+pow(abs(g.y),2.6),1./2.6);
-      if(k>.18) {
+      bool tucked=f<4&&kn<1.&&length(b-mix(P[i].xyz,P[i+1].xyz,.5))<.45*(length(P[i+1].xyz-P[i].xyz)+length(a-P[i+1].xyz)+L); // the nail of a finger folded into the palm is not seen
+      if(k>.18&&!tucked) {
         float ed=(s-1.)*nw;
         if(ed<0.) {
           c=mix(c,mix(cL,vec3(1.,.93,.87),.55),.85);
@@ -601,8 +647,8 @@ void main() {
       float u=dot(z,ax),vv=dot(z,sx),k=dot(n,nn),bend=1.-dot(dd,de);
       float R=P[i+j].w;
       if(k>.35) {
-        red=max(red,smoothstep(R*1.5,0.,length(z-nn*R))*mix(.12,.42,age));
-        float am=smoothstep(.5,.12,bend)*(j==1||f==4?1.:.6)*mix(.34,1.,age);
+        red=max(red,smoothstep(R*1.5,0.,length(z-nn*R))*mix(.12,.42,age)*kn);
+        float am=smoothstep(.5,.12,bend)*(j==1||f==4?1.:.6)*mix(.34,1.,age)*lines;
         for(int s=-1;s<2;s++) {
           if(j==2&&f!=4&&s!=0)continue;
           float cu=u-float(s)*R*.30-float(s)*vv*vv*2.2;
@@ -611,18 +657,18 @@ void main() {
       }
       if(k<-.25) {
         float cu=u+vv*vv*.8;
-        ink=max(ink,smoothstep(w,w*.35,abs(cu))*smoothstep(R*mix(.55,.95,age),R*.3,abs(vv))*mix(.42,.85,age));
+        ink=max(ink,smoothstep(w,w*.35,abs(cu))*smoothstep(R*mix(.55,.95,age),R*.3,abs(vv))*mix(.42,.85,age)*lines);
       }
     }
     if(f<4) {
       vec3 J=P[i].xyz;
       vec3 z=p-J;
-      if(n.z>.3)red=max(red,smoothstep(.17,.02,length(z-vec3(0,0,.1)))*mix(.10,.4,age));
+      if(n.z>.3)red=max(red,smoothstep(.17,.02,length(z-vec3(0,0,.1)))*mix(.10,.4,age)*kn);
       if(n.z<-.2&&length(z)<.27) {
         vec3 d1=normalize(P[i+1].xyz-J);
         float u=dot(z,d1)-.145;
         float vv=dot(z,normalize(cross(d1,N[m])));
-        ink=max(ink,smoothstep(w,w*.35,abs(u+vv*vv))*smoothstep(P[i].w*.95,P[i].w*.5,abs(vv))*mix(.5,.8,age));
+        ink=max(ink,smoothstep(w,w*.35,abs(u+vv*vv))*smoothstep(P[i].w*.95,P[i].w*.5,abs(vv))*mix(.5,.8,age)*lines);
       }
     }
   }
@@ -631,26 +677,29 @@ void main() {
     float s=1.;
     vec2 A,B;
     float d1=9.;
-    vec2 L0[5];
-    L0[0]=vec2(.36,.70);
-    L0[1]=vec2(.16,.62);
-    L0[2]=vec2(.04,.46);
-    L0[3]=vec2(-.01,.28);
-    L0[4]=vec2(.02,.12);
-    for(int i=0;i<4;i++)d1=min(d1,seg(q,L0[i],L0[i+1]));
+    for(int i=0;i<8;i++) {
+      // two soft bows: round the thumb, and under the fingers
+      vec2 t=vec2(i,i+1)/8.,k=1.-t;
+      d1=min(d1,seg(q,k.x*k.x*vec2(.36,.70)+2.*t.x*k.x*vec2(-.11,.51)+t.x*t.x*vec2(.02,.12),k.y*k.y*vec2(.36,.70)+2.*t.y*k.y*vec2(-.11,.51)+t.y*t.y*vec2(.02,.12)));
+      d1=min(d1,seg(q,k.x*k.x*vec2(-.40,.66)+2.*t.x*k.x*vec2(-.045,.705)+t.x*t.x*vec2(.17,.87),k.y*k.y*vec2(-.40,.66)+2.*t.y*k.y*vec2(-.045,.705)+t.y*t.y*vec2(.17,.87)));
+    }
     if(age>.5) {
       d1=min(d1,seg(q,vec2(.35,.71),vec2(.10,.63)));
       d1=min(d1,seg(q,vec2(.10,.63),vec2(-.22,.47)));
     }
-    d1=min(d1,seg(q,vec2(-.40,.66),vec2(-.20,.70)));
-    d1=min(d1,seg(q,vec2(-.20,.70),vec2(.06,.79)));
-    d1=min(d1,seg(q,vec2(.06,.79),vec2(.17,.87)));
-    ink=max(ink,smoothstep(w*1.1,w*.4,d1)*mix(.5,.8,age));
-    red=max(red,.22*smoothstep(.3,.0,length(q-vec2(-.24,.4))));
+    ink=max(ink,smoothstep(w*1.1,w*.4,d1)*mix(.5,.8,age)*mix(smoothstep(.55,1.,length(P[7].xyz-P[4].xyz)),1.,kn)); // calm: folded fingers hide them
+    red=max(red,.22*smoothstep(.3,.0,length(q-vec2(-.24,.4)))*kn);
+  }
+  if(kn<1.&&r.y<.5) {
+    // a bare wrist: one fine fold on the palm side, where it bends, and a second one when it is bent to the palm. The back is smooth, only a hand that is bent back gives two short soft ones
+    vec3 e=normalize(A+vec3(0,-1e-5,0)),x=normalize(vec3(0,1,0)-e);
+    float y=dot(p,x)+.045+1.1*p.x*p.x,back1=clamp(e.z,-1.,1.),side=smoothstep(.17,.07,abs(p.x+.02)),pm=step(n.z,-.25),bk=step(.25,n.z);
+    float f1=pm*(.42*smoothstep(w*1.1,w*.4,abs(y))+.42*smoothstep(.15,.5,-back1)*smoothstep(w*1.1,w*.4,abs(y+.055)))+bk*smoothstep(.30,.65,back1)*.36*(smoothstep(w*1.1,w*.4,abs(y-.03))+smoothstep(.12,.05,abs(p.x-.02))*smoothstep(w*1.1,w*.4,abs(y+.025)));
+    ink=max(ink,f1*side);
   }
   c=mix(c,cR,red*.42);
   c=mix(c,cI,ink);
-  oC=vec4(c,r.y/8.);
+  oC=vec4(c,(r.y<.5&&n.z>0.?.25:r.y)/8.); // .25 = the back of the hand
   oG=vec4(nv,3.-t);
 }`;
 
@@ -660,7 +709,7 @@ in vec2 v;
 out vec4 o;
 uniform sampler2D C,G;
 uniform vec2 px;
-uniform float R,Ri,U;
+uniform float R,Ri,U,Q;
 uniform vec3 K,K2,KT;
 void main() {
   vec2 u=v*.5+.5;
@@ -668,6 +717,7 @@ void main() {
   bool in0=g.w>-5.;
   float edge=0.;
   float cr=0.;
+  vec2 way=vec2(1,0);
   // round a thing in the hand the line has the dark colour of the thing, not of the skin
   bool th=in0&&texture(C,u).a>.83,by=th,slit=false,own=false; // by = close to a thing, own = a line inside the thing itself, like the handle in front of a mug
   for(int i=0;i<20;i++) {
@@ -699,12 +749,29 @@ void main() {
       vec2 d=round(vec2(cos(a),sin(a))*Ri)*px;
       float p=texture(G,u+d).w,q=texture(G,u-d).w;
       if(p<-5.||q<-5.)continue;
-      float s=smoothstep(.75,1.35,(p+q-2.*g.w)/(Ri*U));
+      // calm: only where one shape really lies over another; a shallow dent gets no line, and a line ends in a point
+      float ia=texture(C,u+d).a*8.,ib=texture(C,u-d).a*8.,own0=texture(C,u).a*8.;
+      // calm: over the knuckles the back of the hand runs on into the fingers, there is no line
+      float lo=min(ia,ib),hi=max(ia,ib);
+      bool ridge=Q>0.&&lo>.12&&lo<.5&&hi<4.5&&(own0<.5||max(p,q)-g.w<.30);
+      float s=ridge?0.:smoothstep(mix(.75,1.0,Q),mix(1.35,2.4,Q),(p+q-2.*g.w)/(Ri*U));
       if(s>cr) {
         cr=s;
+        way=d/px;
         own=th&&texture(C,u+(p>q?d:-d)).a>.83;
       }
     }
+  }
+  // calm: no second line close beside the outline
+  if(cr>0.&&Q>0.&&!th) {
+    way=normalize(way);
+    float out1=0.;
+    for(int i=-1;i<2;i++) {
+      float a=float(i)*.6;
+      vec2 e=vec2(way.x*cos(a)-way.y*sin(a),way.x*sin(a)+way.y*cos(a))*px*R;
+      for(int j=2;j<9;j++)if(texture(G,u+e*float(j)*.6).w<-5.||texture(G,u-e*float(j)*.6).w<-5.)out1=max(out1,smoothstep(9.,5.,float(j)));
+    }
+    cr*=1.-Q*out1;
   }
   float a=in0||slit?1.:edge;
   vec3 c=in0?texture(C,u).rgb:slit?K2:th?KT:K;

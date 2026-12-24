@@ -37,7 +37,7 @@ Healthy adults of 20 to 44, women / men, in degrees `S1`. These are measured on 
 - Weight on one leg: on that side the hip goes up and the shoulder goes down. The pit of the neck stands over that foot. `G`
 - A heavy bag: the body leans away from it. `G`
 - The eyes go first, then the head, then the shoulders. `G`
-- **How long a change of pose takes:** biggest angle x 1.5 / speed. The 1.5 is there because a soft start and stop makes the middle one and a half times as fast `M`. Calm is about 500 degrees a second, quick 700 `C`; from 700 to 1000 on, joint by joint, our joint check calls it wrong. So an arm that goes 200 degrees needs .6 seconds, or .43 when it is quick.
+- **How long a change of pose takes:** biggest angle x 1.5 / speed. The 1.5 is there because a soft start and stop makes the middle one and a half times as fast `M`. Calm is about 500 degrees a second, quick 700 `C`; from 700 to 1000 on, joint by joint, our joint check calls it wrong. So an arm that goes 200 degrees needs .6 seconds, or .43 when it is quick. The rule for a film is in the [recipe](recipe.md), "One rule for speed".
 
 ## Ages
 

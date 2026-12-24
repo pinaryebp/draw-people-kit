@@ -38,13 +38,14 @@ How a person is built from zero: [piece-by-piece.md](piece-by-piece.md).
 | | It looked like | True cause | Do this | Where | Check |
 | --- | --- | --- | --- | --- | --- |
 | 14 | the far eye squeezed, or hanging off the face | the half turned head was drawn at its true angle | draw it less turned than it is, then hurry to the side | `shown()` in `face.js` | 30 and 60 degrees, big |
-| 15 | an odd face between half and side | too many drawings in between | three heads and a back. Nobody stands still at 42 to 56 degrees | recipe "Three heads are enough" | 0 to 90 in steps of 4 |
+| 15 | an odd face between half and side | too many drawings in between | three heads and a back. A head never rests between 40 and 58 degrees: three quarters goes on to 55, the side begins at 58 | recipe "Three heads are enough" | 0 to 90 in steps of 4 |
 | 16 | the head grew while it turned | every view had its own size | measure back of the hair to tip of the nose in all views | recipe "keeps its size" | the same number at 0, 30, 60, 90 |
 | 17 | a strand, a brow or an eye that blinked out and in | parts were switched off, or faded | slide it behind the edge of the face | `face.js` | steps of 4 degrees |
 | 18 | too big a nose at the half turn | true size reads as too big there | about a fifth smaller, only there | `neat` in `face.js` | 60 degrees |
-| 89 | in a film the head flipped: bun, ear and hair jumped from one picture to the next | the quick part of the turn (42 to 56) was over in one or two pictures | spread it over about a third of a second, only while the head really turns: hand `s.face` on to the drawing | `Face.calm` in `face.js`, `TURNING` in `acting.js` | every picture of a turn beside each other |
+| 89 | in a film the head flipped: bun, ear and hair jumped from one picture to the next | the quick part of the turn (55 to 58) was over in one or two pictures | spread it over about a third of a second, only while the head really turns: hand `s.face` on to the drawing | `Face.calm` in `face.js`, `TURNING` in `acting.js` | every picture of a turn beside each other |
 | 90 | a head that stood still flickered between two drawings | it came to rest at 40 to 58 degrees, where they meet | a head stops at 40 or at 58, and stays with the one it took | `settle` in `acting.js` | a person who looks at somebody beside them, 3 seconds |
 | 91 | an ear, or the far hand at the face, that was half there | it was faded by the angle, so a head at rest kept it half seen through | a head at rest: all or nothing. Fade only while the head moves | `moving` in `face.js`, `farAway` in `flat.js` | 0 to 20 degrees at rest; `peek` and `cheeks` from ten sides |
+| 105 | a head that turned away in a hurry between 90 and 140 degrees and then nearly stood still, and a small jump right behind the ears | the turn from 90 to 140 was drawn stretched, to keep the eye and the mouth longer. And where the side view hands over to the view from behind, some pieces were left out or left in: thin hair at the forehead, the place of the eye, the far hair, the cloth under the chin, the far curls | from 90 to 180 a degree asked is a degree drawn. At the hand-over the first picture from behind holds the same pieces as the side view, and each one goes away over the next degrees, never at once | `passed` and the branch for the back in `face.js` | 90 to 180 and back at 24 pictures a second, every hair style, both sides: no step bigger than its neighbours; 90.5 against 90.7 |
 | 19 | **Open:** the mouth changes fast at 47 to 51 degrees | two drawings meet there | nobody speaks while standing at that angle | talking, weak spots | |
 
 ## Neck, hair and headscarf
@@ -59,6 +60,8 @@ How a person is built from zero: [piece-by-piece.md](piece-by-piece.md).
 | 25 | sausages, a wig, or a sun | curls all alike, same height, sharp points | thin at the parting, different heights, soft ends | recipe "Curly hair" | front and back |
 | 26 | **Open:** long hair moves in one piece and does not hang when somebody bends | no movement of its own | avoid deep bows with long hair | recipe, weak spots | |
 | 88 | a bun that changed its shape and jumped between 40 and 50 degrees | it was drawn twice, one for the front and one for the side | hair is a thing with a place on the head, drawn once and turned. Never two drawings for front and side | `knotAt` in `face.js` | draw a full turn, a picture every 10 degrees |
+| 103 | a wig, a cap or a tent: the hairline ran in one slant from the top of the forehead to the ear, with the same heavy line as the outline | the hairline had no corner at the temple and no hair in front of the ear, the fringe locks hung far below it, and between 28 and 90 degrees it was only a mix with the side view | the forehead is a box: fringe, a corner at each temple, then down to a strip of hair in front of the ear. The far hair runs down the far edge to the brow. The three-quarter view (36) has its own points. A thin line where hair meets skin, the strong line only against the air. Long hair: a straight slant from the parting to the temple, then down the cheek | `HAIR36`, `BUN36`, `hairRim` in `face.js` | 0, 20, 30, 45, 55, 60, 90 side by side: the same hairline in every picture |
+| 104 | short hair that hung behind the ear in a pointed slab, and long hair with a loose thin strip and a light gap beside the chin | the back of the hair was drawn as a shape of its own, not as hair on a skull and a neck | short hair follows the skull, turns in at the nape and ends in a short, nearly flat edge on the neck at the height of the ear lobe. The far side of long hair is one body with the hair behind the neck: only a narrow slice past the cheek | `SHORTS`, `SHORTQ`, `FAR48` in `face.js` | whole people with neck and collar, 45, 55, 58, 90 and 105 |
 
 ## Hands
 
@@ -86,6 +89,10 @@ How a person is built from zero: [piece-by-piece.md](piece-by-piece.md).
 | 41 | (ink) a mug handle with the wrong thumb | a mirror is not the other side of a hand | draw the other side | `handle back` | both arms |
 | 42 | a cup you could not see | same colour as the jumper | a thing is clearly lighter or darker than what is behind it | | small picture |
 | 43 | thumb and finger do not meet in an OK sign, or the thumb of a fist floats in the air | the thumb was judged from the palm side only | tip to tip in `ok`; in a fist ON the fingers; another thumb for thick fingers | `hand.js`, `hand-rig.js`, hands-and-arms 3 and 9 | `sheets/hand-rig.html`, from the side |
+| 102 | bony, old hands with hard dots on the knuckles | every knuckle had its own line, spot and shadow | nothing on a knuckle. Lines only where one shape lies over another, thin and ending in a point | `knuckles` in `hand.js`, hands-and-arms 2 | `sheets/best-hands.html`, pages 7 to 10 |
+| 93 | a hand that shrinks or flips while it turns from palm down to palm up | the numbers of two views were mixed: halfway they are nothing | turn it round one line | `HandRig.turn` | page 6 of the same sheet |
+| 94 | a small black dot between thumb and finger | a tiny hole, filled by the outline | close the gap or open it | `hand-rig.js` | from the side of the thumb |
+| 95 | one hand missing on a sheet, now and then | the graphics card gave an empty picture and the page drew it straight | `Engine.sure` round every `Hand.draw` on a page too | see 61 | draw the sheet twice |
 
 ## Arms, elbows and shoulders
 
@@ -100,6 +107,14 @@ How a person is built from zero: [piece-by-piece.md](piece-by-piece.md).
 | 50 | the far arm over the chest, seen from the side | one fixed order of arms | order from where the arm really is, per picture | `flat.js` | 60, 90, 270, 300 |
 | 51 | an arm over the face when waving to the side | seen exactly from the side | the shoulders turn a little, the head stays | `Act.open` | 90 degrees |
 | 52 | **Half:** a soft double edge near 62 and 288 degrees | behind and in front fade into each other | do not stop there | recipe, weak spots | |
+| 92 | a stub: the hand grows out of the elbow | the forearm points straight at us, often only for four pictures on the way up | the elbow turns out of the way, the hand stays. Own pose: elbow 8 cm further out, or turn the body 15 to 30 degrees | `Act.ELBOW`, `tools/make-elbows.js` | `check-arms.js`, `check-film.js` |
+| 96 | a sleeve like a pipe, with the hand laid on its end | the cuff bent along with the hand, and no wrist showed | the cuff stays square to the forearm; a short narrow wrist is bare, and bends | `CUFF` in `flat.js`, hands-and-arms 11 | `sheets/wrists.html`, bent both ways |
+| 97 | a loose tick or thin grey line beside a cuff | the line of the sleeve ran on after the cuff began | the line stops where it meets the cuff | `stub` in `flat.js` | the cuff close by, both arms |
+| 98 | a hard dark jagged crease in crossed arms | two outlines lay almost on each other | one line, soft, ending in a point | `flat.js` | crossed arms, both wrists close by |
+| 99 | good at both ends, impossible in the middle | the hand went in a straight line from one place to the other | round the shoulder, every joint the short way | `Reach.between` | ten pictures of the way there |
+| 100 | somebody who points and looks unsure | the elbow was bent 80 degrees | a long arm: 30 degrees or less | `Reach.TARGETS` | a small picture |
+| 101 | a dark ring over the hand, only on small people | a limit was written in pixels (`l > 2`), so a small person fell under it | every limit is a share of the size of the person: `.0024*k` | `flat.js` | the same picture at size 100, 200 and 400 |
+| 106 | nothing: every picture was right, but a page of somebody else with its own `pose` stopped with "Assignment to constant variable" | a list of names was cut in two and the second half lost its `const`, so the drawing code wrote to a name of the whole page. The same in the ink people (`w`, `t`, `on`) and in a long coat (`under0`) | every name in `src/` has its own `const` or `let` | `flat.js`, `ink.js` | `tools/check.js` says LOOSE NAMES when the drawing code leaves a name behind in the page |
 
 ## Legs, feet and clothes
 

@@ -123,6 +123,29 @@ const Act=(()=>{
    for(const s of["L","R"]){const h=one(a.what,s,a.mirror,a.open),v=a[s],o=M[s];if(v<=0)continue;if(o.w<=0){M[s]={...h,w:v};continue;}const all=1-(1-o.w)*(1-v),k=v/all,n=q=>o[q].map((x,i)=>mix(x,h[q][i],k));M[s]={w:all,on:mix(o.on,h.on,k),aside:mix(o.aside,h.aside,k),H:n("H"),pole:n("pole"),f:n("f"),d:n("d"),shape:[o.shape[k<.5?0:1],h.shape[0],k]};}
    if(w>=most){most=w;M.front=p.top?(a.mirror?other(p.top):p.top):a.front||"";M.weave=p.weave?M.front:"";M.head=p.head||0;}if(p.cover)M.cover=Math.max(M.cover||0,Math.min(a.L,a.R));}
   return M;};
+ // ---- elbows. Seen from some sides a forearm points straight at us and is only a stub. Then the elbow turns a little round the line from shoulder to hand: the hand stays where it is.
+ // ELBOW[act or "act thing"] = { R: [way up, hold, way down], L: ... }: the degrees, one for every 15 degrees that the chest is turned (flat.js reads them, + = the elbow out and up). Twelve are enough: from behind a forearm is as long as from the front. Made by tools/make-elbows.js, not by hand
+ // The pose itself is finished before: Act only passes the lists on (pose.Elbow), flat.js turns the elbow as the very last thing, after the hands have found their place. A wrist never pays for it: where it would go further past its limit, the forearm stays short
+ const ELBOW={
+  wave:{R:[[0,0,0,30,10,5,0,0,0,0,0,0],0,[0,0,-5,5,0,0,0,0,0,0,0,0]]},
+  smallwave:{R:[[0,0,0,30,15,5,0,0,0,0,0,0],0,[0,0,-10,15,10,5,0,0,0,0,0,0]]},
+  heart:{R:[[0,0,0,0,0,0,0,-5,25,10,5,0],0,[0,0,0,0,0,0,-5,-20,5,5,0,0]]},
+  clap:{R:[[20,15,5,0,0,0,0,0,0,0,0,0],0,[25,10,5,0,0,0,0,0,0,0,0,-5]],L:[[25,15,5,0,0,0,0,0,0,0,0,0],0,[25,10,5,0,0,0,0,0,0,0,0,-5]]},
+  pray:{R:[[25,10,5,0,0,0,0,0,0,0,0,30],[5,0,0,0,0,0,0,0,0,0,0,0],[15,5,0,0,0,0,0,0,0,0,0,30]],L:[[25,10,5,0,0,0,0,0,0,0,0,30],[5,0,0,0,0,0,0,0,0,0,0,0],[20,5,0,0,0,0,0,0,0,0,0,30]]},
+  fold:{R:[[5,0,0,0,0,0,0,0,0,30,35,20],[0,0,0,0,0,0,0,0,-5,30,20,10],[5,0,0,0,0,0,0,5,15,45,35,15]],L:[[5,0,0,0,0,0,0,0,0,35,25,10],[0,0,0,0,0,0,0,-5,-15,15,15,5],[5,0,0,0,0,0,0,0,10,40,30,15]]},
+  hearts:{R:[[5,0,0,0,0,0,0,0,0,-15,15,15],[0,0,0,0,0,0,0,0,0,0,10,5],[5,0,0,0,0,0,0,0,-10,-15,15,10]],L:[[5,0,0,0,0,0,0,0,0,-10,15,15],[0,0,0,0,0,0,0,0,0,-10,15,5],[5,0,0,0,0,0,0,0,0,-10,15,15]]},
+  peek:{R:[[0,15,5,0,0,0,0,0,0,0,0,0],0,[20,20,5,0,0,0,0,0,0,0,0,0]],L:[[0,20,10,5,0,0,0,0,0,0,0,0],[0,5,0,0,0,0,0,0,0,0,0,0],[20,20,5,0,0,0,0,0,0,0,0,0]]},
+  cheeks:{R:[[30,20,5,0,0,0,0,0,0,0,0,0],[5,5,0,0,0,0,0,0,0,0,0,0],[30,15,5,0,0,0,0,0,0,0,0,0]],L:[[30,20,5,0,0,0,0,0,0,0,0,0],[0,5,0,0,0,0,0,0,0,0,0,0],[25,10,5,0,0,0,0,0,0,0,0,0]]},
+  "look phone":{R:[[0,0,0,0,0,0,0,0,0,0,0,10],0,0]},
+  "read phone":{R:[[0,0,0,0,0,0,0,0,0,0,0,10],0,0]},
+  "carry card":{R:[[35,10,5,0,0,0,0,0,0,0,0,5],[5,0,0,0,0,0,0,0,0,0,0,0],0]},
+  "look card":{R:[[35,10,5,0,0,0,0,0,0,0,0,5],[5,0,0,0,0,0,0,0,0,0,0,0],0]},
+  write:{R:[[10,5,0,0,0,0,0,0,0,5,20,20],[10,0,0,0,0,0,0,0,0,0,20,20],[10,5,0,0,0,0,0,0,0,5,20,20]]},
+  "read under a pen":{R:[0,[0,0,0,0,0,0,0,0,0,0,15,0],0]},
+  type:{R:[0,[5,0,0,0,0,0,0,0,0,-5,20,30],0],L:[0,[5,0,0,0,0,0,0,0,0,-5,20,30],0]},
+  show:{R:[[0,-10,20,5,0,0,0,0,0,0,0,0],0,[0,-10,20,5,0,0,0,0,0,0,0,0]]}};
+ // which list counts how much: on the way up, in the hold and on the way down again. q = slower movements
+ const phases=(a,b,q,t,two)=>{const up=S(a,a+.25*q,t),on=S(a+.33*q,a+(two?.7:.52)*q,t),off=two?S(b+.2*q,b+.42*q,t):S(b,b+.2*q,t),end=1-S(b+.46*q,b+.76*q,t);return[up*(1-on)*(1-off),on*(1-off),off*end*up];};
  const TURNING=[-.2,-.15,-.1,-.05,0,.05,.1,.15,.2]; // seconds around now
  const nearer=turn=>near(turn+10)>=0?"R":"L"; // the arm on our side
  const CLAP=.46,CURL=[["Index",14,20,10],["Middle",19,25,13],["Ring",23,28,15],["Little",27,30,16]];
@@ -178,7 +201,8 @@ const Act=(()=>{
   const taps=t=>{const q=t*2.2,n=Math.floor(q),b=(n*7+3)%11<2?0:Math.sin(Math.PI*(q-n))**2;return n%2?{L:b,R:0}:{L:0,R:b};};
   // gaze
   const looks=(plan.look?.length?plan.look:moving&&!W.short&&Math.abs(near(W.face-W.way))>20?[[-9,W.way],[W.stop-.8,W.face]]:[[0,W.face]]).map(([t,to,h])=>({t,to,h})),want=(t,at)=>{let l=looks[0];for(const k of looks)if(t>=k.t)l=k;let q=typeof l.to==="function"?l.to(t):l.to,h=l.h??(!Array.isArray(q)&&down(t)||undefined);if(Array.isArray(q)){const dx=q[0]/big-at[0],dz=q[1]/big-at[1];if(h===undefined)h=Math.atan2((q[2]??1.55*big)/big-1.55,Math.hypot(dx,dz))/R;q=Math.atan2(dx,dz)/R;}return[q,h||0];};
-  const blinks=[];for(let i=1;i<looks.length;i++)blinks.push(looks[i].t+.05);for(let t=.8+rnd()*2;t<seconds+1;t+=2.3+rnd()*2.4)if(!blinks.some(b=>Math.abs(b-t)<.7))blinks.push(t);
+  // a head turn made of several steps blinks once, not at every step (or the lids flutter)
+  const blinks=[];for(let i=1;i<looks.length;i++)if(!blinks.length||looks[i].t+.05-blinks.at(-1)>1.1)blinks.push(looks[i].t+.05);for(let t=.8+rnd()*2;t<seconds+1;t+=2.3+rnd()*2.4)if(!blinks.some(b=>Math.abs(b-t)<1.1))blinks.push(t);
   const N=Math.ceil((seconds+.5)*HZ),pre=HZ*2,Q=[],V=[];
   // ---- first the feet and hips, as plain functions of the time
   const legs=t=>{const up=act("tiptoe",t,.42)*22,w=weight(t),idle=!moving||t>W.l3?S(moving?W.l3:-3,(moving?W.l3:-3)+.5,t):0,l=s=>foot(W.feet[s],t,st,T,up+Math.max(0,(s==="L"?-1:1)*w-.3)*22*(own?own.heel:1)*idle);return{L:l("L"),R:l("R")};};
@@ -200,7 +224,9 @@ const Act=(()=>{
   const settle=a=>{const v=near(a),m=Math.abs(v);if(m<=40||m>=58){kept=0;return a;}if(!kept)kept=m<49?40:58;else if(kept===40&&m>53)kept=58;else if(kept===58&&m<45)kept=40;return a+Math.sign(v)*(kept-m);};
   for(let i=0;i<Q.length;i++){const q=Q[i],{t,h,f}=q,a=Q[Math.max(0,i-3)],b=Q[Math.min(Q.length-1,i+3)],dt=(Math.min(Q.length-1,i+3)-Math.max(0,i-3))/HZ,F=fwd(h.y),vx=(b.h.p[0]-a.h.p[0])/dt,vz=(b.h.p[1]-a.h.p[1])/dt,speed=vx*F[0]+vz*F[1],acc=i?(speed-vf)*HZ:0,yr=(b.h.y-a.h.y)/dt;vf=speed;vy=mix(vy,lim(acc,-6,6),.12);
    const at=[h.p[0],h.p[1]],g0=want(t,at)[0],g=want(t-.07,at),rel=near(g[0]-h.y),goal1=settle(h.y+lim(rel*.88,-66,66))-h.y;if(!i){head.x=goal1;chest.x=head.x*.28;hy=head.x;}
-   const quick=9*st.head**.3;pull(head,goal1,quick,.86);pull(chest,head.x*.30,6,.9);const hr=head.v+yr;
+   const quick=9*st.head**.3;pull(head,head.x+lim(goal1-head.x,-60,60),quick,.86);
+   // a long look takes longer: over 140 degrees a second, with the turn of the body in it, a neck brakes. So a head turns at most 8 degrees in one picture (tools/check-film.js) and nobody has to cut a look in two
+   const over=Math.abs(head.v+yr)-140;if(over>0&&head.v*(head.v+yr)>0)head.v-=Math.sign(head.v)*Math.min(Math.abs(head.v),over*Math.min(1,90/HZ));pull(chest,head.x*.30,6,.9);const hr=head.v+yr;
    pull(lean,mix(st.lean,Math.max(2.8,st.lean),ease)*speed/1.0+1.5*vy*st.bounce**.5,8.5,.5);
    pull(nod,-g[1]*.7+Math.min(7,Math.abs(hr)*.03)+13*act("nod",t,.5)-11*act("chin",t,.75)-9*act("laugh",t,1.1)-10*busy(t,["drink"],"",.65)+4*busy(t,["eat"],"",.2)+Math.sin(t*1.1+st.seed)*.8,13,.75);
    const calm=own?own.k*(1-h.go):0;pull(tilt,mine*calm*(own?.tilt||0)+acts.filter(a=>a.what==="tilt"&&t>a.t&&t<a.t+(a.for||2)).reduce((v,a)=>v+a.size*9,0)-h.w*(2.2-1.2*ease)+Math.sin(t*.7+st.seed*2)*1.0-lim(hr*.02,-4,4),7,.7);
@@ -227,10 +253,14 @@ const Act=(()=>{
    held=(M,t)=>{if(M.head){const a=twos.filter(a=>TWO[a.what].head===M.head&&t>a.t-.1&&t<a.t+long(a)+1).at(-1);if(a)M.held=headAt(a.t+long(a)/2)-headAt(t);}return M;};
   const named=(plan.mood||[]).some(m=>typeof m[1]==="string"),split=(m,n)=>m[n]===undefined?m:(({[n]:v,...rest})=>({[n+".L"]:v,[n+".R"]:v*(n==="smile"?.91:1),...rest}))(m),wrote=(plan.mood||[[0,{smile:.25}]]).map(([at,m,o])=>[at,typeof m==="string"?{...Face.feeling(m,o?.size,o?.mirror??facing(at>0?at+(o?.in||.42):0)>20),...(o?.in?{in:o.in}:{})}:named&&m.smile!==undefined&&m.cheek===undefined&&m["cheek.L"]===undefined?{...m,cheek:m.smile*.62}:m]),
    mood=BOTH.filter(n=>wrote.some(m=>(n+".L")in m[1]||(n+".R")in m[1])).reduce((l,n)=>l.map(([at,m])=>[at,split(m,n)]),wrote),names=[...new Set(mood.flatMap(m=>Object.keys(m[1])))],channel=(n,t)=>{let v=0;for(const[at,m]of mood)if(m[n]!==undefined)v=mix(v,m[n],at<=0?1:S(at,at+(m.in||.42),t));return v;};
+  // the elbows of arm s at t: [[list, weight], ...]. An act that comes later takes over from the one before
+  const elbows=(t,s)=>{let out=typing&&ELBOW.type?[[ELBOW.type[s][1],1]]:[];for(const a of acts){const two=TWO[a.what];if(two?0:!ARM[a.what]||a.arm!==s)continue;const thing=called(s),role=two?a.mirror?other(s):s:"R",E=(ELBOW[a.what+" "+(thing==="pad"&&called(other(s))==="pen"?"under a pen":thing)]||(!thing||a.what==="write")&&ELBOW[a.what])?.[role],w=phases(a.t+(two?lag(a,s):0),a.t+long(a)+(two?lag(a,s,1):0),slow(a),t,two),all=w[0]+w[1]+w[2];if(all<=0)continue;out=out.map(([l,v])=>[l,v*(1-Math.min(1,all))]);if(E)w.forEach((v,i)=>{if(v>.001&&E[i])out.push([E[i],v]);});}return out;};
+  // the cuff of a sleeve follows the hand a moment later: how many degrees it is still behind, plus = to the thumb. flat.js turns the rim of the cuff with it
+  const LATE=.08,cuffs=(t,v)=>{const q=V[Math.round(lim((t-LATE)*HZ+pre,0,V.length-1))];return{L:lim(.74*(q.L20-v.L20),-15,15),R:lim(.74*(q.R20-v.R20),-15,15)};};
   function at(t){const i=lim((t*HZ)+pre,0,V.length-1),a=Math.floor(i),b=Math.min(V.length-1,a+1),k=i-a,v={};for(const n in V[a])v[n]=V[a][n]+(V[b][n]-V[a][n])*k;
    const f=clear(legs(t)),c=Math.cos(v.y*R),s=Math.sin(v.y*R),Legs={};for(const n of["L","R"]){const g=f[n],dx=g.at[0]-v.x,dz=g.at[1]-v.z;Legs[n]={ankle:[c*dx-s*dz,-s*dx-c*dz,g.z],pitch:g.p,bend:g.b,yaw:near(g.yaw-v.y)};}
    const br=Math.sin(t*(1.75-.25*ease)+st.seed)*(1+.45*ease),tw=v.chest-v.osc*(.75+.35*ease*v.go)-v.rest,low=down(t)/-32,round=low?Math.min(0,v.nod)*.18*low:0,lf=act("laugh",t,1.1)*Math.sin(t*31),high=(s=>acts.reduce((v,a)=>a.what==="wave"&&a.arm===s?Math.max(v,S(a.t+.05,a.t+.6,t)*(1-S(a.t+long(a),a.t+long(a)+.6,t))):v,0)),hiL=high("L"),hiR=high("R"),off=hiL-hiR,turnHead=v.head-tw-v.osc,pose={Legs,Hips:{go:[1+v.lean*.35,v.list,v.osc],move:[0,v.dz,0]},Spine:{go:[v.lean*.4+.4*br+lf*.8,-v.list*.75-AWAY*.5*off,(tw-v.osc)*.2]},Chest:{go:[v.lean*.35+lf*1.2+round,-v.list*(.62+.38*v.ez)-AWAY*.5*off,(tw-v.osc)*.8],grow:[1+.006*br,1,1+.009*br]},
-    Neck:{go:[-v.lean*.4+v.nod*.3,v.list*(.12+.08*v.ez)+v.tilt*.3+AWAY*.4*off,turnHead*.36]},Head:{go:[-v.lean*.6+v.nod*.7-round-1.2*Math.sin(v.dz*60),v.list*(.25+.2*v.ez)+v.tilt*.7,turnHead*.64]},Sway:[v.hx,v.hh],Open:{L:lim(v.oL,0,1),R:lim(v.oR,0,1)},Hold:things,...(twos.length?{Meet:held(together(t),t)}:{}),...(typing?{Tap:taps(t)}:{}),...(Object.keys(things).length?{Free:{L:free(t,"L"),R:free(t,"R")},Goal:{L:lim(v.gL,0,1),R:lim(v.gR,0,1)},Eyes:{L:v.yL,R:v.yR},Tip:{L:v.tL,R:v.tR},Swing:{L:.17*Math.tanh(v.bL/.17),R:.17*Math.tanh(v.bR/.17)}}:{}),...(called("L")==="pen"||called("R")==="pen"?{Pen:pen(t),On:acts.find(a=>a.what==="write"&&a.on)?.on/big||undefined}:{})};
+    Neck:{go:[-v.lean*.4+v.nod*.3,v.list*(.12+.08*v.ez)+v.tilt*.3+AWAY*.4*off,turnHead*.36]},Head:{go:[-v.lean*.6+v.nod*.7-round-1.2*Math.sin(v.dz*60),v.list*(.25+.2*v.ez)+v.tilt*.7,turnHead*.64]},Sway:[v.hx,v.hh],Open:{L:lim(v.oL,0,1),R:lim(v.oR,0,1)},Cuff:cuffs(t,v),Hold:things,Elbow:{L:elbows(t,"L"),R:elbows(t,"R")},...(twos.length?{Meet:held(together(t),t)}:{}),...(typing?{Tap:taps(t)}:{}),...(Object.keys(things).length?{Free:{L:free(t,"L"),R:free(t,"R")},Goal:{L:lim(v.gL,0,1),R:lim(v.gR,0,1)},Eyes:{L:v.yL,R:v.yR},Tip:{L:v.tL,R:v.tR},Swing:{L:.17*Math.tanh(v.bL/.17),R:.17*Math.tanh(v.bR/.17)}}:{}),...(called("L")==="pen"||called("R")==="pen"?{Pen:pen(t),On:acts.find(a=>a.what==="write"&&a.on)?.on/big||undefined}:{})};
    for(const n of["L","R"]){const q=b=>[0,1,2].map(j=>v[n+b+j]),up=S(5,50,v[n+"01"]);pose["Clavicle."+n]={go:[0,.7*br+11*up+7*act("tiptoe",t,.42)+v["k"+n]-DROP*(n==="L"?hiR:hiL)*(1-up),-lim(v[n+"00"]-3,-25,25)*.16*(1-up)+v["m"+n]]};pose["UpperArm."+n]={go:q(0)};pose["Forearm."+n]={go:q(1)};pose["Hand."+n]={go:q(2)};
     for(const[m,x,y,z]of CURL)[x,y,z].forEach((d,j)=>pose[m+(j+1)+"."+n]={go:[0,-d*v["c"+n],0]});pose["Thumb1."+n]={go:[0,-6*v["c"+n],0]};}
    // how the head turns around this moment, for a calm turn of the drawn face (Face.calm)
@@ -253,6 +283,6 @@ const Act=(()=>{
  // open(pose, view, t, n) = the shoulders turn a little while they wave and the head stays, so the arm never lies on the face. t = seconds since the wave began, n = how many times
  const side=view=>{const w=near(view),D=Math.abs(w);return D>15&&w>0!==D>100?"L":"R";},points=view=>{const w=near(view);return w>45&&w<75||w>-135&&w<-105?"L":"R";};
  function open(pose,view,t,n=3){const w=near(view),c=Math.abs(near(w+pose.Spine.go[2]+pose.Chest.go[2])),k=-Math.sign(w)*(Math.abs(w)>100?Math.min(0,c-120):Math.max(0,c-60))*S(-.05,.4,t)*(1-S(.37+n*.58,.87+n*.58,t)),o={...pose};for(const[b,q]of[["Spine",.5],["Chest",.5],["Neck",-.4],["Head",-.6]])o[b]={...pose[b],go:pose[b].go.map((x,i)=>x+(i>1?k*q:0))};return o;}
- return{play,check,CHOICES,styles,rests:RESTS,curve,ARM,TWO,meet,nearer,side,points,open};
+ return{play,check,CHOICES,styles,rests:RESTS,curve,ARM,TWO,ELBOW,phases,meet,nearer,side,points,open};
 })();
 if(typeof module!=="undefined")module.exports={Act};

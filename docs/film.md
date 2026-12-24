@@ -58,6 +58,8 @@ A flat hand is a small picture inside the drawing. `sharp` in `Flat.person` says
 
 A hand gets `3 x sharp` pixels for each unit until that ceiling: measured on a hand of 104 units. We looked at the same mug close up, at about 10 pixels for a unit: left out it is soft, with 4 the lines are clear, and with 20 it is the same as with 4. So one hand can fill a picture of about 1200 pixels before it gets soft. The ink people are lines, they are sharp at any size.
 
+**Check it before you look:** `node tools/check-film.js my-film.html` reads the whole film without drawing it and names the second, the person, the mistake and the repair. Only for pages you made or trust: it runs the scripts of the page on your computer.
+
 ## For those who write code
 
 `Shots.film(STORY)` gives `draw(canvas, second, { shape, alpha })` and `svg(second, ...)`. `Shots.check(STORY)` gives the mistakes as a list, so a program or an AI that writes stories can check itself. `Shots.page(STORY)` makes the page.

@@ -1,0 +1,154 @@
+<!DOCTYPE html><meta charset="utf-8" /><title>Wrists in their sleeves</title><body>
+<!-- How a wrist moves with clothes on. For the numbers see CUFF at the top of src/drawing/flat.js.
+     node tools/render.js sheets/wrists.html --eval "frame(0)" --out x.jpg
+       frame(0..3)   one right wrist, bent seven ways, from six sides; every number gives the rows to other people (0..3 = other tops)
+       frame(4)      the same for the left wrist
+       frame(5)      eight pictures out of one wave, and under it the wrist from near by
+       frame(6), (7) real movements: the wrist from near by, right and left
+       frame(8), (9) a fist and an open hand, bent forward, straight and bent back, seen from the back, the palm, the thumb side and the little finger side; right and left
+       frame(10)     how far a sleeve reaches: normal, pushed up, long with a headscarf; and the loose cuff with a hem; the last two columns bend as far as a wrist can
+       frame(11), (12) twelve everyday hands, only the arm: the left one in a knitted sleeve, the right one in smooth cloth
+       frame(13)     the forearm from its edge, the wrist bent to the back, straight and bent to the palm
+       frame(14)     a fist that turns about its own forearm, right and left
+       frame(15)     a long sleeve and a hand that is bent a lot, right and left; and a smooth young hand (knuckles 0)
+     tipping(side) the forearm comes to us, the hand tips from down to up
+     zoom([rows], [columns], size, i, side) and moves(side, [which], size, i) draw some of them big; i = other people. -->
+<script src="../src/skeleton/rig-data.js"></script><script src="../src/skeleton/rig.js"></script><script src="../src/skeleton/acting.js"></script><script src="../src/skeleton/moves-data.js"></script><script src="../src/skeleton/moves.js"></script><script src="../src/skeleton/joints.js"></script><script src="../src/skeleton/reach.js"></script>
+<script src="../src/drawing/face.js"></script><script src="../src/drawing/engine.js"></script><script src="../src/drawing/hand.js"></script><script src="../src/drawing/hand-rig.js"></script><script src="../src/drawing/flat.js"></script><script src="../src/drawing/people.js"></script>
+<script>
+const R = Math.PI / 180, cast = Object.values(People.cast), names = Object.keys(People.cast), PAPER = "#e9f3f1";
+// the forearm stands up, palm to the front. b = bent to the back of the hand, t = to the thumb, degrees
+const up = (b, t) => ({ at: [0.27, 0.26, 0.06], elbow: [0.1, -0.25, -1], point: [-Math.sin(t * R), -Math.sin(b * R), Math.cos(b * R) * Math.cos(t * R)], palm: [0, Math.cos(b * R), Math.sin(b * R)], hand: "offer" });
+// the forearm goes to the front, palm down
+const front = (b, t) => ({ at: [0.24, 0.36, -0.12], elbow: [0.3, -0.5, -1], point: [-Math.sin(t * R), Math.cos(b * R), Math.sin(b * R)], palm: [0, Math.sin(b * R), -Math.cos(b * R)], hand: "offer" });
+const BENDS = [["bent back 60", 60, 0], ["bent back 30", 30, 0], ["straight", 0, 0], ["bent to palm 30", -30, 0], ["bent to palm 60", -60, 0], ["to the thumb 20", 0, 20], ["to the little finger 30", 0, -30]];
+const ROWS = [["arm up", up, 0], ["arm up", up, 50], ["arm up", up, 90], ["arm up", up, 180], ["arm to front", front, 40], ["arm to front", front, 90]];
+let count = 0;
+// one person, cut out round a wrist. h = how much of the picture round it, W = size of the cell
+function near(who, s, pose, side, W, h = 105) {
+  const o = { x: 1000, y: 1500, size: 1080, turn: s.turn, pose, face: s.face, id: "w" + count++, sharp: Math.max(2, (W / h) * 0.75) };
+  const svg = Flat.person(who, o), w = Flat.parts(who, { ...o, id: o.id + "q", hands: false }).joints[side === "L" ? "wrist-left" : "wrist-right"];
+  return Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${W * 2}" viewBox="${w[0] - h} ${w[1] - h} ${2 * h} ${2 * h}">${svg}</svg>`);
+}
+// cells = [[picture, column, row, text, width, height, top]]; all painted in one go
+function paper(cells, w, h) {
+  const c = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = c.getContext("2d", { willReadFrequently: true });
+  g.fillStyle = PAPER; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = "high"; g.font = "14px Arial";
+  for (const [p, x, y, text, W, H] of cells) { g.drawImage(p, x, y, W, H); g.fillStyle = "#21161a"; g.fillText(text, x + 6, y + 16); }
+  return c.toDataURL("image/jpeg", 0.93).split(",")[1];
+}
+async function zoom(rows, cols, W, i = 0, side = "R", h) {
+  await Rig.ready; const cells = [];
+  for (const [y, j] of rows.entries()) for (const [x, n] of cols.entries()) {
+    const [name, make, turn] = ROWS[j], [text, b, t] = BENDS[n], who = cast[(j + i) % cast.length], look = side === "L" ? -turn : turn;
+    const s = Act.play({ size: who.tall, look: [], walk: { face: look } }, 3).at(1), r = Reach.arm(s.pose, side, make(b, t));
+    cells.push([await near(who, s, r.pose, side, W, h), x * W, y * W, `${name} ${turn}° ${text}` + (r.held > 2 ? ` (held ${r.held})` : ""), W, W]);
+  }
+  return paper(cells, W * cols.length, W * rows.length);
+}
+const all = (n) => Array.from({ length: n }, (_, i) => i);
+async function frame(i) {
+  await Rig.ready;
+  if (i < 5) return zoom(all(6), all(7), 280, i < 4 ? i : 0, i < 4 ? "R" : "L");
+  if (i === 5) return waving(names[0]);
+  if (i < 8) return moves(i === 7 ? "L" : "R");
+  if (i === 13) return twelve("R", {}, 440, all(3), names.indexOf("quiff"), 165, EDGE);
+  if (i === 14) return turning();
+  if (i === 15) return strong();
+  if (i > 10) return i === 11 ? twelve("L") : twelve("R", { knit: "none", top: "#33517e" });
+  return i < 10 ? sides(i === 9 ? "L" : "R") : sleeves();
+}
+const SIDES = [["back", 180], ["palm", 0], ["little finger side", 90], ["thumb side", -90]], HOW = [["bent forward", -38], ["straight", 0], ["bent back", 38]];
+async function sides(side = "R", W = 300, i = 0, more = {}, h = 95) {
+  await Rig.ready; const cells = [];
+  for (const [y, [seen, turn]] of SIDES.entries()) for (const [z, hand] of ["fist", "open"].entries()) for (const [x, [how, b]] of HOW.entries()) {
+    const who = { ...cast[(i + y) % cast.length], ...more }, s = Act.play({ size: who.tall, look: [], walk: { face: side === "L" ? -turn : turn } }, 3).at(1);
+    const r = Reach.arm(s.pose, side, { ...up(b, 0), hand });
+    cells.push([await near(who, s, r.pose, side, W, h), (z * 3 + x) * W, y * W, `${side === "L" ? "left" : "right"} ${hand}, ${seen}, ${how}`, W, W]);
+  }
+  return paper(cells, W * 6, W * 4);
+}
+async function sleeves(W = 300) {
+  await Rig.ready; const cells = [], scarf = cast.find((w) => w.portrait.hair === "hijab"), a = cast[0];
+  const ROW = [["normal", a], ["pushed up", { ...a, sleeve: "pushed" }], ["headscarf", scarf], ["loose with a hem", { ...a, knit: "none", cuff: "hem" }], ["loose, pushed up", { ...cast[2], knit: "none", cuff: "hem", sleeve: "pushed" }]];
+  for (const [y, [name, who]] of ROW.entries()) for (const [x, [hand, b, turn]] of [["fist", -38, 180], ["fist", 0, 180], ["fist", 38, 180], ["open", 0, 180], ["open", 0, 0], ["open", 62, -90], ["fist", -62, -90]].entries()) {
+    const s = Act.play({ size: who.tall, look: [], walk: { face: turn } }, 3).at(1), r = Reach.arm(s.pose, "R", { ...up(b, 0), hand });
+    cells.push([await near(who, s, r.pose, "R", W, 95), x * W, y * W, `${name}, ${hand}`, W, W]);
+  }
+  return paper(cells, W * 7, W * 5);
+}
+// twelve everyday hands. [name, turn, target]: the arm goes straight up, or out to its own side. Palm and back as we see them
+const UP = (hand, palm = [0, 1, 0], more = {}) => ({ at: [0.31, 0.1, 0.45], elbow: [0.6, 1, -0.2], point: [0, 0, 1], palm, hand, ...more }), OUT = (hand, palm, more = {}) => ({ at: [0.655, 0.03, -0.03], point: [1, 0, 0], palm, hand, ...more });
+const TWELVE = [
+  ["open, palm", 0, UP("open")], ["open, back", 180, UP("open")], ["relaxed", 0, OUT("relax", [-0.2, 0.15, -1], { point: [1, 0, -0.2] })], ["fist, front", 0, OUT("fist", [0, 1, 0])],
+  ["fist, thumb side", 0, OUT("fist", [0, 0.45, -1])], ["pointing", 0, OUT("point", [0, 1, 0])], ["grabbing", 0, OUT("claw", [0.5, 0.3, -1], { point: [1, 0, 0.7] })], ["thumbs up", 180, OUT("thumbUp", [0, 1, 0])],
+  ["peace", 0, UP("peace")], ["flat, from the side", 0, OUT("table", [0, 0.12, -1])], ["holding something small", 0, OUT("pinch", [0.4, 0.3, -1], { point: [1, 0, 0.4] })], ["offering", 0, OUT("palmUp", [-0.35, 0.45, 0.8], { at: [0.52, 0.12, 0.08], elbow: [0, -0.2, -1], point: [1, 0.1, 0.3] })],
+];
+// the same forearm seen from its edge: [name, turn, target]
+const EDGE = [["bent to the back", 75, up(55, 0)], ["straight", 75, up(0, 0)], ["bent to the palm", 75, up(-55, 0)]].map(([a, b, t]) => [a, b, { ...t, hand: "wave" }]);
+async function twelve(side = "L", more = {}, W = 440, pick = all(12), i = 0, h = 165, list = TWELVE) {
+  await Rig.ready; const cells = [];
+  for (const [n, j] of pick.entries()) {
+    const [name, turn, target] = list[j], who = { ...cast[i], ...more }, look = side === "L" ? -turn : turn, s = Act.play({ size: who.tall, look: [], walk: { face: look } }, 3).at(1), r = Reach.arm(s.pose, side, target);
+    const o = { x: 1000, y: 1500, size: 1080, turn: s.turn, pose: r.pose, face: s.face, id: "t" + count++, sharp: 4 }, P = Flat.parts(who, o), a = P.arms[side === "L" ? "left" : "right"], J = P.joints, e = J[side === "L" ? "elbow-left" : "elbow-right"], l = Math.hypot(a.at[0] - e[0], a.at[1] - e[1]) || 1, x = a.at[0] + (a.at[0] - e[0]) / l * 32, y = a.at[1] + (a.at[1] - e[1]) / l * 32;
+    cells.push([await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${W * 2}" viewBox="${x - h} ${y - h} ${2 * h} ${2 * h}">${P.defs}${a.svg}</svg>`), (n % 4) * W, Math.floor(n / 4) * W, `${side === "L" ? "left" : "right"} hand: ${name}` + (r.held > 2 ? ` (held ${r.held})` : ""), W, W]);
+  }
+  return paper(cells, W * Math.min(4, pick.length), Math.ceil(pick.length / 4) * W);
+}
+// a fist that turns about its own forearm, from the palm side past the thumb to the back, and the same with the arm to the side. The cuff stays with the forearm: only its ribs go along a little
+async function turning(W = 260, h = 100) {
+  await Rig.ready; const cells = [];
+  for (const [y, [side, i]] of [["R", 0], ["L", 4], ["R", 3], ["L", 1]].entries()) for (const n of all(8)) {
+    const who = cast[i], a = n / 7 * 180, s = Act.play({ size: who.tall, look: [], walk: { face: 0 } }, 3).at(1), m = side === "L" ? 1 : -1;
+    const r = Reach.arm(s.pose, side, y < 2 ? { ...up(0, 0), palm: [-Math.sin(a * R), Math.cos(a * R), 0], hand: "fist" } : { at: [0.6, 0.1, -0.05], point: [1, 0.1, 0], palm: [0, Math.cos(a * R), -Math.sin(a * R)], hand: "fist" });
+    cells.push([await near(who, s, r.pose, side, W, h), n * W, y * W, `${side === "L" ? "left" : "right"} ${Math.round(a)}°` + (r.held > 2 ? ` (held ${r.held})` : ""), W, W]);
+  }
+  return paper(cells, W * 8, W * 4);
+}
+// a long sleeve and a hand that is bent a lot, left and right; and the smooth hand of somebody young
+async function strong(W = 300, h = 95) {
+  await Rig.ready; const cells = [], a = cast[0];
+  const ROW = [["long sleeve", { ...a, sleeve: "long" }, "R"], ["long sleeve", { ...a, sleeve: "long" }, "L"], ["smooth young hand", { ...a, knuckles: 0, slimHands: 0 }, "R"], ["smooth young hand", { ...a, knuckles: 0, slimHands: 0 }, "L"]];
+  for (const [y, [name, who, side]] of ROW.entries()) for (const [x, [hand, b, t, turn]] of [["open", 65, 0, 90], ["open", 65, 0, 0], ["open", -65, 0, 90], ["open", -65, 0, 180], ["fist", -60, 0, 90], ["wave", 0, 20, 0], ["wave", 0, -30, 0]].entries()) {
+    const s = Act.play({ size: who.tall, look: [], walk: { face: side === "L" ? turn : -turn } }, 3).at(1), r = Reach.arm(s.pose, side, { ...up(b, t), hand });
+    cells.push([await near(who, s, r.pose, side, W, h), x * W, y * W, `${side === "L" ? "left" : "right"}, ${name}` + (r.held > 2 ? ` (held ${r.held})` : ""), W, W]);
+  }
+  return paper(cells, W * 7, W * 4);
+}
+// eight pictures out of one wave
+async function waving(name, from = 1.4, step = 0.0725, side = "R") {
+  await Rig.ready;
+  const who = People.cast[name], film = Act.play({ size: who.tall, look: [], act: [[0.5, "wave", { arm: side, times: 4 }]] }, 5), W = 280, cells = [];
+  for (const k of all(8)) { const s = film.at(from + k * step); cells.push([await upper(who, s, W), k * W, 0, `${(k * step).toFixed(2)} s`, W, W], [await near(who, s, s.pose, side, W), k * W, W, "", W, W]); }
+  return paper(cells, W * 8, W * 2);
+}
+// the person from the hips up. move = the picture looks this much further to the side, for a long arm
+const upper = (who, s, W, move = 0) => Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${W * 2}" viewBox="${-190 + move} -372 400 400">${Flat.person(who, { x: 0, y: 330, size: 380, turn: s.turn, pose: s.pose, face: s.face, id: "w" + count++, sharp: 3 })}</svg>`);
+// real movements. [name, turn, what they do, when we look, a target for skeleton/reach.js]
+const TABLE = { at: [0.2, 0.25, -0.42], point: [-0.1, 1, 0], palm: [0, 0, -1], hand: "onTable" }, KEYS = { at: [0.12, 0.33, -0.2], point: [-0.2, 1, -0.12], palm: [0, -0.1, -1], hand: "type" };
+const REAL = [
+  ["waves", -20, { act: [[0.5, "wave", { arm: 1, times: 4 }]] }, 1.55], ["points", 20, {}, 2, "point"], ["drinks", -30, { hold: "mug", act: [[0.8, "drink", { arm: 1 }]] }, 2.2], ["types", 0, {}, 2, KEYS, 2], ["on the phone", -25, { hold: "phone" }, 2],
+  ["calls", 25, {}, 2, "call"], ["claps", -20, { act: [[0.6, "clap", { times: 6 }]] }, 2.02], ["hands on hips", 0, { act: [[0.6, "hip", { arm: "L" }], [0.6, "hip", { arm: "R" }]] }, 2.5], ["arms crossed", 15, { act: [[0.6, "cross"]] }, 3], ["leans on a table", -35, {}, 2, TABLE, 2],
+];
+async function moves(side, pick = all(REAL.length), W = 380, i = 0, h) {
+  await Rig.ready; const cells = [];
+  for (const [n, j] of pick.entries()) {
+    const [name, turn, plan, t, target, both] = REAL[j], who = cast[(j + i) % cast.length], x = (n % 5) * W, y = Math.floor(n / 5) * 2 * W, look = side === "L" ? -turn : turn;
+    const hold = plan.hold === "mug" ? { [side]: "mug" } : plan.hold, act = (plan.act || []).map(([a, what, o = {}]) => [a, what, o.arm === 1 ? { ...o, arm: side } : o]);
+    const s = Act.play({ size: who.tall, look: [], walk: { face: look }, act, ...(hold ? { hold } : {}) }, 5).at(t);
+    if (target) for (const arm of both ? ["L", "R"] : [side]) s.pose = Reach.arm(s.pose, arm, target).pose;
+    cells.push([await upper(who, s, W, name === "points" ? (side === "R" ? -75 : 60) : 0), x, y, `${name}, ${look}°`, W, W], [await near(who, s, s.pose, side, W, h), x, y + W, side === "R" ? "right wrist" : "left wrist", W, W]);
+  }
+  return paper(cells, W * Math.min(5, pick.length), Math.ceil(pick.length / 5) * 2 * W);
+}
+// the forearm comes to us and the hand tips from down to up: when does it lie over its cuff, and when do we look into the opening
+async function tipping(side = "R", face = -20, at = [0.12, 0.33, -0.1], hand = "type", W = 400) {
+  await Rig.ready; const cells = [];
+  for (const n of all(12)) {
+    const who = cast[n % 4], s = Act.play({ size: who.tall, look: [], walk: { face } }, 3).at(1), a = (-30 + n * 8) * R;
+    const r = Reach.arm(s.pose, side, { at, elbow: [0.4, -0.5, -1], point: [-0.25, Math.cos(a), Math.sin(a)], palm: [0, Math.sin(a), -Math.cos(a)], hand });
+    cells.push([await near(who, s, r.pose, side, W, 60), (n % 4) * W, Math.floor(n / 4) * W, `fingers up ${-30 + n * 8}°`, W, W]);
+  }
+  return paper(cells, W * 4, W * 3);
+}
+</script>

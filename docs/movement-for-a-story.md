@@ -161,6 +161,8 @@ Rig.ready.then(() => {
 
 Two names come up now and then for one single picture and are harmless in the drawing: `arms` with 2 cm when crossed arms open again. With `Joints.jumps` (the big check uses it), `twist` at the turning point of `wave hello`. Everything else: change the plan.
 
+**The whole film, without a picture.** `node tools/check-film.js my-card.html` reads every picture of your page in a minute: hands that jump, forearms that are only a stub, palms that flip, heads that turn too fast. It says when, who, and how to repair it. Also for a plan without a page: `{ "seconds": 6, "people": [{ "who": "bun", "act": [[1, "clap"]] }] }` in a `.json` file.
+
 **The pictures.** Copy `examples/start-here.html`, add `moves-data.js` and `moves.js` after `acting.js` when you use `Moves`, put your plan in, and draw it with the `s` spread: `Flat.person(who, { ...s, x: ..., y: ... })`. Then:
 
 ```

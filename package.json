@@ -13,6 +13,8 @@
   "scripts": {
     "check": "node tools/check.js",
     "check:joints": "node tools/check-joints.js",
+    "check:arms": "node tools/check-arms.js",
+    "check:film": "node tools/check-film.js",
     "check:ink": "node tools/check-ink.js",
     "look:ink": "node tools/look.js",
     "new:ink": "node tools/new-ink.js"

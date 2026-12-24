@@ -145,7 +145,9 @@ void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 a=vc.rgb;float glo
  // ---- acting
  const both=(n,v)=>({[n+".L"]:{go:v},[n+".R"]:{go:v}}),EASY={...both("UpperArm",[3,-16,0]),...both("Forearm",[10,-9,0]),...both("Index1",[6,0,0]),...both("Middle1",[10,0,0]),...both("Ring1",[13,0,0]),...both("Little1",[15,0,0])};
  // two poses into one: t 0 = the first, 1 = the second
- function blend(a,b,t){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(k==="Legs"||k==="Sway"||k==="Open"){o[k]=b[k]||a[k];continue;}const q=v=>!v?{}:Array.isArray(v)?{turn:v}:v,x=q(a[k]),y=q(b[k]),z=o[k]={};for(const[f,d]of[["go",[0,0,0]],["turn",[0,0,0]],["grow",[1,1,1]],["move",[0,0,0]]])if(x[f]||y[f])z[f]=d.map((_,i)=>mix((x[f]||d)[i],(y[f]||d)[i],t));}return o;}
+ // the elbow turns of two poses together (lists from Act.ELBOW with how much of each): one goes away while the other comes, so an elbow never jumps. Without a second pose they only go away
+ function elbows(a,b,t){const o={};for(const s of["L","R"])o[s]=[...(a?.[s]||[]).map(([l,w])=>[l,w*(1-t)]),...(b?.[s]||[]).map(([l,w])=>[l,w*t])].filter(([l,w])=>l&&w>.001);return o;}
+ function blend(a,b,t){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(k==="Legs"||k==="Sway"||k==="Open"){o[k]=b[k]||a[k];continue;}if(k==="Elbow"){o[k]=elbows(a[k],b[k],t);continue;}const q=v=>!v?{}:Array.isArray(v)?{turn:v}:v,x=q(a[k]),y=q(b[k]),z=o[k]={};for(const[f,d]of[["go",[0,0,0]],["turn",[0,0,0]],["grow",[1,1,1]],["move",[0,0,0]]])if(x[f]||y[f])z[f]=d.map((_,i)=>mix((x[f]||d)[i],(y[f]||d)[i],t));}return o;}
  // standing still, but alive. s = seconds
  const stand=(s=0)=>{const b=Math.sin(s*1.75);return blend(EASY,{Chest:{grow:[1+.006*b,1,1+.009*b]},Spine:{go:[.4*b,.5*Math.sin(s*.7),0]},Head:{go:[.8*Math.sin(s*.9+1),1.2*Math.sin(s*.6),1.5*Math.sin(s*.45)]},...both("UpperArm",[3+.4*b,-16+.5*b,0])},1);};
  // walking. turns = how many double steps so far (0.5 = one step), k = how big the steps are
@@ -192,5 +194,5 @@ void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 a=vc.rgb;float glo
   throw Error(`No ${what} ${typeof word==="string"?`"${word}"`:word}.${near&&near[0]<=Math.max(1,Math.min(3,w.length/3))?` Did you mean "${near[1]}"?`:""} There are: ${list.join(", ")}.${more?" "+more:""}`);};
  // who holds what: "mug" = in the right hand, "phone" and "open book" = in both, { L: "bag", R: { what: "mug", colour: "#c33" } } = as you say. Gives { L, R } with the names of Hand.THINGS
  const hands=h=>{const name=t=>t&&(t.what?{...t,what:name(t.what)}:t.replace(/ (\w)/g,(_,c)=>c.toUpperCase())),t=name(typeof h==="string"||h?.what?h:""),q=t?.what||t;if(q)return/^(phone|openBook)$/.test(q)?{L:t,R:t}:{R:t};return Object.fromEntries(Object.entries(h||{}).filter(([,v])=>v).map(([s,v])=>[s,name(v)]));};
- return{ready,draw,hands,oneOf,clip,stand,walk,blend,steps,where,mix:(a,b,t)=>a+(b-a)*t,soft,LOOK,parts:P.map(p=>p.n),bones:B.map(b=>b.n)};
+ return{ready,draw,hands,oneOf,clip,stand,walk,blend,elbows,steps,where,mix:(a,b,t)=>a+(b-a)*t,soft,LOOK,parts:P.map(p=>p.n),bones:B.map(b=>b.n)};
 })();
