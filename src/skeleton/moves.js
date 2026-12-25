@@ -67,7 +67,7 @@ const Moves=(()=>{
    // the body: hips, back, chest
    const T={},put=(n,q,up)=>{T[n]=w<1?slerp(fromGo(b[n]?.go||[],up),q,w):q;return T[n];},c=[m.c0,m.c1,m.c2],br=Math.sin(t*1.75+(idle.style.seed||1)),hips=put("Hips",qm(ax(1,-m.roll),ax(0,m.pitch)),1),spine=put("Spine",qm(arrow(c[0]*.6,c[1]*.6,c[2]*.2),ax(0,.4*br)),1),chest=put("Chest",arrow(c[0]*.4,c[1]*.4,c[2]*.8),1),Gc=qm(qm(hips,spine),chest);
    // the head: it nods and tilts as recorded, and turns to where the person looks
-   const h0=qm(Gc,qm(ax(1,m.tilt),ax(0,m.nod))),to=turnV(h0,[0,-1,0]),d=lim(near(v.y+v.head-turn-Math.atan2(to[0],-to[1])/R),-68,68),H=qm(ax(2,d),h0),rel=qm(qi(Gc),H),neck=put("Neck",slerp([1,0,0,0],rel,.38),1);put("Head",qm(qi(neck),rel),1);
+   const h0=qm(Gc,qm(ax(1,m.tilt),ax(0,m.nod))),to=turnV(h0,[0,-1,0]),d=lim(near(v.y+v.head-turn-Math.atan2(to[0],-to[1])/R),-68,68),H=qm(ax(2,d),h0),rel=qm(qi(Gc),H),r3=toGo(rel,1),low=Rig.lowNeck(r3[0]),neck=put("Neck",fromGo([r3[0]*low.nod,r3[1]*low.tilt,r3[2]*low.turn],1),1);put("Head",qm(qi(neck),rel),1);
    for(const n of BODY)pose[n]={...b[n],go:toGo(T[n],1)};pose.Hips={...pose.Hips,move:[0,mix(b.Hips.move[1],m.h-.82,w),0]};
    // the arms and the fingers
    const open={};for(const s of["L","R"]){const a=i=>m["a"+s+i],k=m["k"+s],op=m["o"+s];[fromGo([0,a(0)+.7*br,-a(1)]),arrow(a(2),a(3),a(4)),arrow(a(5),a(6),a(7)),arrow(a(8),a(9),a(10))].forEach((q,i)=>{const n=ARMS[i]+"."+s;pose[n]={...b[n],go:toGo(put(n,q))};});

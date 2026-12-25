@@ -1,5 +1,7 @@
 # Talking: lips that move with a voice
 
+This works for the old flat people. The new people (quiff, bun, long, broad, headscarf of [make-a-film.md](make-a-film.md)) move head and hands with `talk`, their lips not yet.
+
 A voice file goes in, mouth shapes over time come out, and the person speaks them. Blinks, looks, gestures and moods go on as before.
 
 ## Use it

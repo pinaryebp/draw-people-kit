@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Cast for a story: three stories, three people, three ways to move</title><style>body{margin:0;background:#241a2b}canvas{display:block;width:100%;max-width:1500px;margin:auto}</style><canvas id=c width=1500 height=1000></canvas>
+<script src=../src/skeleton/rig-data.js></script><script src=../src/skeleton/rig.js></script><script src=../src/skeleton/acting.js></script>
+<script src=../src/drawing/face.js></script><script src=../src/drawing/engine.js></script><script src=../src/drawing/hand.js></script><script src=../src/drawing/flat.js></script><script src=../src/drawing/people.js></script>
+<script>
+// The person, the movement and the place all come from ONE line: who feels what, and what changes. Why: docs/make-a-film.md
+// Copy ONE story, write your own line, then change everything under it until it could not belong to another story.
+//   node tools/render.js examples/cast-for-a-story.html --stills 12,60,108,150 --out look.jpg
+const W=500,H=1000,SECONDS=7,FLOOR=880,METRE=400,cv=document.getElementById("c"),x=cv.getContext("2d");
+const STORIES=[
+ { line:"First day in a new class: she wants to disappear, then somebody smiles at her",
+   who:{name:"newcomer",portrait:{hair:"curly",colours:{hair:"#2b2022",iris:"#3a2618"}},skin:"#a06a45",knit:"hoodie",top:"#dcab4a",legs:"jeans",trousers:"#344c69",shoulders:.9,tall:.97,shoes:"#f3f1ee"},   // a big soft hoodie to hide in, narrow shoulders
+   plan:{rest:"quiet",look:[[0,10,-20],[2.6,28,2]],act:[[-1,"fold",{for:4.2}],[4.1,"smallwave",{arm:"R",size:.7}]],mood:[[0,"sad",{size:.4}],[2.8,"surprised",{size:.35,in:.2}],[3.6,"soft smile"]]},   // small: hands folded, eyes on the floor. Only the eyes dare first, then a tiny wave
+   place:`<path d="M0 0H500V1000H0Z" fill="#e4eaf0"/><path d="M0 800H500V1000H0Z" fill="#c9b79c"/><path d="M300 330H470V800H300Z" fill="#8d6f63"/><path d="M322 356H448V560H322Z" fill="#fbe7a1"/><circle cx="318" cy="600" r="9" fill="#e8c65a"/>` },
+ { line:"Retired, and the daily walk is the best part of the day: out of breath, and proud",
+   who:{name:"walker",portrait:{hair:"short",grey:1,age:1.4,beard:"short",colours:{beard:"#9b9ca3"}},skin:"#e6b088",knit:"aran",top:"#7d9a5b",legs:"chinos",trousers:"#b89a6c",shoes:"#c65b4e",broad:.7,tall:.95},   // new red shoes: they are the joke and the pride
+   plan:{style:"calm",walk:{from:[-1.5,-.3],to:[0,0],start:-1.1,pace:1.15,face:18},look:[[0,80],[3,18,3]],act:[[3.4,"hip",{arm:"R",for:3.2}],[4.6,"nod",{size:.6}]],mood:[[0,"calm"],[3.2,{jaw_open:.3,lip_part:.4}],[4.4,"happy"]]},   // slower steps, then a hand on the hip to breathe, then the smile
+   place:`<path d="M0 0H500V1000H0Z" fill="#fbe3b8"/><circle cx="380" cy="230" r="70" fill="#f7c844"/><path d="M0 640Q160 520 320 610T500 580V1000H0Z" fill="#9fbf8a"/><path d="M0 800H500V1000H0Z" fill="#dcc79a"/>` },
+ { line:"The night shift is nearly over: so tired, and the first sip of tea brings her back",
+   who:{name:"nurse",portrait:{hair:"bun",colours:{hair:"#54382a"},glasses:"round",loose:1},skin:"#f3c3a0",knit:"none",top:"#3a9088",legs:"smart",trousers:"#3a9088",shoes:"#f3f1ee"},   // one colour from top to toe reads as a uniform, loose strands as a long night
+   plan:{rest:"loose",hold:{R:"mug"},look:[[0,-8,-12],[4.6,-8,3]],act:[[2,"drink",{arm:"R",for:2.2}]],mood:[[-1,"sleepy"],[-.9,{smile:-.3,cheek:0,inner_brow:.35}],[4.4,"soft smile"],[5.4,"happy"]]},   // heavy lids, the weight on one leg. The change is in the face, not in the arms
+   place:`<path d="M0 0H500V1000H0Z" fill="#3d4a6b"/><path d="M0 800H500V1000H0Z" fill="#2c3550"/><path d="M60 180H250V430H60Z" fill="#f0a878"/><path d="M60 330H250V430H60Z" fill="#e98b6d"/><path d="M155 180V430M60 305H250" stroke="#2c3550" stroke-width="10"/>` },
+];
+const go=Rig.ready.then(()=>STORIES.map((s,i)=>{const who=People.make(s.who);return{...s,who,act:Act.play({size:who.tall,tune:{seed:3+i*4},...s.plan},SECONDS)};}));
+async function show(t){const all=(await go).map((q,i)=>{const s=q.act.at(t),at=W/2+s.x*METRE,mid=W/2+(s.feet.L.x+s.feet.R.x)/2*METRE;
+  return `<svg x="${i*W}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${q.place}<ellipse cx="${mid}" cy="${FLOOR+s.z*60+4}" rx="94" ry="15" fill="#241a2b" opacity=".22"/>${Flat.person(q.who,{x:at,y:FLOOR+s.z*60,size:METRE*q.who.tall,turn:s.turn,pose:s.pose,face:s.face,id:q.who.name,eye:{x:W/2,y:FLOOR-1.3*METRE,far:7}})}</svg>`;}).join("");
+ x.drawImage(await Engine.picture(`<svg xmlns="http://www.w3.org/2000/svg" width="${W*6}" height="${H*2}" viewBox="0 0 ${W*3} ${H}">${all}</svg>`),0,0,W*3,H);}
+async function frame(i){cv.width=W*6;cv.height=H*2;x.setTransform(2,0,0,2,0,0);await show(i/(window.FILM?.fps||24)%SECONDS);return cv.toDataURL("image/jpeg",.95).split(",")[1];}
+const live=async()=>{await show(performance.now()/1000%SECONDS);requestAnimationFrame(live);};if(!navigator.webdriver&&location.hash!=="#still")live();
+</script>

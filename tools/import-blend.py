@@ -2,7 +2,9 @@
 # Turns a Blender character into src/skeleton/rig-data.js, without Blender. The file is only read as data: scripts inside it never run.
 #
 #   zstd -d -c Character.blend > character.raw        (a packed .blend starts with 28 B5 2F FD; an unpacked one needs no zstd)
-#   python3 -I tools/import-blend.py character.raw src/skeleton/rig-data.js
+#   python3 -I tools/import-blend.py character.raw first.js
+#   python3 -I tools/import-blend.py other.raw second.js --only 'Sweater \| Raglan|Ribbed cuff'   only the parts with such a name, no actions
+#   node tools/tailor.js first.js second.js src/skeleton/rig-data.js                             sews them together: joints for turning, clothes
 #
 # Made for files like Rowan.blend (Blender 4.3): bones, parts that hang on a bone or follow bones by weights, face shapes,
 # plain colours and ready-made actions. No pictures as skin, no modifiers except the bones. Another character needs the same
@@ -111,9 +113,9 @@ def delta(v,k):  # differences pack smaller
     o=[]; last=[0]*k
     for i,x in enumerate(v): d=x-last[i%k]; last[i%k]=x; o.append((d+32768)%65536-32768)
     return o
-total=0; notes=set()
+total=0; notes=set(); only=sys.argv[4] if len(sys.argv)>4 and sys.argv[3]=='--only' else None
 for o in B.ids('OB'):
-    if o['type']!=1 or o.name=='Cyclorama': continue
+    if o['type']!=1 or o.name=='Cyclorama' or (only and not re.search(only,o.name)): continue
     me=B.deref(o['data']); n=me['totvert']; 
     basis=mul([1,0,0,0,0,1,0,0,0,0,1,0,*o['loc'],1],rot(o['rot'])); sz=o['size']; basis=[basis[c*4+r]*(sz[c] if c<3 else 1) for c in range(4) for r in range(4)]
     W=mul(list(o['parentinv']),basis); bone=None
@@ -141,7 +143,7 @@ for o in B.ids('OB'):
         dv=[l for l in ls['vdata'] if l[0]==2]; groups=[g['name'] for g in me.list('vertex_group_names')]; J=[];Wt=[]
         dvb=B.deref(dv[0][2],all=True)
         for d in dvb:
-            w=sorted(((x['weight'],bi[groups[x['def_nr']]]) for x in B.deref(d['dw'],all=True)[:d['totweight']]),reverse=True)[:4] if d['totweight'] else []
+            w=sorted(((x['weight'],bi[groups[x['def_nr']]]) for x in B.deref(d['dw'],all=True)[:d['totweight']] if not only or groups[x['def_nr']] in bi and x['weight']>1e-4),reverse=True)[:4] if d['totweight'] else []
             s=sum(x[0] for x in w) or 1; notes.add('most bones on a point %d'%d['totweight']) if d['totweight']>4 else 0
             w+= [(0,0)]*(4-len(w)); J+=[x[1] for x in w]; q=[round(x[0]/s*255) for x in w]; q[0]+=255-sum(q); Wt+=q
         p['j']=put('B',J); p['g']=put('B',Wt)
@@ -160,7 +162,7 @@ for o in B.ids('OB'):
             s=max(map(abs,dd),default=1)/32000; p['k'][kb['name']]=[len(ix),put('H',ix),put('h',[round(x/s) for x in dd]),s]
     total+=n; parts.append(p)
 clips={}
-for a in B.ids('AC'):
+for a in [] if only else B.ids('AC'):
     c={}
     for f in a.list('curves'):
         b=raw(f['bezt'],'f',0) if False else None; bz=B.deref(f['bezt'],all=True); v=[z['vec'][4] for z in bz]

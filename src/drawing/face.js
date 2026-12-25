@@ -760,7 +760,78 @@ const Face = (() => {
       if (turned) put("Eyes", ["eyes", "eyeline"], eyeAt[-1][1]); else { put("Eyes", ["apart", "eyeline"], eyeAt[-1][0]); put("Eye size", ["eyes"], eyeAt[1][1]); } }
     return { back: back ? place(A ? back : G("hair-back", back)) : "", front: `<defs>${defs}</defs>` + place(head) };
   }
+  // different faces. A person picks a word for each, or a word and some numbers of their own:
+  //   person.features = { lips: "full", eyes: "almond", brows: { like: "thick", tilt: 3 }, blush: .7 }     what is missing is "usual" = as the 3D head has it
+  // For the new look only (src/skin); the flat people do not use them. Change a number here and every person with that word changes. What each number does, and how far it goes, stands in LIMITS below. The app can build its buttons from FEATURES and its sliders from LIMITS.
+  const FEATURES = {
+    lips: {
+      "usual":          { upper: 1,    lower: 1,    wide: 1,    bow: 1,   corners: 0 },
+      "thin":           { upper: .62,  lower: .66,  wide: 1.03, bow: 1,   corners: 0 },
+      "full":           { upper: 1.45, lower: 1.4,  wide: 1.02, bow: 1.5, corners: 0 },
+      "very full":      { upper: 1.9,  lower: 1.8,  wide: 1.04, bow: 1.7, corners: 0 },
+      "small":          { upper: 1.1,  lower: 1.05, wide: .78,  bow: 1.4, corners: 0 },
+      "wide":           { upper: .95,  lower: 1,    wide: 1.17, bow: 1,   corners: .8 },
+      "heart":          { upper: 1.4,  lower: 1.25, wide: .88,  bow: 3.2, corners: .3 },
+      "full lower lip": { upper: .9,   lower: 1.65, wide: .98,  bow: 1,   corners: 0 },
+    },
+    eyes: {
+      "usual":       { size: 1,    open: 1,    wide: 1,    tilt: 0,   pointed: 0,   fold: 1,   hood: 0,   apart: 0 },
+      "round":       { size: 1.03, open: 1.17, wide: .92,  tilt: -2,  pointed: -.7, fold: 1,   hood: 0,   apart: 0 },
+      "almond":      { size: 1,    open: .9,   wide: 1.09, tilt: 4,   pointed: 1,   fold: 1,   hood: 0,   apart: 0 },
+      "narrow":      { size: 1,    open: .72,  wide: 1.05, tilt: 1,   pointed: .3,  fold: .9,  hood: 0,   apart: 0 },
+      "hooded":      { size: 1,    open: 1,    wide: 1.03, tilt: -3,  pointed: 0,   fold: 1.5, hood: 1,   apart: 0 },
+      "single lid":  { size: .98,  open: .82,  wide: 1.06, tilt: 4,   pointed: 0,   fold: 0,   hood: .3,  apart: .5 },
+      "turned up":   { size: 1,    open: .96,  wide: 1.06, tilt: 11,  pointed: .5,  fold: 1,   hood: 0,   apart: 0 },
+      "turned down": { size: 1,    open: 1,    wide: 1.03, tilt: -14, pointed: .2,  fold: 1,   hood: .1,  apart: 0 },
+      "big":         { size: 1.12, open: 1.04, wide: 1,    tilt: 0,   pointed: 0,   fold: 1,   hood: 0,   apart: .5 },
+      "small":       { size: .86,  open: .98,  wide: 1,    tilt: 0,   pointed: 0,   fold: 1,   hood: 0,   apart: -.5 },
+    },
+    brows: {
+      "usual":    { thick: 1,    arch: 1,   tilt: 0,  high: 0,    long: 1,    clear: 1 },
+      "thin":     { thick: .62,  arch: 1.1, tilt: 0,  high: .5,   long: 1,    clear: 1 },
+      "thick":    { thick: 1.8,  arch: 1,   tilt: 0,  high: 0,    long: 1.03, clear: 1 },
+      "straight": { thick: 1.2,  arch: .15, tilt: 2,  high: -.5,  long: 1,    clear: 1 },
+      "arched":   { thick: .95,  arch: 2.3, tilt: 2,  high: 1,    long: 1.04, clear: 1 },
+      "soft":     { thick: 1.05, arch: .9,  tilt: -2, high: .5,   long: .92,  clear: .55 },
+      "low":      { thick: 1.25, arch: .7,  tilt: 3,  high: -4.6, long: 1,    clear: 1 },
+    },
+    // the next two move the 3D head itself: SkinLive.maps(head, { person }) does it, and Skin.draw() of the same person draws on it
+    nose: {
+      "usual":      { long: 1,    wide: 1,    tip: 1,    tipUp: 0,   bridge: 0,    nostrils: 1,    out: 1 },
+      "small":      { long: .9,   wide: .86,  tip: .9,   tipUp: .8,  bridge: 0,    nostrils: .95,  out: .82 },
+      "button":     { long: .86,  wide: .95,  tip: 1.08, tipUp: 2.6, bridge: -1,   nostrils: .95,  out: .9 },
+      "long":       { long: 1.13, wide: .97,  tip: 1,    tipUp: -.5, bridge: .5,   nostrils: 1,    out: 1.04 },
+      "wide":       { long: 1,    wide: 1.18, tip: 1.06, tipUp: 0,   bridge: -.4,  nostrils: 1.1,  out: 1 },
+      "narrow":     { long: 1.03, wide: .78,  tip: .92,  tipUp: 0,   bridge: .5,   nostrils: .92,  out: 1.04 },
+      "curved":     { long: 1.05, wide: .98,  tip: .96,  tipUp: -.6, bridge: 5.5,  nostrils: 1,    out: 1.03 },
+      "low bridge": { long: .96,  wide: 1.06, tip: 1.04, tipUp: .6,  bridge: -2.6, nostrils: 1.04, out: .94 },
+      "round tip":  { long: .98,  wide: 1.03, tip: 1.2,  tipUp: .5,  bridge: 0,    nostrils: 1.03, out: 1 },
+      "big":        { long: 1.12, wide: 1.14, tip: 1.12, tipUp: 0,   bridge: .8,   nostrils: 1.06, out: 1.14 },
+    },
+    face: {
+      "usual":           { long: 1,    forehead: 1,    cheekbones: 1,     cheeks: 1,    jaw: 1,    chin: 1,    chinOut: 0 },
+      "oval":            { long: 1.05, forehead: 1,    cheekbones: 1.01,  cheeks: .97,  jaw: .94,  chin: .93,  chinOut: 0 },
+      "round":           { long: .94,  forehead: 1.01, cheekbones: 1.02,  cheeks: 1.03, jaw: 1.06, chin: 1.1,  chinOut: -.6 },
+      "heart":           { long: 1,    forehead: 1.05, cheekbones: 1.025, cheeks: .98,  jaw: .9,   chin: .8,   chinOut: .5 },
+      "square":          { long: .99,  forehead: 1.02, cheekbones: 1,     cheeks: 1.02, jaw: 1.12, chin: 1.22, chinOut: .5 },
+      "long":            { long: 1.12, forehead: .99,  cheekbones: .99,   cheeks: .97,  jaw: .97,  chin: .98,  chinOut: 0 },
+      "wide cheekbones": { long: 1,    forehead: 1,    cheekbones: 1.055, cheeks: .985, jaw: .93,  chin: .93,  chinOut: 0 },
+      "narrow jaw":      { long: 1.01, forehead: 1,    cheekbones: 1,     cheeks: .95,  jaw: .88,  chin: .88,  chinOut: 0 },
+    },
+    blush: 1,
+  };
+  // every number: [sensible lowest, sensible highest, what it does]. A number further out than that is taken as the lowest or the highest
+  const LIMITS = {
+    lips: { upper: [.5, 2.1, "how full the upper lip is"], lower: [.5, 2, "how full the lower lip is"], wide: [.75, 1.2, "how wide the mouth is"], bow: [0, 3.5, "how deep the dip in the middle of the upper lip is"], corners: [-2, 2, "the corners of the mouth: minus = down, plus = up"] },
+    eyes: { size: [.84, 1.15, "how big the whole eye is"], open: [.65, 1.2, "how far the lids are open"], wide: [.9, 1.1, "how wide the eye is, the iris stays"], tilt: [-15, 13, "degrees: minus = the outer corner lower, plus = higher"], pointed: [-1, 1, "the corners: minus = round, plus = pointed"], fold: [0, 1.5, "how clear the line above the eye is, 0 = none"], hood: [0, 1, "how much skin hangs over the upper lid"], apart: [-1.5, 1.5, "minus = closer together, plus = further apart. The eyebrows go with it"] },
+    brows: { thick: [.5, 2, "how thick they are"], arch: [0, 3, "0 = straight, 1 = as the head has them, more = a higher arch"], tilt: [-8, 8, "degrees: minus = the outer end lower, plus = higher"], high: [-5, 4, "minus = closer to the eye, plus = higher up"], long: [.8, 1.12, "how long they are"], clear: [.4, 1, "how strong their colour is"] },
+    nose: { long: [.84, 1.15, "how long it is, the mouth goes along a little"], wide: [.76, 1.2, "how wide the whole nose is"], tip: [.85, 1.25, "how big and round the tip is"], tipUp: [-1.2, 3, "the tip: minus = down, plus = up"], bridge: [-3, 6.5, "minus = low, plus = high and curved"], nostrils: [.9, 1.12, "how wide it is at the nostrils"], out: [.78, 1.2, "how far it stands out"] },
+    face: { long: [.92, 1.14, "how long the face is from the eyes to the chin"], forehead: [.95, 1.06, "how wide the forehead is"], cheekbones: [.95, 1.08, "how wide it is under the eyes"], cheeks: [.93, 1.06, "less = hollow, more = full"], jaw: [.87, 1.14, "how wide it is beside the mouth"], chin: [.75, 1.3, "less = pointed, more = broad"], chinOut: [-2.5, 2.5, "minus = back, plus = to the front"] },
+    blush: [0, 1.6, "how strong the blush is, 0 = none"],
+  };
+  // the names a person of the new look can give a colour of its own: person.colours = { trousers: "#374355" }. What each one paints: docs/new-look-bodies.md. The same names as Skin.colours() gives
+  const COLOURS = ["skin", "hair", "sides", "strands", "brows", "lashes", "beard", "iris", "lips", "blush", "freckles", "top", "collar", "shirt", "string", "scarf", "undercap", "band", "trousers", "turnup", "shoes", "sole", "toecap", "laces", "ties", "socks"];
   // for rig sheets and tests: the drawn angle, the short jaw and the outline of the face, as the code uses them
-  return { draw, house: HOUSE, LINES, MORE, roomOf, pointOf, seenBy, pointsOf, pullLine, grown, dotsOf, cleanPoints, wrongPoints, LAYERS, cleanLayers, wrongLayers, nextLayer, MEASURES, AGE, VIEWS, tones, PIECES, MOUTHS, FEELINGS, SIDES, feeling, read, shown, calm, lift, outline: FACE };
+  return { draw, house: HOUSE, LINES, MORE, roomOf, pointOf, seenBy, pointsOf, pullLine, grown, dotsOf, cleanPoints, wrongPoints, LAYERS, cleanLayers, wrongLayers, nextLayer, MEASURES, AGE, VIEWS, tones, PIECES, MOUTHS, FEELINGS, SIDES, feeling, read, shown, calm, lift, FEATURES, LIMITS, COLOURS, outline: FACE };
 })();
 if (typeof module !== "undefined") module.exports = Face;

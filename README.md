@@ -19,12 +19,17 @@ So here is all of it, free for everyone: the code, the recipe, and every mistake
 | I code | [`examples/small/`](examples/small), five pages of about ten lines: [a person](examples/small/one-person.html), [a feeling](examples/small/one-feeling.html), [a recorded movement](examples/small/one-move.html), [a hand](examples/small/one-hand.html), [a Neighbour](examples/small/one-neighbour.html) | Change `People.cast.bun` to `People.cast.scarf` |
 | | [`examples/start-here.html`](examples/start-here.html), somebody walks in and waves. Then [Make something](#make-something) and [what is in `src/`](src/README.md) | Change `"wave"` to `"laugh"` |
 | | [`parts/bun/`](parts/README.md), every body part as its own drawing | Open `together.svg`, then move one part |
+| I want a film | [`examples/new-people/`](examples/new-people), three plans for the new people. How: [make a film](docs/make-a-film.md) | `node tools/new-film.js examples/new-people/walk-wave-talk.js --out film.mp4`, then change `who: "long"` to `"quiff"` |
 | I am an AI agent | [AGENTS.md](AGENTS.md): which style, which example, which page, which check | Draw `examples/small/one-person.html` and look at the picture |
 | | [`data/`](data/README.md): every name, number, limit and setting as a table | Take a name from `data/movements.csv`, never invent one |
 
-There are two groups of people. Choose one for a scene, never both.
+![The nine new people: five grown-ups, a boy of ten, a girl of six, a toddler and a baby](images/new-people.jpg)
 
-| The Friends | The Neighbours |
+**The new people** are the first choice for a new film: quiff, bun, long, broad and headscarf, and four children (six, ten, toddler, baby). Drawn from every side, with arms that move like real arms, own colours and own faces. They walk, sit, wave, dance, read, write, hold a cup and carry a baby. Their faces do not move yet: no blinking, no talking lips. [How to use them](docs/make-a-film.md), [how they are drawn](docs/new-look-bodies.md).
+
+Beside them there are two older groups. Toonbox works with these. Choose one group for a scene, never two.
+
+| The Friends (old, flat) | The Neighbours |
 | --- | --- |
 | ![Six calm people, standing](images/people-standing.jpg) | ![Twenty funny characters with a thick ink line](images/ink-people.jpg) |
 | Calm and flat. Seven people on a hidden skeleton: they walk, sit, dance, turn round, hold things and talk with a voice. For a story, for explaining | Thick funny ink. Teyze, the auntie with a slipper, and 19 more. They stand, shout, wave, chew. For a joke, family, food |
@@ -52,6 +57,9 @@ What you save stays in that browser. The film page, and how the app is made: [ap
 
 Since 24 December 2026:
 
+- Nine new people, five grown-ups and four children, drawn from every side. One plan makes a film with them: [make a film](docs/make-a-film.md)
+- Arms that refuse what no real arm can do: [arms](docs/arms.md)
+- Own colours and own faces: other lips, eyes, brows, noses and face shapes.
 - New faces and new hairlines, softer hands, and cuffs and sleeves that sit well on the wrist.
 - Arms that reach: say where the hand must go (to the ear, to the chin, pointing, giving), and the elbow follows. [How](docs/hands-and-arms.md#10-the-hand-goes-where-you-want-it-srcskeletonreachjs)
 - In Toonbox you can pull almost every line, and zoom.
@@ -74,6 +82,9 @@ The page (`guide/made/field-guide.html`, works without internet) and the PDF (`g
 You need Node 22 or newer, ffmpeg, and Chrome or Chromium (somewhere unusual? Set `CHROME=/path/to/it`). Nothing to install. No graphics card? Add `--software`: slower, but it works. Only draw or check pages you trust: `render.js` lets a page read files on your computer, and `check-film.js` runs its scripts there.
 
 ```
+node tools/new-film.js examples/new-people/walk-wave-talk.js --out walk.mp4              # the new people: walks in, waves, talks. The film is a plan, change only that file
+node tools/new-film.js examples/new-people/book-and-cup.js --out cup.mp4                 # two people, own colours and faces, a book and a cup
+node tools/new-film.js examples/new-people/man-with-baby.js --strip look.jpg             # the whole film as rows of small pictures, to check
 node tools/render.js examples/start-here.html --frames 144 --out hello.mp4               # one person walks in and waves
 node tools/render.js examples/start-here.html --stills 0,40,80,120 --out look.jpg        # four moments in one picture
 node tools/render.js examples/friends-meet.html --frames 312 --out friends-meet.mp4      # four people in a street
@@ -95,6 +106,9 @@ node tools/render.js ideas/styles/styles.html --eval "frame(0)" --out styles.jpg
 node tools/one-file.js examples/friends-meet.html friends-meet.html                      # all the code in one page
 node tools/check-joints.js                                                               # does a joint do what no person can, does a foot slide? (no browser)
 node tools/check-film.js examples/start-here.html                                        # does a hand jump, is a forearm a stub, does a head turn too fast? (no browser)
+node friends-3d/check-move.js --look new                                                 # the movements on the bodies of the new people (no browser)
+node tools/check-words.js                                                                # own colours and face shapes: is everything else refused? (no browser)
+node tools/check-baby.js                                                                 # the joints of the baby (no browser)
 node tools/check-ink.js                                                                  # the same for The Neighbours (no browser)
 node tools/check-app.js                                                                  # does Toonbox still work?
 node tools/check.js                                                                      # did a drawing change by accident?
@@ -117,6 +131,9 @@ node tools/render.js examples/somebody-talks.html --frames 204 --audio voice.wav
 | [Hands and arms](docs/hands-and-arms.md) | you touch a hand, or a thing in a hand, or need the hand of a child |
 | [Joints](docs/joints.md) | you write a movement: how far and how fast every joint goes |
 | [Body and feelings](docs/body-and-feelings.md) | the short rules: joints, ages, eleven feelings and what makes afraid look different from surprised, hand signs that hurt in some countries |
+| [Make a film](docs/make-a-film.md) | you make a film: one of the new people, colours, face, arms, the baby, the one command, on one page |
+| [Bodies](docs/new-look-bodies.md) and [heads](docs/new-look-heads.md) of the new look | you want to know how the new people are drawn, or put one in your own page |
+| [Arms](docs/arms.md) | you need to know how far a human arm goes, or a film refused an arm |
 | [Movement for a story](docs/movement-for-a-story.md) | a story says "she is tired" and you need a movement |
 | [A film from a story file](docs/film.md) | you want a film and do not write code: who, when, which shot, which words. Also: sharp hands in a close-up |
 | [Talking](docs/talking.md) | lips must follow a voice |
@@ -128,12 +145,13 @@ node tools/render.js examples/somebody-talks.html --frames 204 --audio voice.wav
 
 | Folder | What is in it |
 | --- | --- |
-| `src/` | [the code](src/README.md): `skeleton/` moves, `drawing/` draws, `close-up/` hands behind a table, `ink/` The Neighbours, `film/` a film from a story file |
-| `examples/` | pages to copy, and two story files to change without code. `small/`: five tiny ones |
+| `src/` | [the code](src/README.md): `skeleton/` moves, `drawing/` draws, `close-up/` hands behind a table, `skin/` the new people, `ink/` The Neighbours, `film/` a film from a story file |
+| `examples/` | pages to copy, and two story files to change without code. `new-people/`: three plans for the new people. `small/`: five tiny ones |
 | `data/` | [the tables](data/README.md): joints, sizes, hands, movements, faces, settings. Made by `tools/guide.js data` |
 | `parts/` | [one person in loose parts](parts/README.md), an SVG each. Made by `tools/guide.js parts` |
 | `guide/` | the words, the pictures and the look of the field guide |
 | `sheets/` | pages to check with: every piece, every formula, heads, hands, mouths, feelings, joints, every side |
+| `friends-3d/` | [the movement](friends-3d/README.md) for the new people and for 3D: plans, arms by name, joints, the movement file |
 | `app/` | Toonbox |
 | `docs/` | everything we learned, see above |
 | `film/`, `posts/` | the introduction film, and [the pictures and the reel](posts/README.md) for Instagram |

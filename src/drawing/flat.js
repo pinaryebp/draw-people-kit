@@ -159,7 +159,7 @@ const Flat=(()=>{
   const k=o.size,id=o.id||"p",B=who.broad||0,eye=o.eye,turn=o.turn+(eye&&eye.x!=null?Math.atan((o.x-eye.x)/k/eye.far)/R:0),c=Math.cos(turn*R),n=Math.sin(turn*R),sa=Math.sin((o.above??8)*R),W=Math.max(.9,.0051*k);
   // cam0 = the angle we look from (0 = the front, 180 = the back). rear(a, b) = 0 up to the side view, and 1 when we look from more than b degrees behind the front
   const cam0=Math.atan2(-n,c)/R,rear=(a,z)=>Math.abs(cam0)<=90.5?0:ss(a,z,Math.abs(cam0)),behindUs=rear(97,130);
-  const b={};Rig.where(o.pose,...all).forEach((w,i)=>b[all[i]]=w);
+  const b={};Rig.drawn(o.pose,...all).forEach((w,i)=>b[all[i]]=w);
   // the shape of a body, 1 = as measured: shoulders (narrow, wide), waist (straight, curved), hips (slim, strong: the hips and the legs) and how long the legs are
   const wideS=lim(who.shoulders??1,.8,1.25),waist=lim(who.waist??1,0,2),strong=lim(who.hips??1,.8,1.3),longL=lim(who.legLength??1,.9,1.1),lift={L:0,R:0};
   // longer legs: the feet stay where they are, the knees go up a little and all above the hips goes up as one piece. Who sits keeps the height of the seat
@@ -331,11 +331,8 @@ const Flat=(()=>{
   const across=(()=>{const l=b["UpperArm.L"].at,r=b["UpperArm.R"].at,d=l.map((v,i)=>v-r[i]),g=Math.hypot(...d);return d.map(v=>v/g);})(),ARM3={},up3=turned(b.Chest,[0,0,1]),
    // how far an upper arm is raised, degrees: 0 = it hangs, 90 = level, 180 = straight up
    raised=(S,E)=>Math.acos(lim(-dot3(unit3(sub3(E,S)),up3),-1,1))/R;
-  for(const s of["L","R"]){const m=s==="L"?1:-1,C=b["Clavicle."+s],S0=b["UpperArm."+s].at,E0=b["Forearm."+s].at,H0=b["Hand."+s].at,high=raised(S0,E0);
-   // the shoulder goes up with a raised arm and comes to the neck: the collarbone turns 27 degrees, most of it after the arm is halfway. What the pose already does counts
-   const v=sub3(S0,C.at),now=Math.asin(lim(dot3(unit3(v),up3),-1,1))/R+5.4,want=27*ss(32,155,high),d=(want>now?want-now:-Math.min(now-want,9)*ss(25,50,high))*R;let rise=[0,0,0];
-   if(Math.abs(d)>.002){const a=unit3(cross3(v,up3)),co=Math.cos(d),si=Math.sin(d),rot=q=>{const x=cross3(a,q),f=dot3(a,q)*(1-co);return q.map((t,i)=>t*co+x[i]*si+a[i]*f);},M4=[...C.m];for(const i of[0,4,8])rot(M4.slice(i,i+3)).forEach((t,j)=>M4[i+j]=t);b["Clavicle."+s]={...C,m:M4};rise=sub3(rot(v),v);}
-   const S=S0.map((t,i)=>t+rise[i]),E=E0.map((t,i)=>t+rise[i]*.8),H=H0.map((t,i)=>t+rise[i]*.5),hang=ss(.72,.99,(S0[2]-H0[2])/.528),q=1-.10*hang,arm=(wideS,strong)=>{const w=.0465-.026*B-.150*(wideS-1),w1=w-.014*ss(60,140,high),room=across.map(v=>v*m*(.13*Math.max(0,strong-1)*hang-.150*(wideS-1)*.55*(1-hang))),S1=S.map((v,i)=>v-across[i]*m*w1+(i===2?.012:0)),E1=S1.map((v,i)=>v+(E[i]-S[i])*q+across[i]*m*w*.10+room[i]*.4),H1=E1.map((v,i)=>v+(H[i]-E[i])*q+across[i]*m*w*.20+room[i]*.6);return{S:S1,E:E1,H:H1,low:S0.map((v,i)=>v-across[i]*m*w),off:H1.map((v,i)=>v-H0[i])};};ARM3[s]=arm(wideS,strong);
+  for(const s of["L","R"]){const m=s==="L"?1:-1,S=b["UpperArm."+s].at,E=b["Forearm."+s].at,H=b["Hand."+s].at,S0=sub3(S,b["UpperArm."+s].went),high=raised(S,E); // the shoulder is where Rig.drawn brought it, S0 = where it was without that
+   const hang=ss(.72,.99,(S0[2]-H[2])/.528),q=1-.10*hang,arm=(wideS,strong)=>{const w=.0465-.026*B-.150*(wideS-1),w1=w-.014*ss(60,140,high),room=across.map(v=>v*m*(.13*Math.max(0,strong-1)*hang-.150*(wideS-1)*.55*(1-hang))),S1=S.map((v,i)=>v-across[i]*m*w1+(i===2?.012:0)),E1=S1.map((v,i)=>v+(E[i]-S[i])*q+across[i]*m*w*.10+room[i]*.4),H1=E1.map((v,i)=>v+(H[i]-E[i])*q+across[i]*m*w*.20+room[i]*.6);return{S:S1,E:E1,H:H1,low:S0.map((v,i)=>v-across[i]*m*w),off:H1.map((v,i)=>v-H[i])};};ARM3[s]=arm(wideS,strong);
    // whether an arm lies in front of the body or behind it does not depend on the shape of the body: asked for the arm as measured
    if(wideS!==1||strong!==1){const a=arm(1,1);ARM3[s].z=(view(a.E)[2]+view(a.H)[2])/2;}
    // from behind, an arm that points away from us lies behind its own shoulder. The camera a little higher would lift its far end over the shoulder like a ball, so for that arm it stands level
@@ -421,8 +418,8 @@ const Flat=(()=>{
    // The hand is always one of the checked drawings in hand.js: at rest (hanging), open, a fist, or the grip of what it holds. An action moves it from one to the other;
    // the swing of an arm never does. A resting hand follows the forearm: fingers in line with it, a little bent towards the palm, thumb in front
    const curl=ss(.42,.92,(real.c[1][0]+real.c[1][1])/150),open=lim((fan("Index")-fan("Little")-6)/22,0,1),P=Hand.POSES,want=o.pose?.Shape?.[s],hang=ss(.05,.80,el[2])*(1-open)*(1-curl)*(1-(want?.w||0)),front=unit(turned(b.Chest,[0,-1,0])),out=unit(turned(b.Chest,[m,0,0])),cross=(a,z)=>[a[1]*z[2]-a[2]*z[1],a[2]*z[0]-a[0]*z[2],a[0]*z[1]-a[1]*z[0]],arm=el.map(v=>-v);
-   const upTo=(v,most,arm1=arm)=>{const g=Math.acos(lim(dot(v,arm1),-1,1))/R;return g<=most?v:unit(v.map((a,i)=>mix(arm1[i],a,most/g)));}, // a wrist bends 60 degrees, not more
-    own=unit(out.map((v,i)=>v+front[i]*.35)),level0=unit(own.map((v,i)=>v-arm[i]*dot(own,arm))),f1=upTo(unit(f.map((v,i)=>mix(v,arm[i]-level0[i]*.10,hang))),60),d1=unit(back.map((v,i)=>mix(v,level0[i],hang)));
+   const upTo=(v,most,arm1=arm)=>{const g=Math.acos(lim(dot(v,arm1),-1,1))/R;return g<=most?v:unit(v.map((a,i)=>mix(arm1[i],a,most/g)));}, // a wrist bends 60 degrees, not more. Only Reach.angles may ask for the last bit
+    own=unit(out.map((v,i)=>v+front[i]*.35)),level0=unit(own.map((v,i)=>v-arm[i]*dot(own,arm))),f1=upTo(unit(f.map((v,i)=>mix(v,arm[i]-level0[i]*.10,hang))),mix(60,want?.wrist||60,want?.w||0)),d1=unit(back.map((v,i)=>mix(v,level0[i],hang)));
    const own0=mine(Hand.mix(Hand.mix(P.hanging,P.open,open),P.fist,curl),1-curl);
    const pose=want?.w>0?HandRig.between(own0,HandRig.shape(want.hand,slimH),want.w):own0; // Shape: the fingers that skeleton/reach.js asks for   // a hand that waves: fingers together, a little bent, and the thumb out on the side of the head, or it looks like the wrong hand
    const wave=o.pose?.Open?.[s]||0,grip=HELD[s]?.grip,use=USE[s],shape=TYPE?TYPE[s].shape:grip?HELD[s].shape:use?Hand.mix(pose,use.shape,use.w):wave>.01?Hand.mix(pose,mine(Hand.POSES.wave,1),wave*.95):pose;

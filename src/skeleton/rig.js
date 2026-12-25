@@ -1,4 +1,4 @@
-// A whole 3D person with bones: 60 joints, every finger, 17 face controls. Right from every side, walks without sliding feet.
+// A whole 3D person with bones: 51 joints and 15 hidden helpers under them, every finger, 17 face controls. Right from every side, walks without sliding feet.
 // The body is "Rowan", made by ChatGPT in Blender. Load rig-data.js first, then this file.
 //
 //   await Rig.ready;
@@ -40,6 +40,7 @@ const Rig=(()=>{
    const t=new Uint16Array(buf,p.i,p.t*3);let q=0;for(let i=0;i<p.t*3;i++){q=(q+t[i])&65535;tri[p.f*3+i]=p.o+q;}
    if(p.b!==undefined)for(let i=0;i<p.v;i++){J[(p.o+i)*4]=p.b;W[(p.o+i)*4]=1;}
    else{J.set(new Uint8Array(buf,p.j,p.v*4),p.o*4);const w=new Uint8Array(buf,p.g,p.v*4);for(let i=0;i<p.v*4;i++)W[p.o*4+i]=w[i]/255;}
+   if(p.s!==undefined){p.calm=Float32Array.from(new Uint8Array(buf,p.s,p.v),v=>v/255);const n=Array.from({length:p.v},()=>new Set()),t=k=>tri[p.f*3+k]-p.o;for(let q=0;q<p.t*3;q+=6)[t(q),t(q+1),t(q+2),t(q+5)].forEach((a,i,Q)=>{const b=Q[(i+1)%4];n[a].add(b);n[b].add(a);});p.next=new Uint16Array(n.reduce((a,x)=>a+x.size,0));p.from=new Uint32Array(p.v+1);let k=0;n.forEach((x,i)=>{for(const j of x)p.next[k++]=j;p.from[i+1]=k;});}
    if(p.c){const c=new Uint8Array(buf,p.c,p.v*3);for(let i=0;i<p.v*3;i++)tint[p.o*3+i]=(c[i]/255)**2.2;}
    for(const k in p.k||{}){const[n,i,d,s]=p.k[k];p.k[k]={i:new Uint16Array(buf,i,n),d:new Int16Array(buf,d,n*3),s};}
   }
@@ -63,21 +64,23 @@ const Rig=(()=>{
   fill(part("Scarf head"),(r,c)=>{const b=c*2*Math.PI,k=Math.cos(b),edge=(k>0?mix(61,46,k*k):mix(61,58,k*k))/180,a=mix(edge,1,r**1.15),lip=soft(0,.05,r),d=R1(a,c)+mix(.0015,.009,lip)+.004*soft(.1,.5,r)+(k<0?.004*-k:0),s=Math.sin(a*Math.PI);
    return[m[0]+Math.sin(b)*s*d,m[1]-Math.cos(a*Math.PI)*d,m[2]+k*s*d,[["Head",1]]];});
   // and round the neck, over the collar, down to the chest
-  const n=[0,.0,1.22],dome=(x,y,z)=>{const d=Math.hypot(x,y,z);return[Math.acos(clamp(z/d,-1,1))/Math.PI,Math.atan2(x,-y)/(2*Math.PI),d];},R2=around(/^(Neck|Sweater|Sleeve)/,n,dome,60,72,7);
+  const n=[0,.0,1.22],dome=(x,y,z)=>{const d=Math.hypot(x,y,z);return[Math.acos(clamp(z/d,-1,1))/Math.PI,Math.atan2(x,-y)/(2*Math.PI),d];},R2=around(/^(Neck|Sweater)/,n,dome,60,72,7);
   fill(part("Scarf neck"),(r,c)=>{const b=c*2*Math.PI,k=Math.cos(b),end=mix(mix(58,60,Math.abs(Math.sin(b))),k>0?86:72,k*k)/180,a=mix(19/180,end,r),s=Math.sin(a*Math.PI),h=Math.cos(a*Math.PI);let d=R2(a,c)+mix(.010,k>0?-.012*k:.002,soft(.72,1,r));
-   const fold=.0045*Math.sin(b*2+r*17)*soft(0,.2,r)*soft(1,.8,r)+.003*Math.sin(b*3-r*11);d+=fold;let q=s*d,z=h*d;const top=.265;if(z>top||r<.02){z=top;}const neck=mix(.082,.099,soft(.26,.12,z))+fold;if(z>.10)q=Math.max(neck,Math.min(q,mix(.13,.10,soft(.10,.2,z))));
+   const fold=.0045*Math.sin(b*2+r*17)*soft(0,.2,r)*soft(1,.8,r)+.003*Math.sin(b*3-r*11);d+=fold;let q=s*d,z=h*d;const top=.265;if(z>top||r<.02){z=top;}const neck=mix(.082,.099,soft(.26,.12,z))+fold;if(z>.10)q=Math.max(neck,Math.min(q,mix(.178,.10,soft(.095,.185,z))));
    return[Math.sin(b)*q,(-k*q)+mix(0,-.004,r)-(z>.15?.004:0),n[2]+z,hang(n[2]+z)];});
+  // what lies under the scarf goes in a little, or the shoulder of the sweater looks through it when somebody moves. Nothing at the edge of the scarf, 22 mm further up
+  for(const p of P)if(/^Sweater/.test(p.n))for(let i=p.o;i<p.o+p.v;i++){const x=base[i*3]-n[0],y=base[i*3+1]-n[1],z=base[i*3+2]-n[2],[a,b,d]=dome(x,y,z);if(z<0||d>.24)continue;const k=Math.cos(b*2*Math.PI),end=mix(mix(58,60,Math.abs(Math.sin(b*2*Math.PI))),k>0?86:72,k*k)/180,s=.022*soft(end-.012,end-.07,a);[x,y,z].forEach((v,j)=>underScarf[i*3+j]=-v/d*s);}
   // long hair: a curtain from temple to temple, behind the ears and down the back
-  const o=[0,.012,1.24],pole=(x,y,z)=>[1-z/.44,Math.atan2(x,y)/(2*Math.PI),Math.hypot(x,y)],R3=around(/^(Head|Hair \| (Crown|Temple)|Neck|Sweater \| (Body|Collar))/,o,pole,44,72,6);
+  const o=[0,.012,1.24],pole=(x,y,z)=>[1-z/.44,Math.atan2(x,y)/(2*Math.PI),Math.hypot(x,y)],R3=around(/^(Head|Hair \| (Crown|Temple)|Neck|Sweater \| (Raglan|Collar))/,o,pole,44,72,6);
   fill(part("Long hair"),(r,c)=>{const u=(c-.5)*2,open=mix(118,104,soft(.15,.6,r)),b=u*open/360,low=mix(.02,.075,u*u),z=mix(.415,low,r),wave=.004*Math.sin(u*19+r*3)+.003*Math.sin(u*41);let d=Math.max(R3(1-z/.44,b),mix(.02,.098,soft(0,.35,r)))+mix(-.016,.007,soft(0,.3,r))+wave*soft(.1,.4,r);d=Math.min(d,mix(.125,.15,r));d-=.03*soft(.93,1,r);const t=b*2*Math.PI;
    return[Math.sin(t)*d,o[1]+Math.cos(t)*d,o[2]+z,hang(o[2]+z)];});
  }
  // ---- thinner or stronger: every point goes towards the middle line of its own bone
- const slimBy=new Float32Array(N*3);
- function slimmer(){const f=B.map(b=>/^(UpperArm|Forearm)/.test(b.n)?.17:/^Thigh/.test(b.n)?.17:/^Shin/.test(b.n)?.15:0);
+ const slimBy=new Float32Array(N*3),underScarf=new Float32Array(N*3);
+ function slimmer(){const f=B.map(b=>/^(UpperArm|Forearm|Arm\d|Fore\d)/.test(b.n)?.17:/^Thigh/.test(b.n)?.17:/^Shin/.test(b.n)?.15:0);
   for(const p of P){if(p.made||/^(Hand|Palm)/.test(p.n))continue;for(let i=p.o;i<p.o+p.v;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2];for(let k=0;k<4;k++){const w=W[i*4+k],j=J[i*4+k];if(!w)continue;const b=B[j],m=b.m;
    if(f[j]){const v=[x-m[12],y-m[13],z-m[14]],t=clamp(v[0]*m[4]+v[1]*m[5]+v[2]*m[6],0,b.l);for(let a=0;a<3;a++)slimBy[i*3+a]-=w*f[j]*(v[a]-m[4+a]*t);}
-   else if(/^(Hips|Spine|Chest)$/.test(b.n)){const q=1-soft(1.10,1.27,z);slimBy[i*3]-=w*x*.13*q;slimBy[i*3+1]-=w*y*.08*q;}}}}}
+   else if(/^(Hips|Spine|Chest|Low|Waist|Ribs)$/.test(b.n)){const q=1-soft(1.10,1.27,z);slimBy[i*3]-=w*x*.13*q;slimBy[i*3+1]-=w*y*.08*q;}}}}}
  const R=Math.PI/180;
  // pose: {Head:[nod,turn,tilt] in degrees, ...} or {Hips:{turn:[..],move:[..],grow:[..]}}
  // pose.Legs {L:{ankle:[x,y,z],pitch,yaw,bend},R:{..}} puts the feet on a spot (metres, in the person's own space); hip and knee follow
@@ -95,12 +98,12 @@ const Rig=(()=>{
   if(!fix){const b=g.bend||0,on=1-soft(.015,.07,g.ankle[2]-high(p,b)),knee=Math.acos(clamp(vdot(vsub(k,h),vsub(a,k))/l1/l2,-1,1))/R,d=up-mix(18,22+6*soft(40,90,knee),on),more=d<-8?0:d>8?d:(d+8)**2/32;
    if(more>0)fix={n:3,x:0,to:up-more,step(){const q=p+this.x,c=b+on*(Math.max(0,q)-Math.max(0,p)),f=on*(roll(q)-roll(p)),[x,y,z]=g.ankle;leg(side,{...g,ankle:[x+f*Math.sin(yw),y-f*Math.cos(yw),Math.max(z+on*(high(q,c)-high(p,b)),Math.min(z,high(q,c)))],pitch:q,bend:c},M,this);}};}
   if(fix&&fix.n-->0){fix.x=Math.max(0,fix.x+up-fix.to);fix.step();}}
- function bones(pose,rad){const M=[];B.forEach((b,i)=>{const G=pose.Legs&&/^(Thigh|Shin|Foot|Toe)\./.exec(b.n),g=G&&pose.Legs[b.n.slice(-1)];if(g){if(G[1]==="Thigh")leg(b.n.slice(-1),g,M);return;}const p=pose[b.n]||[0,0,0],r=Array.isArray(p)?p:p.turn||[0,0,0],k=rad?1:R;const l=p.go?mul(swing(i,p.go,[1,1,1],p.move||[0,0,0]),local(r.map(v=>v*k),p.grow||[1,1,1],[0,0,0])):local(r.map(v=>v*k),p.grow||[1,1,1],p.move||[0,0,0]);M[i]=mul(b.p<0?step[i]:mul(M[b.p],step[i]),l);});return M;}
+ function bones(pose,rad){const M=[];B.forEach((b,i)=>{if(b.h)return;const G=pose.Legs&&/^(Thigh|Shin|Foot|Toe)\./.exec(b.n),g=G&&pose.Legs[b.n.slice(-1)];if(g){if(G[1]==="Thigh")leg(b.n.slice(-1),g,M);return;}const p=pose[b.n]||[0,0,0],r=Array.isArray(p)?p:p.turn||[0,0,0],k=rad?1:R;const l=p.go?mul(swing(i,p.go,[1,1,1],p.move||[0,0,0]),local(r.map(v=>v*k),p.grow||[1,1,1],[0,0,0])):local(r.map(v=>v*k),p.grow||[1,1,1],p.move||[0,0,0]);M[i]=mul(b.p<0?step[i]:mul(M[b.p],step[i]),l);});return M;}
  // go: [forward, out, twist] in degrees, seen from the person. Forward: the end of the bone goes to the front. Out: away from the body (head, back: to the person's left)
  function swing(i,[f,o,w],grow,move){const m=B[i].m,up=m[6]>0,right=/\.R$/.test(B[i].n),D_=mul(mul(local([0,0,0],[1,1,1],[0,0,0]),local([0,(up?1:right?1:-1)*(o||0)*R,(right?-1:1)*(w||0)*R],[1,1,1],[0,0,0])),local([(up?1:-1)*(f||0)*R,0,0],[1,1,1],[0,0,0])),r=rest[i].slice();r[12]=r[13]=r[14]=0;const l=mul(mul(inv(r),D_),r);for(let c=0;c<3;c++)for(let k=0;k<3;k++)l[c*4+k]*=grow[c];l[12]=move[0];l[13]=move[1];l[14]=move[2];return l;}
  const Qr=new Float64Array(B.length*8),S=new Float64Array(B.length*9);let grows=[];
  function bend(M,face,look,lag){
-  bent.set(base);const sl=look.slim||0,puff=look.hair==="short"?1:0;if(sl)for(let i=0;i<N*3;i++)bent[i]+=slimBy[i]*sl;
+  bent.set(base);const sl=look.slim||0,puff=look.hair==="short"?1:0;if(sl)for(let i=0;i<N*3;i++)bent[i]+=slimBy[i]*sl;if(look.hair==="hijab")for(let i=0;i<N*3;i++)bent[i]+=underScarf[i];
   if(puff)for(const p of P)if(/^(Hair \| (Crown|Ribbon|Edge)|Sweep)/.test(p.n))for(let i=p.o;i<p.o+p.v;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2],k=soft(1.60,1.70,z);bent[i*3+2]+=k*(.016+.014*soft(.05,-.09,y)+.002*Math.sin(x*22+1));bent[i*3+1]-=k*.012*soft(.02,-.08,y);bent[i*3]*=1+.03*k;}
   for(const p of P)for(const k in p.k||{}){const v=face[k]||0;if(!v)continue;const{i,d,s}=p.k[k];for(let a=0;a<i.length;a++){const o=(p.o+i[a])*3;bent[o]+=d[a*3]*s*v;bent[o+1]+=d[a*3+1]*s*v;bent[o+2]+=d[a*3+2]*s*v;}}
   B.forEach((b,i)=>{const m=mul(M[i],back[i]),c=[0,1,2].map(k=>[m[k*4],m[k*4+1],m[k*4+2]]),x=c[0],y=c[1],n=(v)=>{const l=Math.hypot(...v);return v.map(t=>t/l);},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -115,6 +118,7 @@ const Rig=(()=>{
    out[i*3]=px+2*(y*cz-z*cy+ (w*X_-x*W_+y*Z_-z*Y_))*n - 2*0 ;out[i*3+1]=py+2*(z*cx-x*cz+(w*Y_-y*W_+z*X_-x*Z_))*n;out[i*3+2]=pz+2*(x*cy-y*cx+(w*Z_-z*W_+x*Y_-y*X_))*n;
    // the turn itself must be divided by the length too: v + 2 r x (r x v + w v) / |q|^2 (done above, with n)
   }
+  cloth(M);
   // long hair stays a little behind: lag = [to their left, backwards] in metres at the tips
   if(lag&&(lag[0]||lag[1])&&look.hair==="long"){const p=part("Long hair");for(let r=0;r<p.rows;r++){const k=soft(.18,1,r/(p.rows-1))**1.5;for(let c=0;c<p.cols;c++){const i=(p.o+r*p.cols+c)*3;out[i]+=lag[0]*k;out[i+1]+=Math.max(0,lag[1])*k;}}}
   nor.fill(0);for(let t=0;t<T*3;t+=3){const a=tri[t]*3,b=tri[t+1]*3,c=tri[t+2]*3,ux=out[b]-out[a],uy=out[b+1]-out[a+1],uz=out[b+2]-out[a+2],vx=out[c]-out[a],vy=out[c+1]-out[a+1],vz=out[c+2]-out[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;nor[a]+=x;nor[a+1]+=y;nor[a+2]+=z;nor[b]+=x;nor[b+1]+=y;nor[b+2]+=z;nor[c]+=x;nor[c+1]+=y;nor[c+2]+=z;}
@@ -174,7 +178,7 @@ void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 a=vc.rgb;float glo
   if(look.skin)D.mats.forEach((m,i)=>{if(/Freckles|Inner ear|Lid fold|Nostril|lip$/.test(m.n)&&!(look.lips&&/lip$/.test(m.n)))c[i]=m.c.map((v,j)=>Math.min(1,v*Math.sqrt(sk[j])*Math.sqrt(sk[j])));});
   let n=0;const ix=new Uint32Array(T*3);
   for(const p of P){if(hide.test(p.n))continue;ix.set(tri.subarray(p.f*3,(p.f+p.t)*3),n);n+=p.t*3;const m=D.mats[p.m],e=/^Eyes/.test(m.n)?(/L$/.test(m.n)?2:3):m.r;for(let i=p.o;i<p.o+p.v;i++){const v=m.v?tint[i*3]:1;for(let j=0;j<3;j++)col[i*4+j]=m.v?tint[i*3+j]*sk[j]:c[p.m][j];col[i*4+3]=e;}}
-  bend(bones(o.pose||{}),face,look,(o.pose||{}).Sway);for(const p of P)if(/^Eyes/.test(D.mats[p.m].n))for(let i=p.o;i<p.o+p.v;i++){eye[i*2]=(bent[i*3]-LOOK[0])/LOOK[3];eye[i*2+1]=(bent[i*3+2]-LOOK[2])/LOOK[3];}
+  const M=bones(o.pose||{});shoulders(M);const shape=helpers(M);bend(M,{...face,...shape},look,(o.pose||{}).Sway);for(const p of P)if(/^Eyes/.test(D.mats[p.m].n))for(let i=p.o;i<p.o+p.v;i++){eye[i*2]=(bent[i*3]-LOOK[0])/LOOK[3];eye[i*2+1]=(bent[i*3+2]-LOOK[2])/LOOK[3];}
   [out,nor,col,eye].forEach((a,i)=>{g.bindBuffer(g.ARRAY_BUFFER,vb[i]);g.bufferSubData(g.ARRAY_BUFFER,0,a);});g.bufferData(g.ELEMENT_ARRAY_BUFFER,ix.subarray(0,n),g.DYNAMIC_DRAW);
   // the picture: x to the right, y up, z towards us
   const a=(o.turn||0)*R,ca=Math.cos(a),sa=Math.sin(a),b=(o.above||0)*R,cb=Math.cos(b),sb=Math.sin(b),X=[ca,-sa,0],F=[-sa*1,-ca,0]; // person's x, and the way they look
@@ -186,13 +190,80 @@ void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;vec3 a=vc.rgb;float glo
   if(tries<6&&empty(cv))return draw(ctx,o,tries+1);
   ctx.imageSmoothingQuality="high";ctx.drawImage(cv,0,0,w,h);
  }
+ // ---- the neck has two places that move: Neck = its low part, on the ribs, and Head = the two joints under the skull. This is how much of a movement the low part takes, 0..1 (docs/skeleton.md).
+ // A small nod is nearly all in the top joint, a deep one mostly below. A tilt is mostly below, so the head also goes a little to that side. Of a turn two thirds are at the top
+ const lowNeck=nod=>({nod:mix(.2,.66,soft(10,50,Math.abs(nod))),tilt:.75,turn:.36});
+ // ---- the shoulder goes along with the arm. In a real body an arm that goes up takes the collarbone and the shoulder blade with it: up, and a little back. A pose only turns the arm in its joint.
+ // THE RULE: this happens in one place (here), to the finished pose, right before it is drawn. The pose itself is never changed. What the pose already gives the collarbone (acting.js, moves.js, Reach) counts, only the rest is added. So it is never added twice, whoever made the pose and in whatever order.
+ // rises = how far the shoulder goes up, degrees, for an arm that is lifted so far (0 = it hangs, 90 = level, 180 = straight up): 6 at 90 and 27 overhead. More at 90 looks like a shrug
+ // backs = how far it goes back, degrees, or forward when a straight arm reaches ahead. A real one goes back 16; in the drawing more than 6 lets the far sleeve stick out behind the back, seen from the side
+ const rises=high=>27*soft(32,155,high)**1.9,backs=(high,side,ahead)=>6*soft(35,150,high)*(.45+.55*side)-13*ahead*ahead*soft(150,95,high);
+ const SIDES=["L","R"].map(s=>({m:s==="L"?1:-1,c:at["Clavicle."+s],u:at["UpperArm."+s],f:at["Forearm."+s],h:at["Hand."+s],rest:B.map((b,i)=>i).filter(i=>{let j=B[i].p;while(j>=0){if(j===at["Hand."+s])return true;j=B[j].p;}return false;})}));
+ // the turn that brings direction a to direction b along the shortest way, and a bone that gets that turn and a new place
+ const arc=(a,b)=>{const v=vx(a,b),c=vdot(a,b),k=1/(1+Math.max(-.999,c));return q=>{const x=vx(v,q),y=vx(v,x);return[q[0]+x[0]+y[0]*k,q[1]+x[1]+y[1]*k,q[2]+x[2]+y[2]*k];};},turnBone=(m,t,p)=>[...t([m[0],m[1],m[2]]),0,...t([m[4],m[5],m[6]]),0,...t([m[8],m[9],m[10]]),0,...p,1];
+ // M = the bones of bones(pose), changed on the spot. Back: how far each shoulder went, metres { L, R }.
+ // A straight arm goes up as one piece. A bent arm keeps its hand where it is, because that hand may touch or show something: the elbow gives way.
+ // (The poses of acting.js were set by eye while the hand went half as far up as the shoulder, so it still does. Reach lifts its shoulder itself: there the hand stays exactly)
+ function shoulders(M){const C=mul(M[at.Chest],back[at.Chest]),X=unit([C[0],C[1],C[2]]),Y=unit([C[4],C[5],C[6]]),Z=unit([C[8],C[9],C[10]]),gone={};
+  SIDES.forEach((q,i)=>{const c=spot(M[q.c]),S=spot(M[q.u]),E=spot(M[q.f]),H=spot(M[q.h]),l1=Math.hypot(...vsub(E,S)),l2=Math.hypot(...vsub(H,E)),u=vsub(E,S).map(v=>v/l1),f=vsub(H,E).map(v=>v/l2),high=Math.acos(clamp(-vdot(u,Z),-1,1))/R,front=-vdot(u,Y),side=soft(20,70,Math.atan2(q.m*vdot(u,X),Math.abs(front))/R);
+   // what the pose gives already: up (5.4 = the slope of the collarbone at rest) and back, degrees
+   const v=vsub(S,c),l=Math.hypot(...v),e0=Math.asin(clamp(vdot(v,Z)/l,-1,1))/R,b0=Math.atan2(vdot(v,Y),q.m*vdot(v,X))/R,now=e0+5.4,up=rises(high),room=mix(30,3,soft(30,80,high)),bend=Math.acos(clamp(vdot(u,f),-1,1))/R,free=1-soft(15,50,bend),bk=backs(high,side,Math.max(0,front)*Math.sqrt(free)),e1=(e0+(up>now?up-now:-Math.min(now-up,9)*soft(25,50,high)))*R,b1=clamp(b0,bk-room,bk+room)*R;
+   const to=[0,1,2].map(k=>Math.cos(e1)*(Math.cos(b1)*q.m*X[k]+Math.sin(b1)*Y[k])+Math.sin(e1)*Z[k]),rise=to.map((t,k)=>t*l-v[k]);gone[i?"R":"L"]=rise;if(Math.hypot(...rise)<1e-5)return;
+   M[q.c]=turnBone(M[q.c],arc(v.map(t=>t/l),to),c);
+   const S1=S.map((t,k)=>t+rise[k]),half=vdot(rise,Z)>0?.5:0;let H1=H.map((t,k)=>t+rise[k]*Math.max(free,half)),d=vsub(H1,S1),n=Math.hypot(...d);const most=(l1+l2)*.9995,least=Math.abs(l1-l2)*1.01;if(n>most||n<least){const g=clamp(n,least,most);H1=S1.map((t,k)=>t+d[k]/n*g);d=vsub(H1,S1);n=g;}
+   const line=unit(vsub(H,S)),dir=d.map(t=>t/n),w=vsub(E,S),pole=arc(line,dir)(unit(w.map((t,k)=>t-vdot(w,line)*line[k]))),x=(l1*l1-l2*l2+n*n)/(2*n),y=Math.sqrt(Math.max(0,l1*l1-x*x)),E1=S1.map((t,k)=>t+dir[k]*x+pole[k]*y),off=vsub(H1,H);
+   M[q.u]=turnBone(M[q.u],arc(u,unit(vsub(E1,S1))),S1);M[q.f]=turnBone(M[q.f],arc(f,unit(vsub(H1,E1))),E1);for(const j of[q.h,...q.rest]){const m=M[j]=M[j].slice();m[12]+=off[0];m[13]+=off[1];m[14]+=off[2];}});
+  return gone;}
+ // ---- the hidden helpers of the 3D body (only Rig.draw needs them; no pose names them, Rig.bones does not list them). Our own joints have the last word, the helpers only spread what they do over the length of the cloth. Formulas and sources: docs/skeleton.md
+ const qx=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]],qi=q=>[q[0],-q[1],-q[2],-q[3]],qa=(u,a)=>{const s=Math.sin(a/2);return[Math.cos(a/2),u[0]*s,u[1]*s,u[2]*s];},qr=(q,v)=>{const w=[q[1],q[2],q[3]],t=vx(w,v).map(x=>2*x),c=vx(w,t);return v.map((x,i)=>x+q[0]*t[i]+c[i]);};
+ const qto=(a,b)=>{const d=vdot(a,b);if(d<-.9999)return qa(unit(vx(a,Math.abs(a[0])<.9?[1,0,0]:[0,1,0])),Math.PI);const c=vx(a,b),q=[1+d,...c],l=Math.hypot(...q);return q.map(x=>x/l);},ident=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ const qof=m=>{const a=unit([m[0],m[1],m[2]]),y=[m[4],m[5],m[6]],b=unit(y.map((v,i)=>v-vdot(a,y)*a[i])),q0=qto([1,0,0],a),y1=qr(q0,[0,1,0]);return qx(qa(a,Math.atan2(vdot(vx(y1,b),a),vdot(y1,b))),q0);},round=v=>((v+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,twist=(q,u)=>round(2*Math.atan2(q[1]*u[0]+q[2]*u[1]+q[3]*u[2],q[0]));
+ // a joint that is turned by q away from rest and whose own spot is p
+ const turned=(i,q,p)=>{const m=[...qr(q,[1,0,0]),0,...qr(q,[0,1,0]),0,...qr(q,[0,0,1]),0,0,0,0,1],o=mul(m,[...rest[i].slice(0,12),0,0,0,1]);o[12]=p[0];o[13]=p[1];o[14]=p[2];return o;};
+ // the back: height of each piece in the resting body, metres, and how much of the bend, of the lean to a side and of the turn has happened above it. The last one is the chest itself.
+ // The lower back takes most of a bend, both halves share a lean, the ribs take nearly all of a turn. Both ends stay exactly where the pose has them, the way between them gets round
+ const PIECES=[["Low",.963,[.36,.28,.09]],["Waist",1.048,[.72,.55,.20]],["Ribs",1.133,[.88,.79,.62]],["",1.2256,[1,1,1]]];
+ const ARMS=["L","R"].map(s=>{const p=n=>spot(rest[at[n+"."+s]]),g=s==="L"?1:-1,u=vsub(p("Forearm"),p("UpperArm")),f=vsub(p("Hand"),p("Forearm")),a=55*R,b=30*R;return{s,g,c:at["Clavicle."+s],u:at["UpperArm."+s],f:at["Forearm."+s],h:at["Hand."+s],arm:[0,1,2].map(k=>at["Arm"+k+"."+s]),fore:[0,1,2].map(k=>at["Fore"+k+"."+s]),u0:unit(u),f0:unit(f),half:unit([g*Math.sin(a)*Math.cos(b),-Math.sin(a)*Math.sin(b),-Math.cos(a)])};});
+ // M = the bones of a finished pose; adds the helpers. Back: how much of the two shapes of the shoulder cloth, 0..1 (Lift = arm level, Overhead = arm up)
+ function helpers(M){const H=mul(M[at.Hips],back[at.Hips]),C=mul(M[at.Chest],back[at.Chest]),qh=qof(H),qc=qof(C),d=qx(qi(qh),qc),k=d[0]<0?-1:1,sn=Math.hypot(d[1],d[2],d[3]),an=2*Math.atan2(sn,d[0]*k),w=sn<1e-9?[0,0,0]:[d[1],d[2],d[3]].map(v=>v*k/sn*an),go=(m,p)=>[0,1,2].map(k=>m[k]*p[0]+m[4+k]*p[1]+m[8+k]*p[2]+m[12+k]);
+  let p=go(H,[0,0,PIECES[0][1]]);const path=PIECES.map(([n,z,s],i)=>{const v=w.map((x,j)=>x*s[j]),a=Math.hypot(...v),q=a<1e-9?qh:qx(qh,qa(v.map(x=>x/a),a)),e={n,q,p},next=PIECES[i+1];if(next){const o=qr(q,[0,0,next[1]-z]);p=p.map((x,j)=>x+o[j]);}return e;}),end=vsub(go(C,[0,0,PIECES[3][1]]),p);path.forEach((e,i)=>{if(e.n)M[at[e.n]]=turned(at[e.n],e.q,e.p.map((x,j)=>x+end[j]*i/3));});
+  const up=qr(qc,[0,0,1]),fr=qr(qc,[0,-1,0]),shape={};
+  for(const a of ARMS){const S=spot(M[a.u]),E=spot(M[a.f]),u=unit(vsub(E,S)),f=unit(vsub(spot(M[a.h]),E)),q=i=>qof(mul(M[i],back[i])),G=q(a.c),cu=vdot(u,up),front=Math.abs(vdot(u,fr));
+   // the upper arm without any turn round its own length: the shortest way there, over a spot half up at the side (straight up has many shortest ways)
+   const A0=qx(G,qx(qto(a.half,qr(qi(G),u)),qto(a.u0,a.half))),own=twist(qx(q(a.u),qi(A0)),u),flat=(v,n)=>{const c=vdot(v,n);return unit(v.map((x,i)=>x-c*n[i]));},bent=Math.acos(clamp(vdot(u,f),-1,1))/R,know=soft(14,30,bent);
+   // how far it is really turned shows in the way the elbow folds (a hinge); a nearly straight elbow does not tell, there the pose counts. A shoulder turns about 90 each way: softly never more than 100
+   let t=own;if(know>0){const x=flat(f,u),x0=flat(qr(A0,a.f0),u);t=own+round(Math.atan2(vdot(vx(x0,x),u),vdot(x0,x))-own)*know;}t=round(t);{const v=Math.abs(t)/R;if(v>70)t=Math.sign(t)*(70+30*Math.tanh((v-70)/30))*R;}
+   const A=k=>qx(qa(u,t*k),A0),A2=A(1);a.arm.forEach((i,k)=>M[i]=turned(i,A(k/2),S));
+   // the forearm: at the elbow only the hinge, then more and more of the turn of the palm (the two bones of the forearm cross), all of it at the wrist
+   const F0=qx(qto(qr(A2,a.f0),f),A2),palm=twist(qx(q(a.h),qi(F0)),f);a.fore.forEach((i,k)=>M[i]=turned(i,qx(qa(f,palm*k/2),F0),E));
+   const lift=clamp((cu+.955)/.88),over=clamp((cu+.075)/1.022),y=front*.2835;shape["Lift."+a.s]=lift*(1-over)*Math.max(.5,1-y*1.75);shape["Overhead."+a.s]=over*Math.max(.5,1-y*1.12);}
+  return shape;}
+ // after every movement: calm the cloth of the sweater (five times a little towards the points next to it, less on the lower sleeve so its folds stay), and let its hem ride up on a lifted thigh. The hem goes straight up along the pelvis, as far as the top of the thigh under it, and the cloth above it is pushed together: a hem that is pushed away from the thigh instead gets a tail between the legs
+ function cloth(M){seat(M);let hem=null;for(const p of P){if(!p.calm&&!/Waist ribbing/.test(p.n))continue;
+   if(p.calm){let a=out.slice(p.o*3,(p.o+p.v)*3),b=a.slice();for(let n=0;n<5;n++){for(let i=0;i<p.v;i++){const f=p.calm[i];if(!f)continue;let x=0,y=0,z=0;const s=p.from[i],e=p.from[i+1],w=f/(e-s);for(let k=s;k<e;k++){const j=p.next[k]*3;x+=a[j];y+=a[j+1];z+=a[j+2];}const o=i*3;b[o]=a[o]*(1-f)+x*w;b[o+1]=a[o+1]*(1-f)+y*w;b[o+2]=a[o+2]*(1-f)+z*w;}[a,b]=[b,a];}out.set(a,p.o*3);}
+   if(hem===null)hem=lap(M);if(!hem)continue;
+   for(let i=p.o;i<p.o+p.v;i++){const z=base[i*3+2],x=Math.abs(base[i*3]);if(z>1.12||x>.21)continue;const up=hem.high(base[i*3],base[i*3+1])*(1-soft(.86,1.12,z))*(1-soft(.19,.21,x));if(up)for(let k=0;k<3;k++)out[i*3+k]+=hem.up[k]*up;}}}
+ // trousers of somebody who sits or squats span over the middle at the back, from the fullest place of one side to the other: rows of 40 points round each leg, 20 = that place, 26 = the middle (made like that by tools/tailor.js)
+ const SPAN=[.45,.8,.92,.92,.92,.92];
+ function seat(M){const m=mul(M[at.Hips],back[at.Hips]),on=Math.max(...["L","R"].map(s=>{const v=unit(vsub(spot(M[at["Shin."+s]]),spot(M[at["Thigh."+s]]))),d=k=>v[0]*m[k*4]+v[1]*m[k*4+1]+v[2]*m[k*4+2];return soft(20,60,Math.acos(clamp(-d(2),-1,1))/R)*soft(0,.3,-d(1));}));if(!on)return;
+  const [L,Q]=["Leg.L","Leg.R"].map(n=>P.find(p=>p.n===n));for(let r=0;r<L.v/40;r++){const i=[L,Q].map(p=>p.o+r*40+20),f=on*soft(.70,.735,base[i[0]*3+2]);if(!f)continue;const A=i.map(k=>[...out.slice(k*3,k*3+3)]);
+   [0,1].forEach(q=>SPAN.forEach((w,n)=>{const j=i[q]+1+n,t=.5*(1+clamp(base[j*3]/base[i[q]*3])),k=w*f;for(let a=0;a<3;a++)out[j*3+a]=mix(out[j*3+a],mix(A[1-q][a],A[q][a],t),k);}));}}
+ // how far the hem has to go up, for 48 directions round the body: the top of the lifted thigh there. Between two lifted thighs the cloth spans from one to the other. Then evened out along the hem, because knitted cloth makes no steps
+ const HEM=.800,THICK=.097,ROUND=48;
+ function lap(M){const m=mul(M[at.Hips],back[at.Hips]),up=[m[8],m[9],m[10]],legs=["L","R"].map(s=>{const h=rest[at["Thigh."+s]],v=vsub(spot(M[at["Shin."+s]]),spot(M[at["Thigh."+s]])),l=Math.hypot(...v),d=[0,1,2].map(k=>(v[0]*m[k*4]+v[1]*m[k*4+1]+v[2]*m[k*4+2])/l);return{x:h[12],y:h[13],z:h[14],d,on:soft(20,60,Math.acos(clamp(-d[2],-1,1))/R)*soft(0,.3,-d[1])};});if(!legs[0].on&&!legs[1].on)return false;
+  const top=(q,x,y,mid)=>{if(!q.on)return 0;const f=Math.max(.35,-q.d[1]),t=Math.max(0,(q.y-y)/f),ey=Math.min(0,q.y-y),ex=mid?0:x-(q.x+q.d[0]*t),r=THICK*THICK-ex*ex-ey*ey;if(r<=0)return 0;const s=q.z+q.d[2]*t+Math.sqrt(r)/f-HEM;return s>0?q.on*.15*Math.tanh(s/.15):0;},[a,b]=legs;
+  let h=Array.from({length:ROUND},(_,i)=>{const o=i/ROUND*2*Math.PI,x=.176*Math.sin(o),y=.005+.138*Math.cos(o);if(x>a.x)return top(a,x,y);if(x<b.x)return top(b,x,y);const w=(x-b.x)/(a.x-b.x);return top(a,x,y,true)*w+top(b,x,y,true)*(1-w);});
+  const ring=f=>h.map((_,i)=>f(k=>h[(i+k+ROUND)%ROUND]));h=ring(g=>Math.max(g(-1),g(0),g(1)));for(let n=0;n<4;n++)h=ring(g=>(g(-2)+g(-1)*2+g(0)*2+g(1)*2+g(2))/8);
+  return{up,high:(x,y)=>{const o=((Math.atan2(x/.176,(y-.005)/.138)/2/Math.PI+1)%1)*ROUND,i=Math.floor(o),t=o-i;return h[i%ROUND]*(1-t)+h[(i+1)%ROUND]*t;}};}
  // where a bone is: {at, along, m} in metres, in the person's own space (x = their left, y = behind them, z = up)
  const where=(pose,...names)=>{const M=bones(pose);return names.map(n=>({at:spot(M[at[n]]),along:[...M[at[n]].slice(4,7)],m:M[at[n]],rest:rest[at[n]]}));};
+ // the same for a drawing: with the shoulders gone along (see above). An upper arm also tells how far its shoulder went: went
+ const drawn=(pose,...names)=>{const M=bones(pose),went=shoulders(M);return names.map(n=>({at:spot(M[at[n]]),along:[...M[at[n]].slice(4,7)],m:M[at[n]],rest:rest[at[n]],...(n.startsWith("UpperArm")?{went:went[n.slice(-1)]}:{})}));};
  const LOOK=[0,-.021,1.552,.113];
  // a wrong word stops here, with the right ones in the error: oneOf("wavee", ["wave", "nod"], "act") -> No act "wavee". Did you mean "wave"? There are: wave, nod. A good word comes back as it is
  const oneOf=(word,list,what,more="")=>{if(list.includes(word))return word;const w=String(word).toLowerCase(),far=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,r[j]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=n;}return r[b.length];},near=list.map(n=>[far(w,String(n).toLowerCase()),n]).sort((a,b)=>a[0]-b[0])[0];
   throw Error(`No ${what} ${typeof word==="string"?`"${word}"`:word}.${near&&near[0]<=Math.max(1,Math.min(3,w.length/3))?` Did you mean "${near[1]}"?`:""} There are: ${list.join(", ")}.${more?" "+more:""}`);};
  // who holds what: "mug" = in the right hand, "phone" and "open book" = in both, { L: "bag", R: { what: "mug", colour: "#c33" } } = as you say. Gives { L, R } with the names of Hand.THINGS
  const hands=h=>{const name=t=>t&&(t.what?{...t,what:name(t.what)}:t.replace(/ (\w)/g,(_,c)=>c.toUpperCase())),t=name(typeof h==="string"||h?.what?h:""),q=t?.what||t;if(q)return/^(phone|openBook)$/.test(q)?{L:t,R:t}:{R:t};return Object.fromEntries(Object.entries(h||{}).filter(([,v])=>v).map(([s,v])=>[s,name(v)]));};
- return{ready,draw,hands,oneOf,clip,stand,walk,blend,elbows,steps,where,mix:(a,b,t)=>a+(b-a)*t,soft,LOOK,parts:P.map(p=>p.n),bones:B.map(b=>b.n)};
+ return{ready,draw,hands,oneOf,clip,stand,walk,blend,elbows,steps,where,drawn,lowNeck,mix:(a,b,t)=>a+(b-a)*t,soft,LOOK,parts:P.map(p=>p.n),bones:B.filter(b=>!b.h).map(b=>b.n)};
 })();

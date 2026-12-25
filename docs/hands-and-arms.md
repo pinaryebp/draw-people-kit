@@ -271,6 +271,7 @@ Reach.arm(s.pose, "R", Reach.between(s.pose, "R", "call", "stop", u));          
   Look at them: `sheets/best-hands.html`, pages 2 to 5.
 - **It answers.** `miss` = how many centimetres the hand is short, `held` = how many degrees the wrist was turned back, `wrong` = what a joint says, `say` = all of it in one sentence. Empty is good.
   Do not draw a target that says something: move it nearer, or turn the hand.
+- **It stops.** An arm that no person can make is an error that says which joint and by how many degrees ([arms.md](arms.md)). Only `funnyArms: true` lets it through, for a funny character.
 - **Leave `elbow` out.** Then the elbow looks for the place where all joints are at ease. For a film take `r.target` of the first picture for all others: the elbow never changes its mind, and it is about ten times faster.
 - **On the way** the hand goes round the shoulder, not in a straight line. A straight line between two good arms can go through an arm that no body can make.
 - **An arm that points is long.** With an elbow bent 80 degrees somebody looks unsure; 30 is good. The same for a hand that reaches up.

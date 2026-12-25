@@ -14,9 +14,13 @@
     "check": "node tools/check.js",
     "check:joints": "node tools/check-joints.js",
     "check:arms": "node tools/check-arms.js",
+    "check:move": "node friends-3d/check-move.js --look new",
+    "check:words": "node tools/check-words.js",
+    "check:baby": "node tools/check-baby.js",
     "check:film": "node tools/check-film.js",
     "check:ink": "node tools/check-ink.js",
     "look:ink": "node tools/look.js",
+    "new:film": "node tools/new-film.js",
     "new:ink": "node tools/new-ink.js"
   }
 }

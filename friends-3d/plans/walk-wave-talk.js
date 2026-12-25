@@ -1,0 +1,3 @@
+// Bun walks in, stops, waves, says something and looks round. The words of the plan are those of Act.play (src/skeleton/acting.js).
+const said = { seconds: 2.3, text: "Hello, my friend.", cues: [[0, "X"], [.15, "C"], [.3, "H"], [.45, "E"], [.7, "X"], [.85, "A"], [.95, "D"], [1.15, "B"], [1.3, "G"], [1.4, "H"], [1.5, "C"], [1.7, "B"], [2.1, "X"]] };
+module.exports = { seconds: 9, fps: 24, people: [{ who: "bun", plan: { style: "calm", walk: { from: [-1.7, 0], to: [0, 0], start: .3, face: 0 }, look: [[3.2, 0], [7.2, 40], [8.4, 0]], act: [[4.2, "wave", { arm: "R" }]], talk: [[4.6, said]], mood: [[0, "calm"], [3.6, "happy"]] } }] };

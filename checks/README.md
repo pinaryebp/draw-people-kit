@@ -25,11 +25,14 @@ You need Node 22 or newer and Chrome or Chromium. For `--save`, ffmpeg packs the
 
 ## What it checks
 
-**1. 110 pictures**, each compared with its good one in `checks/good/`. Every picture is a sheet with named parts, so the report says which part changed.
+**1. 121 pictures**, each compared with its good one in `checks/good/`. Every picture is a sheet with named parts, so the report says which part changed.
 
 | Pictures | What is in them | Why |
 | --- | --- | --- |
 | `people-turned-000` to `-180` (7) | everybody in `People.cast` at 0, 30, 60, 90, 120, 150 and 180 degrees: the head close by, and the whole person under it | every person from every side. A face is only 50 pixels high in a whole person, so the head is drawn again 3.8 times bigger |
+| `new-people-quiff`, `-bun`, `-long`, `-broad`, `-headscarf` (5) | the people of the new look at 0, 30, 60, 90 and 180 degrees | the map of a 3D body, its lines and its colours |
+| `new-people-arms` (1) | twelve times an arm of every day: book, phone, cup, writing, sitting ..., all five bodies | arms, hands, things, and what covers what |
+| `new-people-baby` (1) | a baby in the arms of all five, some half turned | the baby lies between arm and chest |
 | `people-turned-left` (1) | the same people turned to the left, each a little further | left is not the mirror of right for hair and clothes |
 | `scarf-half` (1) | the woman with the headscarf, half turned to both sides, with a chest that is not turned away | an arm is just on its way from behind the body to the front: its sleeve may not cut the loose end of the scarf, or shine through it |
 | `feelings-front`, `-half`, `-side` (3) | every feeling of `Face.FEELINGS`, the head close by | |
@@ -104,7 +107,7 @@ then the mean of four pixels, up to 1633. The knitting and the hair are full of 
 found that stays quiet for these and still sees an eye that moved. **So: when a new Chrome makes every picture of people change at once and nothing
 in `src/` was touched, it is Chrome.** Look at two of them, then `--save`. That did not happen between Chrome 153 and 159.
 
-The good pictures are WebP without loss: about 9 MB for all 110. After packing, the browser reads each one back and compares every pixel with what it drew.
+The good pictures are WebP without loss: about 9 MB for all 121. After packing, the browser reads each one back and compares every pixel with what it drew.
 
 ## Weak spots
 

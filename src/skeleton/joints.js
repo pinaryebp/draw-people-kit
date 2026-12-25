@@ -3,6 +3,7 @@
 //   Joints.wrong(pose)        what is not possible or not comfortable: [{ joint, side, movement, angle, limit, over, impossible }]
 //                             body: true = only the 3D body shows it, the flat drawing does not
 //   Joints.quick(a, b, sec)   what turned too fast between two poses (measure(pose) of each): [{ joint, side, movement, speed, limit, impossible }]
+//   Joints.refuse(pose, sides, slack)   an arm no person can make, in plain sentences that say what to do instead. [] = the arm is possible. move.js and Reach stop with it (docs/arms.md)
 //   Joints.jumps(a, b, c, d)  what stands still, is somewhere else in the next picture and stands still again: four measure(pose) in a row
 // Everything is measured from where the bones are after the leg solver, not from the numbers in the pose: the same number gives another angle on another bone,
 // and the rest pose of the skeleton is not zero (its elbow is bent 14, its knee 8, its upper arm stands 26 out).
@@ -223,6 +224,47 @@ const Joints = (() => {
     return res;
   }
 
+  // ---- an arm that no person can make, in plain words, and what to do instead. The drawing stops with these sentences, so a wrong arm is never made by accident.
+  // How far an arm goes up, with the shoulder blade: 0 = it hangs, 180 = straight up. In front it goes further than at the side. wrong() does not count this one, only refuse()
+  const LIFT = { front: { easy: 120, most: 170 }, side: { easy: 90, most: 160 } };
+  const liftTo = towards => { const k = ss(75, 30, Math.abs(towards)); return { easy: mix(LIFT.front.easy, LIFT.side.easy, k), most: mix(LIFT.front.most, LIFT.side.most, k) }; };
+  const SIDES = { L: "left", R: "right" };
+  // [what is wrong, what a person can do, what to do instead] for one joint that is past its limit. v = the angle, top = the limit it passed, r = that arm
+  const TELL = {
+    "shoulder lift": (v, top) => [`arm is lifted ${v} degrees`, `an arm stops at ${top} there`, "Lean the body to the other side instead"],
+    "shoulder back": (v, top, r) => r.shoulder.lift > 120 ? [`arm goes ${v} degrees behind the head`, `an arm that is up stops at ${top}, beside the ear`, "Bend the elbow instead: then the hand comes behind the head"] : [`arm goes back ${v} degrees`, `an arm like this stops at ${top} behind the body`, "Lean the body forward or turn the chest instead"],
+    "shoulder across": (v, top) => [`upper arm goes ${v} degrees across the chest`, `it stops at ${top}, where it meets the chest`, "Bend the elbow or turn the chest instead: then the hand gets further"],
+    "shoulder twist": (v, top) => [`upper arm is turned ${Math.abs(v)} degrees ${v > 0 ? "outward" : "inward"}`, `with the arm like this it stops at ${Math.abs(top)}`, "Turn the forearm or the body for the rest instead"],
+    "elbow bend": (v, top) => v < 0 ? [`elbow bends backwards by ${-v} degrees`, "an elbow only bends 0 to 147", "Turn the upper arm instead"] : [`elbow is bent ${v} degrees`, "an elbow only bends 0 to 147, then the forearm lies on the upper arm", "Lift the upper arm instead: that brings the hand higher"],
+    "forearm palmUp": (v, top) => [`forearm is turned ${Math.abs(v)} degrees, palm ${v > 0 ? "up" : "down"}`, `it stops at ${Math.abs(top)} that way`, v > 0 ? "Bring the elbow closer to the body instead" : "Lift the elbow away from the body instead"],
+    "wrist back": (v, top) => [`hand is bent ${Math.abs(v)} degrees ${v > 0 ? "back" : "to the palm"}`, `a wrist stops at ${Math.abs(top)} that way`, "Move the forearm instead"],
+    "wrist thumb": (v, top) => [`hand is tilted ${Math.abs(v)} degrees to the ${v > 0 ? "thumb" : "little finger"}`, `a wrist stops at ${Math.abs(top)} that way`, "Move the forearm instead"],
+    "collar up": (v, top) => [`shoulder goes ${v > 0 ? "up" : "down"} ${Math.abs(v)} degrees`, `it stops at ${Math.abs(top)}`, "Lift the arm instead"], "collar forward": (v, top) => [`shoulder goes ${v > 0 ? "forward" : "back"} ${Math.abs(v)} degrees`, `it stops at ${Math.abs(top)}`, "Turn the chest instead"],
+    "hand or arm inside the body, cm deep": v => [`hand or arm is ${v} cm inside the body`, "it can only lie on the body", "Bring the elbow out or the hand more to the front instead"], "hand or arm inside a leg, cm deep": v => [`hand or arm is ${v} cm inside a leg`, "it can only lie on the leg", "Bring the hand out or up instead"],
+    "shoulder elbow through the ribs": v => ["elbow goes through the ribs", "it crosses the body only in front of it", "Lift the upper arm to the front first"],
+    "shoulder lifted sideways but turned inward": (v, top, r) => [`arm is lifted sideways to ${Math.round(r.shoulder.lift)} degrees with the upper arm turned inward`, "the bone meets the top of the shoulder there", "Turn the upper arm outward (palm up) before it passes the shoulder, or lift it more to the front"],
+    "shoulder arm straight up, the forearm folds to the wrong side": () => ["arm is straight up and the forearm folds to the outside or to the front", "it folds behind the head or over it", "Turn the upper arm the other way instead"],
+    "wrist bent and tilted at once": () => ["hand is bent back and tilted at once", "a wrist does the one or the other all the way", "Do less of one of them"],
+    "arms through each other, cm deep": v => [`arm goes ${v} cm through the other arm`, "one arm lies on the other", "Bring one of them more to the front"],
+  };
+  // p = a pose, or what measure() or drawn() gave. slack = how many degrees past "most" are let through: left out = as wrong() (people differ, a drawn skeleton is a few degrees off); .5 = exactly, for an angle somebody typed
+  // An arm that lies on the other one or on a leg sinks in a little (sleeve and flesh): LIE = how many cm. That the shoulder goes up with a lifted arm is not asked here: Rig.drawn does it for every pose
+  const LIE = 6;
+  function refuse(p, sides = ["L", "R"], slack = null) {
+    const m = p.neckTop ? p : measure(p), res = [], pair = sides.length > 1 && sides[0]; // one arm asked: the other one may still be on its way, so only both together are held against each other
+    if (m.broken.length) return [`The pose has no number at ${m.broken[0]}.`];
+    for (const s of sides) {
+      const r = m[s], tell = (key, v, top) => { const one = Math.round(Math.abs(v - top)) < 1 ? 10 : 1, n = q => Math.round(q * one) / one, [what, can, instead] = TELL[key](n(v), n(top), r); res.push(`${SIDES[s]} ${what}; ${can}. ${instead}.`); };
+      if (r.shoulder.lift > liftTo(r.shoulder.towards).most + (slack ?? SLACK)) tell("shoulder lift", r.shoulder.lift, liftTo(r.shoulder.towards).most);
+      for (const j of ["collar", "shoulder", "elbow", "forearm", "wrist"]) for (const move in LIMITS[j]) {
+        if (j === "shoulder" && move === "twist" && r.shoulder.lift > 150) continue; // straight up, the zero of the twist has no meaning
+        const { most } = limits(j, move, r, m), v = r[j][move], more = slack ?? (move === "bend" && v < 0 ? HARD.elbow : SLACK); if (v < most[0] - more) tell(j + " " + move, v, most[0]); else if (v > most[1] + more) tell(j + " " + move, v, most[1]);
+      }
+      TOGETHER.forEach(q => { const g = q(m, r, s === "L" ? 1 : -1), key = g && g[0] + " " + g[1], lies = g && /^arms|inside a leg/.test(key); if (g && TELL[key] && g[4] > (key.startsWith("wrist") ? SLACK : slack ?? SLACK) && !(lies && g[2] <= LIE) && !(g[0] === "arms" && s !== pair)) tell(key, g[2], g[3]); });
+    }
+    return res;
+  }
+
   // ---- time, in degrees a second: [quick for a calm movement, more than a person does]. No study for these: docs/joints.md says so. A throw or a kick is quicker, but nobody here does that
   const FAST = { shoulder: [450, 1000], elbow: [500, 900], forearm: [500, 900], wrist: [500, 900], fingers: [900, 2000], "shoulder blade": [150, 400], hip: [450, 700], knee: [500, 700], ankle: [500, 700], toes: [700, 1200], foot: [500, 1000], neck: [350, 600], back: [200, 400], pelvis: [250, 500] };
   // how far every joint went from one pose to the next: [joint, side, movement, degrees]. A twist counts only as far as one sees it: with a straight elbow or knee there is nothing to see
@@ -254,6 +296,6 @@ const Joints = (() => {
     now.forEach(([joint, side, movement, by], i) => { const v = Math.abs(by), rest = Math.max(Math.abs(before[i][3]), Math.abs(after[i][3])); if (v > (LEAP[joint] || 8) && rest < v / 4) res.push({ joint, ...(side ? { side } : {}), movement, by: Math.round(v * 10) / 10, impossible: true }); });
     return res;
   }
-  return { measure, drawn, wrong, past, quick, jumps, gone, limits, LIMITS, FAST };
+  return { measure, drawn, wrong, refuse, past, quick, jumps, gone, limits, liftTo, LIMITS, LIFT, FAST };
 })();
 if (typeof module !== "undefined") module.exports = Joints;

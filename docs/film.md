@@ -2,6 +2,8 @@
 
 You write who is there, what they do at which second, what the camera looks at and which words stand on the picture. That is one small file, and it is only data. You do not touch the code.
 
+**A new film?** The new people have their own plan and command, `tools/new-film.js`: [make-a-film.md](make-a-film.md). This page is for The Neighbours and the old flat people.
+
 | | Ink people | Flat people |
 | --- | --- | --- |
 | The story, **change this one** | [`examples/story.js`](../examples/story.js) | [`examples/story-flat.js`](../examples/story-flat.js) |

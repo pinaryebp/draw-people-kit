@@ -2,7 +2,17 @@
 
 Cartoon people in code: plain script tags, no build step, nothing to install. Full handbook: [SKILL.md](SKILL.md). Choose first, then read only what the row says.
 
-| | The Friends (flat, calm) | The Neighbours (thick, funny ink) |
+**A film? Start with [docs/make-a-film.md](docs/make-a-film.md):** one page: the person, the colours, the arms and the one command. The first choice is **the new people** (quiff, bun, long, broad, headscarf, and the children six, ten, toddler, baby):
+
+```
+node tools/new-film.js examples/new-people/walk-wave-talk.js --strip look.jpg      # look at it. Then --out film.mp4
+```
+
+Copy a plan from `examples/new-people/`, change who does what. Read what they cannot do yet before you promise a talking face ([part 5](docs/make-a-film.md#5-what-the-new-people-cannot-do-yet)). How they are drawn: [docs/new-look-bodies.md](docs/new-look-bodies.md). Check: `node friends-3d/check-move.js --look new`, `node tools/check-words.js`, `node tools/check-baby.js`.
+
+The two older groups. The flat Friends are only for films that were made with them, and for Toonbox:
+
+| | The old Friends (flat, calm) | The Neighbours (thick, funny ink) |
 | --- | --- | --- |
 | Choose it for | walking, sitting, turning, talking with a voice, explaining | a joke, family, food, one strong character who stands and reacts |
 | Code | `src/skeleton/` + `src/drawing/`, seven people in `People.cast` | `src/ink/`, a file each: `teyze.js` and 19 more |
@@ -16,7 +26,7 @@ A number or a name (every joint, size, hand, movement, face control, setting): t
 
 Changed `app/` (Toonbox) or `People.CHOICES`: `node tools/check-app.js` too. How the app is made: [app/README.md](app/README.md).
 
-Never both styles in one scene. Settings are explained at the top of each file; the parts and their load order are in [src/README.md](src/README.md).
+Never two groups in one scene. Settings are explained at the top of each file; the parts and their load order are in [src/README.md](src/README.md).
 
 1. **Never invent a face, hand, arm or leg as new SVG paths.** Use what is in `src/`. Rooms and things around people are normal flat drawings.
 2. **Before you draw or judge a hand, say:** which arm, back or palm, on which side the thumb must be. Left hand, back seen, fingers up: thumb on OUR right.

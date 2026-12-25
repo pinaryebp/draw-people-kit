@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The drawing alarm: warns when a drawing changed by accident. Run it after every change in src/.
 //
-//   node tools/check.js            draws 110 fixed pictures and compares them with the saved good ones in checks/good/,
+//   node tools/check.js            draws 117 fixed pictures and compares them with the saved good ones in checks/good/,
 //                                  then checks the hands as numbers. Ends with 0 = all the same, 1 = something changed,
 //                                  2 = it could not check (no Chrome, a good picture is missing)
 //   node tools/check.js --save     the new look is right: save it as the good one. LOOK at checks/changed/ first
@@ -20,7 +20,7 @@ const fs = require("fs"), os = require("os"), path = require("path");
 
 const ROOT = path.resolve(__dirname, ".."), GOOD = path.join(ROOT, "checks", "good"), CHANGED = path.join(ROOT, "checks", "changed");
 const NUMBERS = path.join(GOOD, "hands.json"), SETTINGS = path.join(GOOD, "settings.json"), KNOWN = path.join(ROOT, "checks", "known-hand-cases.json");
-const SCRIPTS = ["skeleton/rig-data.js", "skeleton/rig.js", "skeleton/acting.js", "skeleton/moves-data.js", "skeleton/moves.js", "skeleton/joints.js", "skeleton/reach.js", "drawing/face.js", "drawing/engine.js", "drawing/hand.js", "drawing/hand-rig.js", "drawing/flat.js", "drawing/people.js", "ink/ink.js", "ink/teyze.js", "ink/nephew.js", "ink/amca.js", "ink/simitci.js", "ink/abuelo.js", "ink/genckiz.js", "ink/granny.js", "ink/kid.js", "ink/dede.js", "ink/cayci.js", "ink/dondurmaci.js", "ink/delikanli.js", "ink/tintero.js", "ink/redhead.js", "ink/chef.js", "ink/boss.js", "ink/bigman.js", "ink/jogger.js", "ink/bluehair.js", "ink/dona.js"];
+const SCRIPTS = ["skeleton/rig-data.js", "skeleton/rig.js", "skeleton/acting.js", "skeleton/moves-data.js", "skeleton/moves.js", "skeleton/joints.js", "skeleton/reach.js", "drawing/face.js", "drawing/engine.js", "drawing/hand.js", "drawing/hand-rig.js", "drawing/flat.js", "drawing/people.js", "ink/ink.js", "ink/teyze.js", "ink/nephew.js", "ink/amca.js", "ink/simitci.js", "ink/abuelo.js", "ink/genckiz.js", "ink/granny.js", "ink/kid.js", "ink/dede.js", "ink/cayci.js", "ink/dondurmaci.js", "ink/delikanli.js", "ink/tintero.js", "ink/redhead.js", "ink/chef.js", "ink/boss.js", "ink/bigman.js", "ink/jogger.js", "ink/bluehair.js", "ink/dona.js", "drawing/baby.js", "skin/skin.js", "skin/body.js", "skin/live.js", "skin/things.js", "skin/film.js", ...["quiff", "bun", "long", "broad", "headscarf", "six", "ten", "toddler", "baby"].flatMap((who) => [`skin/heads/${who}.js`, `skin/bodies/${who}.js`])];
 
 // ---- the thresholds. How they were chosen: checks/README.md, "What was measured"
 const LOOK = {
@@ -42,8 +42,17 @@ if (opt.help) { console.log(fs.readFileSync(__filename, "utf8").split("\n").slic
 const say = (...a) => console.log(...a), rel = (f) => path.relative(process.cwd(), f) || ".";
 const stop = (why, what) => { say(`\nCOULD NOT CHECK: ${why}\n${what}\n`); process.exit(2); };
 
+// ---- the new people with their everyday arms and the baby: every cell of these two sheets is a film of one picture, made by friends-3d/move.js as tools/new-film.js does
+//      [the arms (a line of Reach.EVERYDAY), who, how far the camera is turned]
+const ARMS = { "new-people-arms": { title: "the everyday arms of the new people", w: 300, h: 400, columns: 6, cells: [["hang", "quiff", 0], ["book", "headscarf", 0], ["heart", "long", 25], ["lap", "bun", 25], ["knees", "broad", 0], ["write", "long", 0], ["phone", "quiff", 0], ["wave", "bun", 0], ["give", "broad", 25], ["cup", "quiff", 25], ["heart", "bun", 0], ["book", "quiff", 90]] },
+  "new-people-baby": { title: "the baby in the arms of the new people", w: 300, h: 400, columns: 6, cells: [["carry", "broad", 0], ["carry", "broad", 45], ["carry", "quiff", 0], ["carry", "bun", 25], ["carry", "long", 0], ["carry", "headscarf", -30]] } };
+function armFilms() {
+  const P = require("../friends-3d/person.js"), Move = require("../friends-3d/move.js"), K = P.load();
+  return Object.entries(ARMS).map(([name, q]) => ({ name, ...q, cells: q.cells.map(([arms, who, turn]) => ({ name: `${who}, ${arms}${turn ? `, turned ${turn}` : ""}`, film: Move.film(K, { seconds: 1 / 24, size: [q.w, q.h], people: [{ who, arms: [[0, arms]], plan: { act: [], look: [] } }], camera: { turn, size: 205, at: [0, 0, .84] } }, { look: "new" }) })) }));
+}
+
 // ============================================================ this part runs inside the browser
-function inPage(LOOK, HANDS, LIMITS) {
+function inPage(LOOK, HANDS, LIMITS, ARMS) {
   const R = Math.PI / 180, M = 170, H = 385, FLOOR = 368, BG = "#e9efe9", FPS = 24, cast = People.cast, WHO = Object.keys(cast);
   const sideName = { L: "left", R: "right" };
 
@@ -157,6 +166,14 @@ function inPage(LOOK, HANDS, LIMITS) {
       push = ink(200, 260, 6, list, (q, g, x, y) => { const h = Ink.hands[q.hand], turn = h.seen || 0; h.draw(Ink.el("g", { transform: `translate(${x - Math.sin(turn / 57.3) * 55} ${y - (turn === 180 ? 190 : turn ? 150 : 60)}) scale(${/cane|long/.test(q.thing) ? .28 : .5}) rotate(${turn})` }, g), "#f3b68a", q.thing ? (to) => Ink.things[q.thing].draw(to) : null); });
     for (let i = 0; i < list.length; i += 18) push(i, 18, `ink-hands-${i / 18 + 1}`, "the ink hands: "); }
 
+  // 7. the new people (src/skin/): each of them from the front to the back, and what their arms do every day, with the things in their hands (ARMS, above)
+  const NEW = { quiff: "quiff", bun: "bun", long: "long", broad: "broad", headscarf: "scarf", six: "six", ten: "ten", toddler: "toddler", baby: "baby" }, SIDES5 = [0, 30, 60, 90, 180];
+  for (const who in NEW) pictures.push({ name: (People.young[who] ? "new-children-" : "new-people-") + who, title: `the new look: ${who}, from the front to the back`, w: 260 * 5, h: 540, zones: zones(SIDES5.map((t) => `turned ${t}`), 260, 540),
+    draw: () => SIDES5.map((turn, i) => { const m = SkinLive.maps(who, { whole: true, turn, tall: 1000, person: { ...cast, ...People.young }[NEW[who]] }), k = .5; return `<svg x="${260 * (i + .5) - m.width * k / 2}" y="${270 - m.height * k / 2}" width="${m.width * k}" height="${m.height * k}" viewBox="0 0 ${m.width} ${m.height}">${Skin.draw(m, { ...cast, ...People.young }[NEW[who]], { id: `${who}${turn}` })}</svg>`; }).join("") });
+  for (const q of ARMS) { const box = (i) => [(i % q.columns) * q.w, Math.floor(i / q.columns) * q.h, q.w, q.h];
+    pictures.push({ name: q.name, title: q.title, w: q.w * q.columns, h: q.h * Math.ceil(q.cells.length / q.columns), zones: q.cells.map((c, i) => ({ name: c.name, box: box(i) })),
+      draw: async () => { let all = ""; for (const [i, c] of q.cells.entries()) { const [x, y, w, h] = box(i), S = SkinFilm.open(c.film, { cast: [cast[NEW[c.film.people[0].who]]], sharp: 2 }); all += `<image x="${x}" y="${y}" width="${w}" height="${h}" href="${(await S.frame(0)).toDataURL("image/png")}"/>`; } return all; } }); }
+
   // ---------- drawing and comparing
   const drawn = {};
   // is this WebP file, pixel for pixel, the picture that was just drawn? (--save packs the file smaller with ffmpeg and asks this before it trusts it)
@@ -168,7 +185,7 @@ function inPage(LOOK, HANDS, LIMITS) {
   async function paint(p, how = {}) {
     const c = canvasOf(p.w, p.h), x = c.getContext("2d", { willReadFrequently: true }), k = how.twice ? 2 : 1;
     const ground = (g) => { g.fillStyle = BG; g.fillRect(0, 0, p.w, p.h); if (p.floor) { g.fillStyle = "#d5e0d6"; g.fillRect(0, p.floor - 26, p.w, p.h); } };
-    const drawn = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${p.w * k}" height="${p.h * k}" viewBox="0 0 ${p.w} ${p.h}"><g transform="translate(${how.move || 0} 0)"${how.crisp ? ' shape-rendering="crispEdges"' : ""}>${p.draw()}</g></svg>`));
+    const drawn = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${p.w * k}" height="${p.h * k}" viewBox="0 0 ${p.w} ${p.h}"><g transform="translate(${how.move || 0} 0)"${how.crisp ? ' shape-rendering="crispEdges"' : ""}>${await p.draw()}</g></svg>`));
     if (!how.twice) { ground(x); x.drawImage(drawn, 0, 0); }
     else { const big = canvasOf(p.w * 2, p.h * 2), bx = big.getContext("2d"); bx.scale(2, 2); ground(bx); bx.setTransform(1, 0, 0, 1, 0, 0); bx.drawImage(drawn, 0, 0);
       const d = bx.getImageData(0, 0, p.w * 2, p.h * 2).data, out = x.createImageData(p.w, p.h), w2 = p.w * 8; // every pixel = the mean of four
@@ -324,7 +341,7 @@ const keyOf = (name, f) => [f.rule, name, f.side, f.kind || ""].join("|");
   if (!chrome || spawnSync(chrome, ["--version"]).status !== 0) stop(`Chrome was not found${process.env.CHROME ? " at CHROME=" + process.env.CHROME : ""}.`, "Nothing was checked. Install Chrome or Chromium, or say where it is: CHROME=/path/to/chrome node tools/check.js");
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "draw-people-check-page-")), page = path.join(work, "check.html"), browsers = [];
-  fs.writeFileSync(page, `<!doctype html><meta charset=utf-8><title>check</title>${SCRIPTS.map((s) => `<script src="file://${path.join(ROOT, "src", s)}"></script>`).join("")}<script>const OWN = new Set(Object.getOwnPropertyNames(window)), CHECK = Rig.ready.then(() => (${inPage})(${JSON.stringify(LOOK)}, ${JSON.stringify(HANDS)}, ${JSON.stringify(LIMITS)}));</script>`);
+  fs.writeFileSync(page, `<!doctype html><meta charset=utf-8><title>check</title>${SCRIPTS.map((s) => `<script src="file://${path.join(ROOT, "src", s)}"></script>`).join("")}<script>const OWN = new Set(Object.getOwnPropertyNames(window)), CHECK = Rig.ready.then(() => (${inPage})(${JSON.stringify(LOOK)}, ${JSON.stringify(HANDS)}, ${JSON.stringify(LIMITS)}, ${JSON.stringify(armFilms())}));</script>`);
   const tidy = async () => { await Promise.all(browsers.map((b) => b.close().catch(() => {}))); fs.rmSync(work, { recursive: true, force: true }); };
   let code = 0;
   try {

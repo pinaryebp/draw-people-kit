@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>The skeleton: every joint, what it does, how far it goes</title>
+<style>
+  body{margin:0;background:#e9efe9;color:#2f4a45;font:400 16px/1.5 Inter,system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:24px 20px 60px}h1,h2,th{font-weight:400}h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:34px 0 8px}
+  canvas{display:block;width:100%;border-radius:14px}table{width:100%;border-collapse:collapse;background:#f7faf6;border-radius:14px;overflow:hidden}th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid #dde7df}th{color:#5b6f6a;font-size:14px}td:first-child{white-space:nowrap;color:#1f6f73}p{max-width:75ch;margin:6px 0}
+</style>
+<script src="../src/skeleton/rig-data.js"></script><script src="../src/skeleton/rig.js"></script><script src="../src/skeleton/acting.js"></script><script src="../src/skeleton/moves-data.js"></script><script src="../src/skeleton/moves.js"></script>
+<main><h1>The skeleton</h1><p>Every person here stands on these joints. The cartoon reads its places from them, the 3D body hangs on them. L = the person's own left. Limits in degrees; where they come from: docs/joints.md. How the helpers work: docs/skeleton.md.</p><div id="top"></div><div id="tables"></div></main>
+<script>
+// The joints of the skeleton: where they are, what each one does and how far it goes. The page is made from rig-data.js, so a new joint without a line in WHAT shows up as "not described yet".
+//   node tools/render.js sheets/skeleton.html --eval "frame(0)" --out look.jpg     (0) all joints from the front and the side   (1) the hidden helpers   (2) the shoulder goes along with the arm
+const R = Math.PI / 180;
+// name: [what it is and does, every day, the most, what goes along]
+const WHAT = {
+  Root: ["The spot on the floor. Moves and turns the whole person", "", "", ""],
+  Hips: ["The pelvis: shifts, tips and turns, carries back and legs", "one side up 5, turned 15", "one side up 15, turned 40", "rolls back a seventh of what a thigh lifts, tips forward when a leg goes back"],
+  Spine: ["The lower back: bends, hardly turns", "30 forward, 10 back, 10 to the side", "55, 25, 25, turn 7", "in the 3D body its bend is spread over Low, Waist and Ribs"],
+  Chest: ["The ribs: turn, hardly bend. Carries neck and arms", "12 forward, 5 back, turn 10", "21, 13, 20 to the side, turn 35", "80 of 100 parts of a turn of the back"],
+  Neck: ["The low neck, just inside the collar", "with the head", "with the head", "a nod up to 10: a fifth. At 50: two thirds. A tilt: three quarters. A turn: a third"],
+  Head: ["The top of the neck, between the ears: nods, turns, tilts", "30 down, 20 up, turn 45, tilt 15", "55 down, 65 up, turn 75, tilt 45", "the low neck, and the chest when it turns further than 45"],
+  FACE: ["Not a joint: the place for the 17 controls of the face", "", "", ""],
+  Clavicle: ["The collarbone: carries the shoulder up, back and forward", "up 10, a shrug 25", "up 35, down 10, back 20, forward 15", "is moved along when the arm lifts: 6 up at level, 27 up at straight up"],
+  UpperArm: ["The ball of the shoulder: lifts the arm and turns it", "120 in front, 90 at the side, 25 back", "170, 160, 50. Turned 70 out, 75 in", "the collarbone"],
+  Forearm: ["The elbow, a hinge. The palm turns here too, never in the wrist", "bend 10 to 130, palm 50 each way", "147, palm up 88, palm down 80", "the turn of the palm grows from elbow to wrist"],
+  Hand: ["The wrist: nods and tips a little, never turns", "35 back, 30 to the palm, 10 to the thumb, 20 to the little finger", "66 (leaning 85), 74, 20, 35", "a real wave swings the forearm"],
+  Finger1: ["The root of a finger: bends and spreads", "10 to 35, spread 8", "88, back 25, spread 22", "no spread in a fist"],
+  Finger2: ["The middle joint, a hinge", "15 to 60", "102", "the neighbours"],
+  Finger3: ["The end joint, a hinge", "5 to 40", "80, alone 35", "the middle joint"],
+  Thumb1: ["The root of the thumb: to the side and to the front", "10 to 40, 15 to 40", "55, 60", ""],
+  Thumb2: ["The outer thumb, a hinge", "0 to 30", "80", ""],
+  Thigh: ["The hip: lifts the leg, opens it, turns it out", "100 forward, 10 back, 20 out", "125, 17, 40. Straight knee 75", "the pelvis"],
+  Shin: ["The knee, a hinge that only folds back", "to 110, swinging in a walk 60", "140, under the weight of the body 155", ""],
+  Foot: ["The ankle", "10 up, 20 down", "15 up in the air, 35 over a standing foot, 55 down", "the heel lifts when the shin wants further"],
+  Toe: ["The ball of the foot. Only the floor pushes it", "to 30, walking 42", "60", "heel, ball, toes: a step rolls over it"]
+};
+const GROUPS = [["Trunk, neck and head", ["Root", "Hips", "Spine", "Chest", "Neck", "Head", "FACE"]], ["Arm", ["Clavicle", "UpperArm", "Forearm", "Hand"]], ["Fingers", ["Thumb1", "Thumb2", "Index1", "Index2", "Index3", "Middle1", "Middle2", "Middle3", "Ring1", "Ring2", "Ring3", "Little1", "Little2", "Little3"]], ["Leg", ["Thigh", "Shin", "Foot", "Toe"]]];
+const HELP = [["Low, Waist, Ribs", "The back in pieces between Hips and Chest. Of a bend 36, 72 and 88 of 100 parts have happened there, of a lean to the side 28, 55 and 79, of a turn 9, 20 and 62", "One round back instead of one fold"],
+  ["Arm0, Arm1, Arm2", "The upper arm in thirds: nothing, half and all of its turn. The one at the shoulder never turns round its own length", "No twisted cloth at the armhole"],
+  ["Fore0, Fore1, Fore2", "The forearm in thirds: at the elbow only the hinge, at the wrist all of the turn of the palm. The cuff hangs on the last one", "No candy paper at the wrist"]];
+const kind = n => WHAT[n] || WHAT[n.replace(/^(Index|Middle|Ring|Little)/, "Finger")], all = () => RIG_DATA.bones.filter(b => !b.h).map(b => b.n);
+const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = "#eef3ee"; g.fillRect(0, 0, w, h); return [c, g]; };
+// a faint 3D body, and the places of joints on it
+function body(g, x, y, k, turn, pose) { const c = document.createElement("canvas"); c.width = g.canvas.width; c.height = g.canvas.height; const q = c.getContext("2d"); Rig.draw(q, { x, y, size: k, turn, pose, look: { hair: "bun" } }); g.globalAlpha = .38; g.drawImage(c, 0, 0); g.globalAlpha = 1; }
+const spot = (x, y, k, turn) => p => [x + (Math.cos(turn * R) * p[0] - Math.sin(turn * R) * p[1]) * k, y - p[2] * k];
+const dot = (g, [x, y], r, fill, line = "#fff") => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = fill; g.fill(); g.lineWidth = 2; g.strokeStyle = line; g.stroke(); }, text = (g, t, x, y, size = 17, align = "left") => { g.font = `400 ${size}px Inter,system-ui,sans-serif`; g.textAlign = align; g.fillStyle = "#2f4a45"; g.fillText(t, x, y); };
+function joints(g, x, y, k, turn, pose, name) {
+  const to = spot(x, y, k, turn), names = all().filter(n => n !== "FACE" && n !== "Root"), at = Object.fromEntries(Rig.drawn(pose, ...names).map((b, i) => [names[i], to(b.at)])), up = Object.fromEntries(RIG_DATA.bones.map(b => [b.n, b.p < 0 ? "" : RIG_DATA.bones[b.p].n]));
+  for (const n of names) if (at[up[n]]) { g.beginPath(); g.moveTo(...at[up[n]]); g.lineTo(...at[n]); g.lineWidth = /\d/.test(n) ? 1.5 : 4; g.strokeStyle = "#1f6f73"; g.stroke(); }
+  for (const n of names) dot(g, at[n], /\d/.test(n) ? 3 : 7, "#d9683f"); for (const n of names) { const l = name(n); if (l) { const [px, py] = at[n], end = px + l, ey = py + (n.startsWith("Clavicle") ? -34 : turn && n.startsWith("Thigh") ? 26 : 0); g.beginPath(); g.moveTo(px + Math.sign(l) * 9, py); g.lineTo(end - Math.sign(l) * 4, ey); g.lineWidth = 1; g.strokeStyle = "#8aa39c"; g.stroke(); text(g, n, end, ey + 6, 17, l > 0 ? "left" : "right"); } }
+  return at; }
+const FRAMES = [
+  () => { const [c, g] = canvas(1500, 1000), k = 520, y = 960, still = Rig.stand(0); body(g, 440, y, k, 0, still); joints(g, 440, y, k, 0, still, n => /\d/.test(n) ? 0 : n.endsWith(".L") ? 150 : n.endsWith(".R") ? 0 : -190); body(g, 1120, y, k, 90, still); joints(g, 1120, y, k, 90, still, n => /\d|\.L|Clav|UpperArm|Forearm|Hand/.test(n) ? 0 : 160); text(g, "from the front: our right is the person's left", 440, 30, 18, "center"); text(g, "from the side", 1120, 30, 18, "center"); return c; },
+  () => { const [c, g] = canvas(1500, 760), k = 900, y = 1360, at = n => RIG_DATA.bones.find(b => b.n === n).m.slice(12, 15), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    for (const [x, turn] of [[440, 0], [1120, 90]]) { const to = spot(x, y, k, turn); body(g, x, y, k, turn, {}); for (const n of ["Hips", "Spine", "Chest", "Neck"]) dot(g, to(at(n)), 7, "#d9683f"); for (const n of ["Low", "Waist", "Ribs"]) { const p = to(at(n)); dot(g, p, 9, "#1f6f73"); if (!turn) text(g, n, p[0] + 16, p[1] + 6); }
+      for (const s of turn ? ["R"] : ["L", "R"]) for (const [n, a, b] of [["Arm", "UpperArm", "Forearm"], ["Fore", "Forearm", "Hand"]]) for (const i of [0, 1, 2]) { const p = to(mix(at(`${a}.${s}`), at(`${b}.${s}`), i / 2 * .94 + .03)); dot(g, p, 8, "#1f6f73"); if (s === "L") text(g, n + i, p[0] + 16, p[1] + (n + i === "Arm2" ? -4 : n + i === "Fore0" ? 16 : 6)); } }
+    text(g, "green = hidden helpers. No pose names them, Rig works them out", 750, 30, 18, "center"); return c; },
+  () => { const [c, g] = canvas(1800, 640), k = 400, y = 900; [0, 45, 90, 135, 172].forEach((a, i) => { const x = [140, 520, 960, 1330, 1640][i], pose = { ...Rig.stand(0), "UpperArm.R": { go: [-1, a - 22, 0] }, "Forearm.R": { go: [-10, 6, 0] } }; body(g, x, y, k, 0, pose); joints(g, x, y, k, 0, pose, () => 0); text(g, a ? `arm at ${a}` : "arm hangs", x, 626, 18, "center"); }); return c; }];
+let asked = false; async function frame(n) { asked = true; await Rig.ready; return FRAMES[n]().toDataURL("image/jpeg", .93).split(",")[1]; }
+(async () => { await Rig.ready; if (asked) return; const row = c => "<tr>" + c.map(t => `<td>${t}</td>`).join("") + "</tr>", names = all().map(n => n.replace(/\.[LR]$/, "")), told = new Set(GROUPS.flatMap(g => g[1])), rest = [...new Set(names)].filter(n => !told.has(n));
+  document.getElementById("tables").innerHTML = [...GROUPS, ...(rest.length ? [["Not described yet", rest]] : [])].map(([t, l]) => `<h2>${t}</h2><table><tr><th>Joint<th>What it does<th>Every day<th>The most<th>Goes along</tr>${l.filter(n => names.includes(n)).map(n => row([n + (names.indexOf(n) !== names.lastIndexOf(n) ? " .L .R" : ""), ...(kind(n) || ["not described yet", "", "", ""])])).join("")}</table>`).join("") + `<h2>Hidden helpers, only for the 3D body</h2><table><tr><th>Joint<th>What it does<th>Why</tr>${HELP.map(row).join("")}</table>`;
+  for (const f of FRAMES) { if (asked) return; const c = f(); c.style.marginTop = "16px"; document.getElementById("top").append(c); await new Promise(r => setTimeout(r)); } })();
+</script></html>

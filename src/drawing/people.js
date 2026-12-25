@@ -11,6 +11,7 @@
 //   portrait.points: { all: { "eye.2": [1, -3] }, side: { "face.6": [-4, 0] } } lines pulled into another shape by hand, of the head and of the clothes ("sleeve.1", an added dot "sleeve.1.5", a dot taken away "sleeve.1": 0), see Face.LINES. The dots in the app write them
 //   portrait.layers: { brows: 4, glasses: -1 } pieces of the head that many places forward or back, see Face.LAYERS
 //   layers: { Stand: { "60": { "arm-left": "behind", leg: "right" } } } which arm and which leg lies in front, for one movement seen from one angle. The drawing gets it as order: People.orderOf(who, "Stand", 60)
+//   for the new look only (src/skin, docs/new-look-bodies.md): colours: { trousers: "#374355" } any of Face.COLOURS     features: { nose: "wide", lips: "full", brows: { like: "thick", tilt: 3 }, blush: .7 } the words in Face.FEATURES, the numbers inside Face.LIMITS. The flat people keep them and do not show them
 // People.CHOICES = every setting there is, with its choices, its limits and the plain word for it. The app, the docs and the errors read this one list:
 //   { "portrait.hair": { tab: "Hair", say: "Style", of: [["bun", "Bun"], ...] } }     of = one of these: [the word in the code, the word for people]
 //   { tall: { tab: "Body", say: "Height", from: .9, to: 1.1, low: "short", high: "tall" } }     a number between two ends, asDrawn = the number that changes nothing
@@ -78,9 +79,21 @@ const People = (() => {
   // ---- wrong words. wrong(settings) = a list of what is not right, in plain words (an empty list = all good). check(settings) stops with it, Flat.person does that for everybody it draws.
   const isColour = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v), settings = Object.keys(CHOICES).filter(k => ["Hair", "Face", "Body", "Clothes", "Shape"].includes(CHOICES[k].tab)), obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const under = start => settings.filter(k => k.startsWith(start) && !k.slice(start.length).includes(".")).map(k => k.slice(start.length)), SIZES = under("portrait.size."), NUMBERS = ["head", "neckWide", "slimHands", "stance", "knuckles"], ENDS = { cuff: ["knit", "hoodie", "hem"], sleeve: ["normal", "long", "pushed"] }; // five numbers and how a sleeve ends (both explained in flat.js), for who writes code only, see WHO in flat.js
-  const LISTS = { "": [...under(""), ...NUMBERS, ...Object.keys(ENDS), "name", "portrait", "layers"], "portrait.": [...under("portrait."), "size", "colours", "views", "points", "layers", "broad", "detail"], "portrait.colours.": [...under("portrait.colours."), "skin"], "portrait.size.": SIZES, "portrait.views.": ["front", "little", "half", "side", "down"] };
+  const LISTS = { "": [...under(""), ...NUMBERS, ...Object.keys(ENDS), "name", "portrait", "layers", "colours", "features"], "portrait.": [...under("portrait."), "size", "colours", "views", "points", "layers", "broad", "detail"], "portrait.colours.": [...under("portrait.colours."), "skin"], "portrait.size.": SIZES, "portrait.views.": ["front", "little", "half", "side", "down"] };
   const get = (o, p) => p.split(".").reduce((a, k) => a?.[k], o), put = (o, p, v) => { const K = p.split("."), z = K.pop(); K.reduce((a, k) => a[k] ??= {}, o)[z] = v; };
   const fits = (k, v) => { const c = CHOICES[k]; return c.type === "dots" ? isColour(v) : c.type === "slide" ? typeof v === "number" && isFinite(v) : c.of.some(([w]) => w === v || typeof w === "number" && typeof v === "boolean" && !!w === v) || k === "knit" && v === "plain"; };
+  // ---- colours and features of the new look. Their values end up in the text of an SVG, and saved people come from outside: so only known names, only "#rrggbb", only known words and real numbers. short() = a wrong value as text, never long
+  const own = (o, k) => Object.hasOwn(obj(o), k) ? o[k] : undefined, short = v => { let t; try { t = JSON.stringify(v); } catch {} t = String(t); return t.length > 60 ? t.slice(0, 60) + " ..." : t; };
+  const wrongLook = q => {
+    const L = [], list = (o, what, like) => { if (o === undefined) return []; if (obj(o) !== o) { L.push(`${what} must be a list like ${like}. It is ${short(o)}.`); return []; } return Object.keys(o); }, unknown = (k, words, what) => L.push(`${what} does not know ${short(k)}. There is: ${words.join(", ")}.`);
+    const number = (v, [a, b], at) => { if (typeof v !== "number" || !(v >= a && v <= b)) L.push(`${at} must be a number from ${a} to ${b}. It is ${short(v)}.`); };
+    for (const k of list(own(q, "colours"), "colours", `{ trousers: "#374355" }`)) if (!Face.COLOURS.includes(k)) unknown(k, Face.COLOURS, "colours"); else if (!isColour(q.colours[k])) L.push(`colours.${k} must be a colour as "#rrggbb", for example "#374355". It is ${short(q.colours[k])}.`);
+    for (const k of list(own(q, "features"), "features", `{ lips: "full" }`)) { const words = own(Face.FEATURES, k), v = q.features[k], at = `features.${k}`; if (words === undefined) unknown(k, Object.keys(Face.FEATURES), "features"); else if (typeof words === "number") number(v, Face.LIMITS[k], at); else if (typeof v === "string") { if (!Object.hasOwn(words, v)) unknown(v, Object.keys(words), at); } else for (const n of list(v ?? null, at, `{ like: "usual" }, or a word`)) if (n === "like") { if (typeof v.like !== "string" || !Object.hasOwn(words, v.like)) unknown(v.like, Object.keys(words), at); } else if (!Object.hasOwn(Face.LIMITS[k], n)) unknown(n, ["like", ...Object.keys(Face.LIMITS[k])], at); else number(v[n], Face.LIMITS[k][n], `${at}.${n}`); }
+    return L; };
+  // the same for clean(): what is known is copied, name by name; a number past its end stops at that end. Nothing known = undefined
+  const some = o => Object.keys(o).length ? o : undefined, cleanLook = {
+    colours: q => { const c = own(q, "colours"), out = {}; for (const k of Face.COLOURS) if (isColour(own(c, k))) out[k] = c[k]; return some(out); },
+    features: q => { const f = own(q, "features"), out = {}, number = (v, [a, b]) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : undefined; for (const k in Face.FEATURES) { const v = own(f, k), words = Face.FEATURES[k]; if (typeof words === "number") { const n = number(v, Face.LIMITS[k]); if (n !== undefined) out[k] = n; } else if (typeof v === "string") { if (Object.hasOwn(words, v)) out[k] = v; } else { const w = {}, like = own(v, "like"); if (typeof like === "string" && Object.hasOwn(words, like)) w.like = like; for (const m in Face.LIMITS[k]) { const n = number(own(v, m), Face.LIMITS[k][m]); if (n !== undefined) w[m] = n; } if (some(w)) out[k] = w; } } return some(out); } };
   function wrong(q) {
     const L = [], say = f => { try { f(); } catch (e) { L.push(e.message); } }, inside = (o, start, what) => { if (o !== undefined && obj(o) !== o) L.push(`${what} must be a list of settings, it is ${JSON.stringify(o)}.`); else for (const k in obj(o)) say(() => Rig.oneOf(k, LISTS[start], what)); };
     if (obj(q) !== q) return [`A person is a list of settings: People.make({ portrait: { hair: "bun" }, top: "#438396" }).`];
@@ -89,6 +102,7 @@ const People = (() => {
     if (p.points !== undefined) L.push(...Face.wrongPoints(p.points));
     if (p.layers !== undefined) L.push(...Face.wrongLayers(p.layers));
     if (q.layers !== undefined) { if (obj(q.layers) !== q.layers) L.push(`layers must be a list: { Stand: { "60": { "arm-left": "behind" } } }. It is ${JSON.stringify(q.layers)}.`); else for (const m in q.layers) for (const a in obj(q.layers[m])) for (const n in obj(q.layers[m][a])) if (!ORDER[n]?.includes(q.layers[m][a][n])) L.push(`layers.${m}.${a}.${n} cannot be ${JSON.stringify(q.layers[m][a][n])}. Use { "arm-left": "behind", "front" or "over", "arm-right": the same, leg: "left" or "right" }.`); }
+    L.push(...wrongLook(q));
     for (const k of [...settings, ...NUMBERS]) { const v = get(q, k), c = CHOICES[k]; if (v === undefined || c && fits(k, v)) continue; const is = `It is ${JSON.stringify(v)}.`;
       if (!c || c.type === "slide") { if (typeof v !== "number" || !isFinite(v)) L.push(`${k} must be a number${c ? ` from ${c.from} (${c.low}) to ${c.to} (${c.high})` : ""}. ${is}`); } else if (c.type === "dots") L.push(`${k} must be a colour as "#rrggbb", for example "${c.colours[0]}". ${is}`); else say(() => Rig.oneOf(v, c.of.map(w => w[0]), k)); }
     if (q.cuff !== undefined && obj(q.cuff) !== q.cuff) say(() => Rig.oneOf(q.cuff, ENDS.cuff, "cuff")); if (q.sleeve !== undefined && !isFinite(q.sleeve)) say(() => Rig.oneOf(q.sleeve, ENDS.sleeve, "sleeve"));
@@ -110,6 +124,7 @@ const People = (() => {
     const pulled = Face.cleanPoints(p.points); if (Object.keys(pulled).length) put(w, "portrait.points", pulled);
     const moved = Face.cleanLayers(p.layers); if (Object.keys(moved).length) put(w, "portrait.layers", moved);
     const order = cleanOrder(q.layers); if (Object.keys(order).length) w.layers = order;
+    for (const k in cleanLook) { const v = cleanLook[k](q); if (v) w[k] = v; }
     return make(w); }
   const make = q => {
     const p = q.portrait || {}, c = p.colours || {}, skin = q.skin || c.skin || "#f8d3bf";
@@ -125,7 +140,15 @@ const People = (() => {
     broad: { name: "Broad", tall: 1.05, headSize: 1.03, portrait: { hair: "short", size: { jawShape: 1.35, chin: 1.12, brows: 1.15, nose: 1.05 }, colours: { hair: "#2b2022", iris: "#3a2618", lips: "#a3605a" } }, skin: "#a06a45", top: "#7d9a5b", knit: "hoodie", trousers: "#323547", shoes: "#f3f1ee", legs: "chinos", turnup: false, broad: 1, shoulders: 1.05, waist: .6, hips: 1.08 },
     strong: { name: "Strong", tall: 1.07, portrait: { hair: "curly", size: { jawShape: 1.2, cheeks: 1.04 }, colours: { hair: "#2b2022", iris: "#5a3a26", lips: "#a3484e" } }, skin: "#7f5236", top: "#dcab4a", knit: "none", trousers: "#344c69", shoes: "#f3f1ee", legs: "jeans", broad: .1, shoulders: 1.07, waist: 2, hips: 1.12, legLength: 1.04 },
   };
+  // the children of the new look (src/skin): a girl of six, a boy of ten, a toddler and a baby. They have bodies of their own there and are not drawn by flat.js, so they are not in the cast. The colours of their trousers and shoes are in their body file; `colours` changes them
+  const young = {
+    six: { name: "Girl of six", skin: "#f3c6a6", top: "#c8453c", portrait: { hair: "long", colours: { hair: "#3a2a24", iris: "#5a3a26", lips: "#cf7f74" } } },
+    ten: { name: "Boy of ten", skin: "#c98d62", top: "#5f8f68", portrait: { hair: "curly", colours: { hair: "#2f2622", iris: "#4a3020", lips: "#b56a5c" } } },
+    toddler: { name: "Toddler", skin: "#f6cfb4", top: "#e2b04a", portrait: { hair: "short", colours: { hair: "#a9764a", iris: "#5d8a94", lips: "#d2857a" } } },
+    baby: { name: "Baby", skin: "#f8d5bf", top: "#a9cbe0", portrait: { hair: "short", colours: { hair: "#b98f68", iris: "#5a7f92", lips: "#d98d82" } } },
+  };
   for (const k in cast) cast[k] = check(make(cast[k]));
-  return { cast, make, CHOICES, wrong, check, clean, orderOf };
+  for (const k in young) young[k] = check(make(young[k]));
+  return { cast, young, make, CHOICES, wrong, check, clean, orderOf };
 })();
 if (typeof module !== "undefined") module.exports = { People };

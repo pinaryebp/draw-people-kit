@@ -1,6 +1,6 @@
 # What is in `src/`
 
-Two engines that know nothing of each other, and one small file on top that makes films with both. Plain files, no build step: each one makes one global word. (Who works with `import` can take The Neighbours from `src/ink/index.mjs`.) Every file explains its settings in its first lines.
+Two engines that know nothing of each other, one small file on top that makes films with both, and `skin/`: the new people, the first choice for new films ([docs/make-a-film.md](../docs/make-a-film.md)). Plain files, no build step: each one makes one global word. (Who works with `import` can take The Neighbours from `src/ink/index.mjs`.) Every file explains its settings in its first lines.
 
 | Folder | Global words | What it does |
 | --- | --- | --- |
@@ -8,6 +8,10 @@ Two engines that know nothing of each other, and one small file on top that make
 | `drawing/` | `Face`, `Engine`, `Hand`, `HandRig`, `Flat`, `People` | The Friends, how they look. In goes a pose, out comes an SVG drawing |
 | `close-up/` | `Jumper`, `Motion` | somebody close by behind a table: a knitted jumper and two hands |
 | `ink/` | `Ink` | The Neighbours: the pen, arms, hands, things and mouths in `ink.js`, then one file for each character |
+| `skin/` | `Skin`, `SkinLive` | A flat drawn person laid over a 3D one: maps of a 3D person go in, an SVG drawing comes out. Load it after `face.js`. The maps come from `live.js`: it makes them in the page, for any turn and any movement, from a small file for each head (`heads/`, made by `tools/skin-mesh.py`) and one for each body (`bodies/`, made by `tools/skin-body-mesh.py`). Or from Blender: `tools/skin-maps.py` (a head), `tools/skin-body-maps.py` (a whole person in a pose or a film) |
+| `skin/body.js` | `SkinBody` | the same for everything under the chin: hands, clothes and shoes. `Skin.draw` calls it by itself when the maps show a whole person. How it works: [docs/new-look-bodies.md](../docs/new-look-bodies.md) |
+| `skin/things.js`, `skin/film.js` | `SkinThings`, `SkinFilm` | things in the hands (book, cup, phone, table, chair, the baby), and a whole film picture: people, things and background, sorted by who is nearer. `tools/new-film.js` and `tools/arms.js` use both |
+| `drawing/baby.js` | `Baby` | the baby: ages, poses, clothes, and the baby in somebody's arms |
 | `film/` | `Shots` | a film from a story that is only data: shots, cuts, slow moves in, words. For both groups. [docs/film.md](../docs/film.md) |
 
 ## Load order
@@ -20,12 +24,17 @@ Two engines that know nothing of each other, and one small file on top that make
 - Somebody talks: `talk.js`, then the words `tools/talk.js` made, before `face.js`.
 - A hand that must go to a place: `joints.js` and `reach.js` after `rig.js`, and `hand-rig.js` after `hand.js`.
 - `joints.js` is otherwise only for checks.
+- How far a human arm goes, and why a wrong one is refused: [docs/arms.md](../docs/arms.md)
 
 **Close by behind a table**, no skeleton: `engine.js`, `hand.js`, `face.js`, then `jumper.js`, `motion.js`.
 
 **Only a hand**, big or in a page where somebody moves it: `engine.js`, `hand.js`, `hand-rig.js`. The people do not need `hand-rig.js`.
 
+**A 3D head as a drawing, live:** `face.js`, `skin/skin.js`, `skin/live.js`, then the heads you need from `skin/heads/` (bun, quiff, long, broad, headscarf, six, ten, toddler, baby). `Skin.draw(SkinLive.maps("bun", { turn: 40 }), person)`: person is `{}` or somebody from `People.cast` (then load `people.js` too). For another nose or face (`person.features.nose`, `.face`) give the person to the maps too: `SkinLive.maps("bun", { turn: 40, person })`. All words, numbers and how to add a head: [new-look-heads.md](../docs/new-look-heads.md)
+
 **The Neighbours:** `ink.js`, then the characters you need. Load `drawing/engine.js` too when the drawing must become a picture (`Engine.picture`). They also work without a browser, in Node: `load()` in `tools/look.js`.
+
+**A whole person in the new look, live** (`skin/`): `skeleton/rig-data.js`, `rig.js`, `drawing/face.js`, `people.js`, then `skin/skin.js`, `skin/body.js`, `skin/live.js`, then the head and the body you need: `skin/heads/quiff.js`, `skin/bodies/quiff.js` (bun, quiff, long, broad, headscarf, six, ten, toddler, baby; the colours of the headscarf are `People.cast.scarf`, those of the four children are in `People.young`). `Skin.draw(SkinLive.maps("quiff", { whole: true, turn: 40 }), person)`. A page that works, and how he moves: [new-look-bodies.md](../docs/new-look-bodies.md). For a film from a plan you load nothing yourself: `node tools/new-film.js plan.js --out film.mp4`. In your own page: also `drawing/baby.js` before `skin/`, and `skin/things.js`, `skin/film.js` after `live.js`. With maps from Blender `live.js`, heads and bodies are not needed. A person as your own list of colours instead of `People.cast`: leave out `rig-data.js`, `rig.js` and `people.js`.
 
 **A film from a story file:** the people as above, then `film/shots.js`, then the story. Copy `examples/story-film.html` or `examples/story-film-flat.html`.
 

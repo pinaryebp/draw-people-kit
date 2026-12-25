@@ -5,10 +5,13 @@ description: Draw and animate cartoon people fully in code - whole people who wa
 
 # Draw people
 
-Two groups of people. Choose one for a scene, never both.
+Three groups of people. Choose one for a scene, never two.
 
-- **The Friends**: calm and flat. A hidden 3D skeleton moves, a flat drawing follows it. They walk, sit, turn, talk with a voice, hold things. `People.cast`: bun, quiff, long, scarf, silver (an older woman), broad, strong.
-- **The Neighbours**: funny, a thick ink line. Teyze and 19 more, a file each in `src/ink/`. They stand and react. For a joke, family, food, everyday life. Read `docs/ink-people.md` first; this page is mostly about The Friends.
+- **The new people: the first choice for every new film.** quiff, bun, long, broad, headscarf, and four children (six, ten, toddler, baby): a clean line round the person, right from every side. They walk, sit, wave, read, write, hold a cup, carry a baby. Own colours and face shapes. One plan, one command: `node tools/new-film.js plan.js --out film.mp4`. The face does not move yet (no blinking, no lips).
+- **The old Friends**: calm and flat, only for films made with them, and for Toonbox. A hidden 3D skeleton moves, a flat drawing follows it. They walk, sit, turn, talk with a voice, hold things. `People.cast`: bun, quiff, long, scarf, silver (an older woman), broad, strong.
+- **The Neighbours**: funny, a thick ink line. Teyze and 19 more, a file each in `src/ink/`. They stand and react. For a joke, family, food, everyday life. Read `docs/ink-people.md` first; the rest of this page is mostly about the old Friends.
+
+**Making a film? Read [docs/make-a-film.md](docs/make-a-film.md) first** (two minutes): how to cast one of the new people, colours, face shapes, the arms of every day, the baby, and what they cannot do yet. Make them for YOUR story, never the example people as they are.
 
 ## Do this
 
@@ -16,7 +19,11 @@ Two groups of people. Choose one for a scene, never both.
 
    | `examples/` | |
    | --- | --- |
-   | `start-here.html` | one person walks in and waves. The smallest page, start here |
+   | `new-people/walk-wave-talk.js` | **a new film starts here.** One of the new people walks in, waves, talks. A plan for `tools/new-film.js` |
+   | `new-people/book-and-cup.js` | two of them with their own colours and faces: one reads, one holds out a cup |
+   | `new-people/man-with-baby.js` | a man with a baby in his arms, high picture, the camera goes round |
+   | `start-here.html` | an old Friend walks in and waves. The smallest page |
+   | `cast-for-a-story.html` | three stories, and for each its own person, movement and place |
    | `friends-meet.html` | four people, a street, one camera, looks and gestures that answer each other |
    | `people-standing.html` | people in a row |
    | `holding-things.html` | a mug, an open book, a bag, a pen and a pad. Start here when somebody holds something |
@@ -38,6 +45,9 @@ Two groups of people. Choose one for a scene, never both.
    | You change or make | Read |
    | --- | --- |
    | anything, for the first time | `docs/piece-by-piece.md` |
+   | a film with the new people | `docs/make-a-film.md` |
+   | how the new people are drawn: bodies, heads | `docs/new-look-bodies.md`, `docs/new-look-heads.md` |
+   | an arm | `docs/arms.md`: how far a human arm goes, and why a wrong one is refused |
    | a face, a pose, clothes, a movement | `docs/recipe.md` |
    | a hand, or a thing in a hand | `docs/hands-and-arms.md` |
    | how one part looks: neck, hood, headscarf, mouth, eyes, elbow, knee, shoe | its page in `docs/close-ups/`: measured sizes, and what not to copy |
@@ -53,7 +63,7 @@ Two groups of people. Choose one for a scene, never both.
    `node tools/render.js page.html --stills 0,10,20,30 --out look.jpg --crop w:h:x:y --width 480`
    Before you judge a hand, say which arm it is, back or palm, and on which side the thumb must be. Left hand, back seen, fingers up: thumb on OUR right.
 5. **Film:** `node tools/render.js page.html --frames 144 --out film.mp4`. A person must judge the movement: say that you only saw stills.
-6. **Before you commit a change in `src/`:** `node tools/check-joints.js` after a movement of The Friends (no browser; an error means a joint does what no person can, or a standing foot slides), `node tools/check-ink.js` after a change in The Neighbours, `node tools/check-app.js` after a change in `app/` or `People.CHOICES`. Then always `node tools/check.js`, the drawing alarm: 110 pictures and the hands against the saved good ones ([checks/README.md](checks/README.md)).
+6. **Before you commit a change in `src/`:** `node tools/check-joints.js` after a movement of The Friends (no browser; an error means a joint does what no person can, or a standing foot slides), `node tools/check-ink.js` after a change in The Neighbours, `node tools/check-app.js` after a change in `app/` or `People.CHOICES`. Then always `node tools/check.js`, the drawing alarm: 117 pictures and the hands against the saved good ones ([checks/README.md](checks/README.md)).
 
 ## Rules that cost us a mistake
 
@@ -136,9 +146,12 @@ Draw one with `node tools/render.js sheets/heads.html --eval "frame(0)" --out lo
 
 | Tool | What it does |
 | --- | --- |
+| `new-film.js` | **a film with the new people from a plan:** `--out film.mp4`, `--strip look.jpg` (the whole film as small pictures), `--stills 0,1.5`, `--audio`, `--alpha`. The first lines of the file say all of it |
 | `render.js` | stills, sheets and films. Node 22+, ffmpeg, Chrome; `--software` without a graphics card, `--audio voice.wav` for sound (more than one: `--audio ding.wav@0.9`), `--alpha` for a see-through webm, `--fps 30`: the page reads `window.FILM.fps`. Stops with an error when ffmpeg or Chrome fails |
 | `check-joints.js` | every joint of every movement, 24 pictures a second. A word after it = only names with that word, `--prove` = first the poses whose answer we know, `--all` = every single place, `--in ../other-copy` = another copy |
 | `check-film.js` | a whole film without drawing it: hands that jump, forearms that are a stub, palms that flip, heads that turn too fast or rest at a bad angle. A page with `frame(i)` or a plan in a `.json` file. Tells the time, who, and the repair. It runs the scripts of the page on your computer, so only check pages you made or trust. |
+| `arms.js`, `wrong-arms.js` | the films of `docs/arms.md`: how far an arm goes, and the arms of every day; tries 13 arms no person can make, all must be refused |
+| `check-words.js`, `check-baby.js` | saved colours and face shapes: known words stay, everything else is refused; the joints of the baby, eight poses at five ages |
 | `check-arms.js`, `make-elbows.js` | stubs and false arms in the acts, seen from seven sides (`check-joints.js` runs it too); makes the table that turns an elbow out of the way |
 | `check.js` | the drawing alarm: 0 = no drawing changed, 1 = something changed, 2 = it could not check, which is not a pass. `--save` = the new look is right |
 | `check-ink.js` | The Neighbours: arms and hands no body can do, missing parts, a film that jumps, the lists. No browser. A name after it = one person |
